@@ -269,11 +269,18 @@ func flattenDataDisks(input *map[string][]string) []DataDisk {
 func flattenVirtualMachineConfiguration(input sapvirtualinstances.VirtualMachineConfiguration, d *pluginsdk.ResourceData, basePath string) []VirtualMachineConfiguration {
 	result := make([]VirtualMachineConfiguration, 0)
 
-	return append(result, VirtualMachineConfiguration{
-		ImageReference: flattenImageReference(input.ImageReference),
-		OSProfile:      flattenOSProfile(input.OsProfile, d, basePath+".0.virtual_machine_configuration"),
-		VmSize:         input.VMSize,
-	})
+	virtualMachineConfiguration := VirtualMachineConfiguration{
+		OSProfile: flattenOSProfile(input.OsProfile, d, basePath+".0.virtual_machine_configuration"),
+		VmSize:    input.VMSize,
+	}
+
+	if v := pointer.From(input.ImageReference.Id); v != "" {
+		virtualMachineConfiguration.SourceImageId = v
+	} else {
+		virtualMachineConfiguration.ImageReference = flattenImageReference(input.ImageReference)
+	}
+
+	return append(result, virtualMachineConfiguration)
 }
 
 func flattenImageReference(input sapvirtualinstances.ImageReference) []ImageReference {

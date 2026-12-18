@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourcegroups"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2023-07-03/galleryimageversions"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/workloads/2024-09-01/sapvirtualinstances"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	computeValidate "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/validate"
@@ -104,9 +105,13 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 										Schema: map[string]*pluginsdk.Schema{
 											"image": {
 												Type:     pluginsdk.TypeList,
-												Required: true,
+												Optional: true,
 												ForceNew: true,
 												MaxItems: 1,
+												ExactlyOneOf: []string{
+													"three_tier_configuration.0.application_server_configuration.0.virtual_machine_configuration.0.image",
+													"three_tier_configuration.0.application_server_configuration.0.virtual_machine_configuration.0.source_image_id",
+												},
 												Elem: &pluginsdk.Resource{
 													Schema: map[string]*pluginsdk.Schema{
 														"offer": {
@@ -179,6 +184,17 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 															ValidateFunc: validation.StringIsNotEmpty,
 														},
 													},
+												},
+											},
+
+											"source_image_id": {
+												Type:         pluginsdk.TypeString,
+												Optional:     true,
+												ForceNew:     true,
+												ValidateFunc: galleryimageversions.ValidateImageVersionID,
+												ExactlyOneOf: []string{
+													"three_tier_configuration.0.application_server_configuration.0.virtual_machine_configuration.0.image",
+													"three_tier_configuration.0.application_server_configuration.0.virtual_machine_configuration.0.source_image_id",
 												},
 											},
 
@@ -228,9 +244,13 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 										Schema: map[string]*pluginsdk.Schema{
 											"image": {
 												Type:     pluginsdk.TypeList,
-												Required: true,
+												Optional: true,
 												ForceNew: true,
 												MaxItems: 1,
+												ExactlyOneOf: []string{
+													"three_tier_configuration.0.central_server_configuration.0.virtual_machine_configuration.0.image",
+													"three_tier_configuration.0.central_server_configuration.0.virtual_machine_configuration.0.source_image_id",
+												},
 												Elem: &pluginsdk.Resource{
 													Schema: map[string]*pluginsdk.Schema{
 														"offer": {
@@ -303,6 +323,17 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 															ValidateFunc: validation.StringIsNotEmpty,
 														},
 													},
+												},
+											},
+
+											"source_image_id": {
+												Type:         pluginsdk.TypeString,
+												Optional:     true,
+												ForceNew:     true,
+												ValidateFunc: galleryimageversions.ValidateImageVersionID,
+												ExactlyOneOf: []string{
+													"three_tier_configuration.0.central_server_configuration.0.virtual_machine_configuration.0.image",
+													"three_tier_configuration.0.central_server_configuration.0.virtual_machine_configuration.0.source_image_id",
 												},
 											},
 
@@ -352,9 +383,13 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 										Schema: map[string]*pluginsdk.Schema{
 											"image": {
 												Type:     pluginsdk.TypeList,
-												Required: true,
+												Optional: true,
 												ForceNew: true,
 												MaxItems: 1,
+												ExactlyOneOf: []string{
+													"three_tier_configuration.0.database_server_configuration.0.virtual_machine_configuration.0.image",
+													"three_tier_configuration.0.database_server_configuration.0.virtual_machine_configuration.0.source_image_id",
+												},
 												Elem: &pluginsdk.Resource{
 													Schema: map[string]*pluginsdk.Schema{
 														"offer": {
@@ -427,6 +462,17 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 															ValidateFunc: validation.StringIsNotEmpty,
 														},
 													},
+												},
+											},
+
+											"source_image_id": {
+												Type:         pluginsdk.TypeString,
+												Optional:     true,
+												ForceNew:     true,
+												ValidateFunc: galleryimageversions.ValidateImageVersionID,
+												ExactlyOneOf: []string{
+													"three_tier_configuration.0.database_server_configuration.0.virtual_machine_configuration.0.image",
+													"three_tier_configuration.0.database_server_configuration.0.virtual_machine_configuration.0.source_image_id",
 												},
 											},
 
