@@ -272,7 +272,7 @@ get_check_guidance() {
       echo "Run \`make typos\` locally to reproduce and \`make typos-fix\` to fix the spelling errors."
       ;;
     check | "Enforce List Resource for New Resources")
-      echo "New resources must include a list implementation (\`*_resource_list.go\`). See the [list resource guide](contributing/topics/guide-list-resource.md), or explain in the PR why listing is not possible so a maintainer can apply the \`allow-without-list\` label."
+      echo "New resources must include a list implementation (\`list.go\` in the resource's folder). See the [list resource guide](contributing/topics/guide-list-resource.md), or explain in the PR why listing is not possible so a maintainer can apply the \`allow-without-list\` label."
       ;;
     provider-tests | "Provider Tests")
       echo "The provider-level acceptance tests failed. Run \`make testacc TEST=./internal/provider TESTARGS=\"-run '^TestAcc'\"\` locally to reproduce."

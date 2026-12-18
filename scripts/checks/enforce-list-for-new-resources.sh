@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: MPL-2.0
 
 # This script enforces that all NEW resources added to the provider include a
-# corresponding list resource implementation (*_resource_list.go).
+# corresponding list resource implementation: a `list.go` file alongside the
+# resource's `resource.go` in internal/services/<service>/resources/<resource>/.
 #
 # This check can be skipped by applying the "allow-without-list" or
 # "list-not-supported" label to the pull request.
@@ -21,21 +22,13 @@ fi
 missing=()
 
 while IFS= read -r f; do
-  # Only consider resource implementation files under internal/services/
-  case "$f" in
-    internal/services/*_resource.go) ;;
-    *) continue ;;
-  esac
+  # Only consider a resource's implementation file: internal/services/<service>/resources/<resource>/resource.go
+  if [[ ! "$f" =~ ^internal/services/[^/]+/resources/[^/]+/resource\.go$ ]]; then
+    continue
+  fi
 
-  # Skip test files, list files
-  case "$f" in
-    *_test.go) continue ;;
-    *_resource_list.go) continue ;;
-    *) ;;
-  esac
-
-  # Derive the expected list file: foo_resource.go -> foo_resource_list.go
-  expected_list="${f%_resource.go}_resource_list.go"
+  # Derive the expected list file: <resource>/resource.go -> <resource>/list.go
+  expected_list="${f%/resource.go}/list.go"
 
   # Check if the list file exists in the repo (already present or added in this PR)
   if [[ ! -f "$expected_list" ]]; then
@@ -52,7 +45,7 @@ echo ""
 echo "ERROR: The following new resource(s) are missing a list implementation:"
 echo ""
 for f in "${missing[@]}"; do
-  expected_list="${f%_resource.go}_resource_list.go"
+  expected_list="${f%/resource.go}/list.go"
   echo "  • $f"
   echo "    expected: $expected_list"
 done
@@ -60,7 +53,7 @@ echo ""
 echo "Every new resource must include a list resource so that it is compatible"
 echo "with Terraform's 'list' block (Terraform >= 1.14)."
 echo ""
-echo "To add a list implementation, create the *_resource_list.go file and"
+echo "To add a list implementation, create a list.go file in the resource's folder and"
 echo "register it in the service's ListResources() method in registration.go."
 echo ""
 echo "For detailed instructions, see the contributor guide:"
