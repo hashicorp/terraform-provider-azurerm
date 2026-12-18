@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/Azure/azure-sdk-for-go/services/preview/sql/mgmt/v5.0/sql" //nolint:staticcheck
+	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/distributedavailabilitygroups"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/instancefailovergroups"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedbackupshorttermretentionpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/manageddatabases"
@@ -23,18 +24,19 @@ import (
 )
 
 type Client struct {
-	ManagedDatabasesClient                           *manageddatabases.ManagedDatabasesClient
-	ManagedInstancesClient                           *managedinstances.ManagedInstancesClient
-	ManagedInstancesLongTermRetentionPoliciesClient  *managedinstancelongtermretentionpolicies.ManagedInstanceLongTermRetentionPoliciesClient
-	ManagedInstancesShortTermRetentionPoliciesClient *managedbackupshorttermretentionpolicies.ManagedBackupShortTermRetentionPoliciesClient
-	ManagedInstanceVulnerabilityAssessmentsClient    *managedinstancevulnerabilityassessments.ManagedInstanceVulnerabilityAssessmentsClient
-	ManagedInstanceServerSecurityAlertPoliciesClient *managedserversecurityalertpolicies.ManagedServerSecurityAlertPoliciesClient
-	ManagedInstanceAdministratorsClient              *managedinstanceadministrators.ManagedInstanceAdministratorsClient
-	ManagedInstanceAzureADOnlyAuthenticationsClient  *managedinstanceazureadonlyauthentications.ManagedInstanceAzureADOnlyAuthenticationsClient
-	ManagedInstanceEncryptionProtectorClient         *managedinstanceencryptionprotectors.ManagedInstanceEncryptionProtectorsClient
-	ManagedInstanceFailoverGroupsClient              *instancefailovergroups.InstanceFailoverGroupsClient
-	ManagedInstanceKeysClient                        *managedinstancekeys.ManagedInstanceKeysClient
-	ManagedInstanceStartStopSchedulesClient          *startstopmanagedinstanceschedules.StartStopManagedInstanceSchedulesClient
+	ManagedDatabasesClient                             *manageddatabases.ManagedDatabasesClient
+	ManagedInstancesClient                             *managedinstances.ManagedInstancesClient
+	ManagedInstancesLongTermRetentionPoliciesClient    *managedinstancelongtermretentionpolicies.ManagedInstanceLongTermRetentionPoliciesClient
+	ManagedInstancesShortTermRetentionPoliciesClient   *managedbackupshorttermretentionpolicies.ManagedBackupShortTermRetentionPoliciesClient
+	ManagedInstanceVulnerabilityAssessmentsClient      *managedinstancevulnerabilityassessments.ManagedInstanceVulnerabilityAssessmentsClient
+	ManagedInstanceServerSecurityAlertPoliciesClient   *managedserversecurityalertpolicies.ManagedServerSecurityAlertPoliciesClient
+	ManagedInstanceAdministratorsClient                *managedinstanceadministrators.ManagedInstanceAdministratorsClient
+	ManagedInstanceAzureADOnlyAuthenticationsClient    *managedinstanceazureadonlyauthentications.ManagedInstanceAzureADOnlyAuthenticationsClient
+	ManagedInstanceDistributedAvailabilityGroupsClient *distributedavailabilitygroups.DistributedAvailabilityGroupsClient
+	ManagedInstanceEncryptionProtectorClient           *managedinstanceencryptionprotectors.ManagedInstanceEncryptionProtectorsClient
+	ManagedInstanceFailoverGroupsClient                *instancefailovergroups.InstanceFailoverGroupsClient
+	ManagedInstanceKeysClient                          *managedinstancekeys.ManagedInstanceKeysClient
+	ManagedInstanceStartStopSchedulesClient            *startstopmanagedinstanceschedules.StartStopManagedInstanceSchedulesClient
 
 	options *common.ClientOptions
 }
@@ -76,6 +78,12 @@ func NewClient(o *common.ClientOptions) (*Client, error) {
 	}
 	o.Configure(managedInstanceAzureADOnlyAuthenticationsClient.Client, o.Authorizers.ResourceManager)
 
+	managedInstanceDistributedAvailabilityGroupsClient, err := distributedavailabilitygroups.NewDistributedAvailabilityGroupsClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building Managed Instance Distributed Availability Groups Client: %+v", err)
+	}
+	o.Configure(managedInstanceDistributedAvailabilityGroupsClient.Client, o.Authorizers.ResourceManager)
+
 	managedInstanceEncryptionProtectorsClient, err := managedinstanceencryptionprotectors.NewManagedInstanceEncryptionProtectorsClientWithBaseURI(o.Environment.ResourceManager)
 	if err != nil {
 		return nil, fmt.Errorf("building Managed Instance Encryption Protectors Client: %+v", err)
@@ -113,18 +121,19 @@ func NewClient(o *common.ClientOptions) (*Client, error) {
 	o.Configure(managedInstanceStartStopSchedulesClient.Client, o.Authorizers.ResourceManager)
 
 	return &Client{
-		ManagedDatabasesClient:                           managedDatabasesClient,
-		ManagedInstanceAdministratorsClient:              managedInstancesAdministratorsClient,
-		ManagedInstanceAzureADOnlyAuthenticationsClient:  managedInstanceAzureADOnlyAuthenticationsClient,
-		ManagedInstanceEncryptionProtectorClient:         managedInstanceEncryptionProtectorsClient,
-		ManagedInstanceFailoverGroupsClient:              managedInstanceFailoverGroupsClient,
-		ManagedInstanceKeysClient:                        managedInstanceKeysClient,
-		ManagedInstancesLongTermRetentionPoliciesClient:  managedInstancesLongTermRetentionPoliciesClient,
-		ManagedInstanceServerSecurityAlertPoliciesClient: managedInstanceServerSecurityAlertPoliciesClient,
-		ManagedInstancesShortTermRetentionPoliciesClient: managedInstancesShortTermRetentionPoliciesClient,
-		ManagedInstanceVulnerabilityAssessmentsClient:    managedInstanceVulnerabilityAssessmentsClient,
-		ManagedInstancesClient:                           managedInstancesClient,
-		ManagedInstanceStartStopSchedulesClient:          managedInstanceStartStopSchedulesClient,
+		ManagedDatabasesClient:                             managedDatabasesClient,
+		ManagedInstanceAdministratorsClient:                managedInstancesAdministratorsClient,
+		ManagedInstanceAzureADOnlyAuthenticationsClient:    managedInstanceAzureADOnlyAuthenticationsClient,
+		ManagedInstanceDistributedAvailabilityGroupsClient: managedInstanceDistributedAvailabilityGroupsClient,
+		ManagedInstanceEncryptionProtectorClient:           managedInstanceEncryptionProtectorsClient,
+		ManagedInstanceFailoverGroupsClient:                managedInstanceFailoverGroupsClient,
+		ManagedInstanceKeysClient:                          managedInstanceKeysClient,
+		ManagedInstancesLongTermRetentionPoliciesClient:    managedInstancesLongTermRetentionPoliciesClient,
+		ManagedInstanceServerSecurityAlertPoliciesClient:   managedInstanceServerSecurityAlertPoliciesClient,
+		ManagedInstancesShortTermRetentionPoliciesClient:   managedInstancesShortTermRetentionPoliciesClient,
+		ManagedInstanceVulnerabilityAssessmentsClient:      managedInstanceVulnerabilityAssessmentsClient,
+		ManagedInstancesClient:                             managedInstancesClient,
+		ManagedInstanceStartStopSchedulesClient:            managedInstanceStartStopSchedulesClient,
 
 		options: o,
 	}, nil
