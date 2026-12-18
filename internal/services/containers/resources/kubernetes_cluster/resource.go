@@ -191,20 +191,6 @@ func RegisterResource() *pluginsdk.Resource {
 				return old == string(managedclusters.ManagedClusterNATGatewaySkuStandardVTwo) &&
 					new == string(managedclusters.ManagedClusterNATGatewaySkuStandard)
 			}),
-			func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
-				sku := d.Get("network_profile.0.nat_gateway_profile.0.sku").(string)
-				outboundType := d.Get("network_profile.0.outbound_type").(string)
-
-				if sku == "" || outboundType == "" {
-					return nil
-				}
-
-				if outboundType != string(managedclusters.OutboundTypeManagedNATGateway) {
-					return errors.New("`network_profile.0.nat_gateway_profile.0.sku` may only be set when `network_profile.0.outbound_type` is `managedNATGateway`")
-				}
-
-				return nil
-			},
 		),
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(90 * time.Minute),
