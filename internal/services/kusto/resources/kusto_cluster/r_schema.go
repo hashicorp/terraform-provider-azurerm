@@ -4,6 +4,8 @@
 package kusto_cluster
 
 import (
+	"regexp"
+
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kusto/2024-04-13/clusters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/validate"
@@ -37,8 +39,10 @@ func kustoClusterSchema() map[string]*pluginsdk.Schema {
 						Description: "The name of the SKU.",
 						Type:        pluginsdk.TypeString,
 						Required:    true,
-						ValidateFunc: validation.StringInSlice(clusters.PossibleValuesForAzureSkuName(),
-							false),
+						ValidateFunc: validation.StringMatch(
+							regexp.MustCompile(`^(Standard|Dev\(No SLA\))_[^[:space:]]+$`),
+							"must start with Standard_ or Dev(No SLA)_ followed by a nonempty SKU name without whitespace",
+						),
 					},
 
 					"capacity": {
