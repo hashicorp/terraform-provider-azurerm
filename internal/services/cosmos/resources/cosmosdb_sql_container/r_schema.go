@@ -52,6 +52,26 @@ func cosmosdbSqlContainerSchema() map[string]*pluginsdk.Schema {
 			},
 		},
 
+		"computed_property": {
+			Type:     pluginsdk.TypeList,
+			Optional: true,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"name": {
+						Type:         pluginsdk.TypeString,
+						Required:     true,
+						ValidateFunc: validation.StringIsNotEmpty,
+					},
+
+					"query": {
+						Type:         pluginsdk.TypeString,
+						Required:     true,
+						ValidateFunc: validation.StringIsNotEmpty,
+					},
+				},
+			},
+		},
+
 		"partition_key_kind": {
 			Description: "Define a partition key kind.",
 			Type:        pluginsdk.TypeString,
