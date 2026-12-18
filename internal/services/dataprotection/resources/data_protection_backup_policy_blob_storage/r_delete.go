@@ -4,31 +4,36 @@
 package data_protection_backup_policy_blob_storage
 
 import (
+	"context"
 	"fmt"
+	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/basebackuppolicyresources"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	dataprotectionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceDataProtectionBackupPolicyBlobStorageDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := dataprotectionclient.From(meta).BackupPolicyClient
-	ctx, cancel := timeouts.ForDelete(meta, d)
-	defer cancel()
+func (r Resource) Delete() sdk.ResourceFunc {
+	return sdk.ResourceFunc{
+		Timeout: 30 * time.Minute,
+		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
+			client := dataprotectionclient.From(metadata.Client).BackupPolicyClient
 
-	id, err := basebackuppolicyresources.ParseBackupPolicyID(d.Id())
-	if err != nil {
-		return err
-	}
+			id, err := basebackuppolicyresources.ParseBackupPolicyID(metadata.ResourceData.Id())
+			if err != nil {
+				return err
+			}
 
-	if resp, err := client.BackupPoliciesDelete(ctx, *id); err != nil {
-		if response.WasNotFound(resp.HttpResponse) {
+			if resp, err := client.BackupPoliciesDelete(ctx, *id); err != nil {
+				if response.WasNotFound(resp.HttpResponse) {
+					return nil
+				}
+
+				return fmt.Errorf("deleting %s: %+v", *id, err)
+			}
+
 			return nil
-		}
-
-		return fmt.Errorf("deleting DataProtection BackupPolicy (%q): %+v", id, err)
+		},
 	}
-	return nil
 }

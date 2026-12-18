@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema {
+func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description: "The name which should be used for this Backup Policy Blob Storage.",
@@ -205,4 +205,8 @@ func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema 
 			},
 		},
 	}
+}
+
+func (r Resource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{}
 }
