@@ -436,7 +436,12 @@ func dataSourceMonitorActionGroupRead(d *pluginsdk.ResourceData, meta any) error
 				return fmt.Errorf("setting `webhook_receiver`: %+v", err)
 			}
 
-			if err = d.Set("automation_runbook_receiver", flattenMonitorActionGroupAutomationRunbookReceiver(props.AutomationRunbookReceivers)); err != nil {
+			automationRunbookReceivers, err := flattenMonitorActionGroupAutomationRunbookReceiver(props.AutomationRunbookReceivers)
+			if err != nil {
+				return err
+			}
+
+			if err = d.Set("automation_runbook_receiver", automationRunbookReceivers); err != nil {
 				return fmt.Errorf("setting `automation_runbook_receiver`: %+v", err)
 			}
 
@@ -448,7 +453,12 @@ func dataSourceMonitorActionGroupRead(d *pluginsdk.ResourceData, meta any) error
 				return fmt.Errorf("setting `logic_app_receiver`: %+v", err)
 			}
 
-			if err = d.Set("azure_function_receiver", flattenMonitorActionGroupAzureFunctionReceiver(props.AzureFunctionReceivers)); err != nil {
+			azureFunctionReceivers, err := flattenMonitorActionGroupAzureFunctionReceiver(props.AzureFunctionReceivers)
+			if err != nil {
+				return err
+			}
+
+			if err = d.Set("azure_function_receiver", azureFunctionReceivers); err != nil {
 				return fmt.Errorf("setting `azure_function_receiver`: %+v", err)
 			}
 			if err = d.Set("arm_role_receiver", flattenMonitorActionGroupRoleReceiver(props.ArmRoleReceivers)); err != nil {
