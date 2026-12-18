@@ -36,6 +36,10 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/servers"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/serversecurityalertpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/servervulnerabilityassessments"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/sqlvulnerabilityassessmentexecutescan"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/sqlvulnerabilityassessmentrulebaseline"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/sqlvulnerabilityassessmentscanresult"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/sqlvulnerabilityassessmentscans"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/sqlvulnerabilityassessmentssettings"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/transparentdataencryptions"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/virtualnetworkrules"
@@ -75,6 +79,10 @@ type Client struct {
 	ServerKeysClient                                   *serverkeys.ServerKeysClient
 	ServerSecurityAlertPoliciesClient                  *serversecurityalertpolicies.ServerSecurityAlertPoliciesClient
 	ServerVulnerabilityAssessmentsClient               *servervulnerabilityassessments.ServerVulnerabilityAssessmentsClient
+	SqlVulnerabilityAssessmentExecuteScanClient        *sqlvulnerabilityassessmentexecutescan.SqlVulnerabilityAssessmentExecuteScanClient
+	SqlVulnerabilityAssessmentRuleBaselineClient       *sqlvulnerabilityassessmentrulebaseline.SqlVulnerabilityAssessmentRuleBaselineClient
+	SqlVulnerabilityAssessmentScanResultClient         *sqlvulnerabilityassessmentscanresult.SqlVulnerabilityAssessmentScanResultClient
+	SqlVulnerabilityAssessmentScansClient              *sqlvulnerabilityassessmentscans.SqlVulnerabilityAssessmentScansClient
 	SqlVulnerabilityAssessmentSettingsClient           *sqlvulnerabilityassessmentssettings.SqlVulnerabilityAssessmentsSettingsClient
 	ServersClient                                      *servers.ServersClient
 	TransparentDataEncryptionsClient                   *transparentdataencryptions.TransparentDataEncryptionsClient
@@ -259,6 +267,30 @@ func NewClient(o *common.ClientOptions) (*Client, error) {
 	}
 	o.Configure(serverVulnerabilityAssessmentsClient.Client, o.Authorizers.ResourceManager)
 
+	sqlVulnerabilityAssessmentExecuteScanClient, err := sqlvulnerabilityassessmentexecutescan.NewSqlVulnerabilityAssessmentExecuteScanClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building SQL Vulnerability Assessment Execute Scan Client: %+v", err)
+	}
+	o.Configure(sqlVulnerabilityAssessmentExecuteScanClient.Client, o.Authorizers.ResourceManager)
+
+	sqlVulnerabilityAssessmentRuleBaselineClient, err := sqlvulnerabilityassessmentrulebaseline.NewSqlVulnerabilityAssessmentRuleBaselineClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building SQL Vulnerability Assessment Rule Baseline Client: %+v", err)
+	}
+	o.Configure(sqlVulnerabilityAssessmentRuleBaselineClient.Client, o.Authorizers.ResourceManager)
+
+	sqlVulnerabilityAssessmentScanResultClient, err := sqlvulnerabilityassessmentscanresult.NewSqlVulnerabilityAssessmentScanResultClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building SQL Vulnerability Assessment Scan Result Client: %+v", err)
+	}
+	o.Configure(sqlVulnerabilityAssessmentScanResultClient.Client, o.Authorizers.ResourceManager)
+
+	sqlVulnerabilityAssessmentScansClient, err := sqlvulnerabilityassessmentscans.NewSqlVulnerabilityAssessmentScansClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building SQL Vulnerability Assessment Scans Client: %+v", err)
+	}
+	o.Configure(sqlVulnerabilityAssessmentScansClient.Client, o.Authorizers.ResourceManager)
+
 	sqlVulnerabilityAssessmentsSettingsClient, err := sqlvulnerabilityassessmentssettings.NewSqlVulnerabilityAssessmentsSettingsClientWithBaseURI(o.Environment.ResourceManager)
 	if err != nil {
 		return nil, fmt.Errorf("building SQL Vulnerability Assessments Settings Client: %+v", err)
@@ -335,6 +367,10 @@ func NewClient(o *common.ClientOptions) (*Client, error) {
 		ServerAzureADOnlyAuthenticationsClient:             serverAzureADOnlyAuthenticationsClient,
 		ServerConnectionPoliciesClient:                     serverConnectionPoliciesClient,
 		ServerSecurityAlertPoliciesClient:                  serverSecurityAlertPoliciesClient,
+		SqlVulnerabilityAssessmentExecuteScanClient:        sqlVulnerabilityAssessmentExecuteScanClient,
+		SqlVulnerabilityAssessmentRuleBaselineClient:       sqlVulnerabilityAssessmentRuleBaselineClient,
+		SqlVulnerabilityAssessmentScanResultClient:         sqlVulnerabilityAssessmentScanResultClient,
+		SqlVulnerabilityAssessmentScansClient:              sqlVulnerabilityAssessmentScansClient,
 		SqlVulnerabilityAssessmentSettingsClient:           sqlVulnerabilityAssessmentsSettingsClient,
 		TransparentDataEncryptionsClient:                   transparentDataEncryptionsClient,
 		ServersClient:                                      serversClient,
