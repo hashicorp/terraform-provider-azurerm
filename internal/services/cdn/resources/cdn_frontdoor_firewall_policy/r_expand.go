@@ -130,6 +130,12 @@ func expandCdnFrontDoorFirewallManagedRules(input []any) (*webapplicationfirewal
 			return nil, fmt.Errorf("the managed rule set type %q and version %q is not supported. If you wish to use the 'Microsoft_DefaultRuleSet' type please update your 'version' field to be '1.1', '2.0' or '2.1', got %q", ruleType, version, version)
 		}
 
+		// NOTE: ruleSetAction is required for Microsoft_DefaultRuleSet 2.0+ (anomaly scoring).
+		// Bot rule sets return null when omitted.
+		if ruleType == "Microsoft_DefaultRuleSet" && fVersion >= 2.0 && action == "" {
+			return nil, fmt.Errorf("the 'action' field must be set when 'type' is %q and 'version' is '2.0' or above", ruleType)
+		}
+
 		ruleGroupOverrides, err := expandCdnFrontDoorFirewallManagedRuleGroupOverride(overrides, version, fVersion, ruleType)
 		if err != nil {
 			return nil, err

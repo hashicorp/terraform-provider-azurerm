@@ -259,15 +259,10 @@ func cdnFrontdoorFirewallPolicySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"action": {
-						Description: "The action to perform for all default rule set rules when the managed rule is matched or when the anomaly score is 5 or greater depending on which version of the default rule set you are using.",
-						Type:        pluginsdk.TypeString,
-						Required:    true,
-						ValidateFunc: validation.StringInSlice([]string{
-							string(webapplicationfirewallpolicies.ActionTypeAllow),
-							string(webapplicationfirewallpolicies.ActionTypeLog),
-							string(webapplicationfirewallpolicies.ActionTypeBlock),
-							string(webapplicationfirewallpolicies.ActionTypeRedirect),
-						}, false),
+						Description:  "The action to perform for all default rule set rules when the managed rule is matched or when the anomaly score is 5 or greater depending on which version of the default rule set you are using.",
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						ValidateFunc: validation.StringInSlice(webapplicationfirewallpolicies.PossibleValuesForManagedRuleSetActionType(), false),
 					},
 
 					"exclusion": {
