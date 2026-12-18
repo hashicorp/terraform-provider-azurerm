@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	virtualwanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
 )
@@ -28,6 +29,9 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if err := metadata.Decode(&model); err != nil {
 				return fmt.Errorf("decoding: %+v", err)
 			}
+
+			locks.ByName(id.VirtualHubName, virtualHubResourceName)
+			defer locks.UnlockByName(id.VirtualHubName, virtualHubResourceName)
 
 			existing, err := client.RouteMapsGet(ctx, *id)
 			if err != nil {
