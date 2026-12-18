@@ -28,6 +28,7 @@ import (
 func resourceDataProtectionBackupInstanceBlobStorageCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := dataprotectionclient.From(meta).BackupInstanceClient
+	policyClient := dataprotectionclient.From(meta).BackupPolicyClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
@@ -58,6 +59,19 @@ func resourceDataProtectionBackupInstanceBlobStorageCreateUpdate(d *pluginsdk.Re
 	if err != nil {
 		return err
 	}
+	// need to know if the backup policy is hybrid or vault type; see https://github.com/hashicorp/terraform-provider-azurerm/issues/15844 for partial discussion
+	policyInfoResp, err := policyClient.BackupPoliciesGet(ctx, *policyId)
+	if err != nil {
+		return fmt.Errorf("retrieving %s: %+v", policyId, err)
+	}
+	vaultDefaultRetentionDurationSet := false
+	if policyInfoResp.Model != nil {
+		if policyInfoResp.Model.Properties != nil {
+			if props, ok := policyInfoResp.Model.Properties.(basebackuppolicyresources.BackupPolicy); ok {
+				vaultDefaultRetentionDurationSet = helpers.FlattenBackupPolicyBlobStorageDefaultRetentionRuleDuration(props.PolicyRules, basebackuppolicyresources.DataStoreTypesVaultStore) != ""
+			}
+		}
+	}
 
 	parameters := backupinstanceresources.BackupInstanceResource{
 		Properties: &backupinstanceresources.BackupInstance{
@@ -85,6 +99,8 @@ func resourceDataProtectionBackupInstanceBlobStorageCreateUpdate(d *pluginsdk.Re
 				},
 			},
 		}
+	} else if vaultDefaultRetentionDurationSet {
+		return errors.New("`storage_account_container_names` must be specified when the backup policy has `vault_default_retention_duration` set")
 	}
 
 	if d.IsNewResource() {
@@ -108,7 +124,7 @@ func resourceDataProtectionBackupInstanceBlobStorageCreateUpdate(d *pluginsdk.Re
 	stateConf := &pluginsdk.StateChangeConf{
 		Pending:    []string{string(backupinstanceresources.StatusConfiguringProtection), "UpdatingProtection"},
 		Target:     []string{string(backupinstanceresources.StatusProtectionConfigured)},
-		Refresh:    helpers.PolicyProtectionStateRefreshFunc(ctx, client, id),
+		Refresh:    helpers.BackupInstanceProtectionStateRefreshFunc(ctx, client, id),
 		MinTimeout: 1 * time.Minute,
 		Timeout:    time.Until(deadline),
 	}
