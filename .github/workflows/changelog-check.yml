@@ -52,23 +52,3 @@ jobs:
         run: changeloggy check --pr "${PR_NUMBER}"
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
-
-      - name: Save metadata
-        if: always()
-        env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          AUTHOR_ASSOCIATION: ${{ github.event.pull_request.author_association }}
-        run: |
-          mkdir -p artifacts
-          echo "$PR_NUMBER" > artifacts/pr-number
-          echo "$AUTHOR_ASSOCIATION" > artifacts/author-association
-
-      - name: Save types table on failure
-        if: failure() && steps.check.outcome == 'failure'
-        run: changeloggy types --table > artifacts/types-table
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: changelog-check-${{ github.event.pull_request.number }}-${{ github.run_id }}
-          path: artifacts/
