@@ -25,7 +25,6 @@ class pullRequest(displayName: String, environment: String, vcsRootId : String) 
                 DownloadTerraformProviders()
                 PrepareGoCache()
                 RunAcceptanceTestsForPullRequest()
-                PostTestResultsToGitHubPullRequest()
             }
 
             failureConditions {
