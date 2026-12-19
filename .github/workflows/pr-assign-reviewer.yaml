@@ -34,14 +34,51 @@ jobs:
       - name: env_vars
         id: env_vars
         if: steps.get_artifact.outcome == 'success'
+        shell: bash
         run: |
+          set -euo pipefail
+
+          # The artifact is written by the PR's own code, so only act on it when
+          # it names this PR and a review that was really submitted on it.
+          reviewer="$(cat artifact/reviewer.txt)"
+          review_state="$(cat artifact/reviewstate.txt)"
+          pr_number="$(cat artifact/prnumber.txt)"
+
+          if [[ ! "${pr_number}" =~ ^[0-9]+$ ]]; then
+            echo "::warning::the artifact does not name a PR, nothing to do"
+            exit 0
+          fi
+          if [[ ! "${reviewer}" =~ ^[A-Za-z0-9-]+(\[bot\])?$ || ! "${review_state}" =~ ^[a-z_]+$ ]]; then
+            echo "::warning::the artifact does not name a review, nothing to do"
+            exit 0
+          fi
+          pr_head="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${pr_number}" --jq '"\(.head.repo.full_name):\(.head.ref)"')"
+          if [[ "${pr_head}" != "${RUN_HEAD_REPOSITORY}:${RUN_HEAD_BRANCH}" ]]; then
+            echo "::warning::PR #${pr_number} is from ${pr_head}, but this run was for ${RUN_HEAD_REPOSITORY}:${RUN_HEAD_BRANCH}, nothing to do"
+            exit 0
+          fi
+
+          if [[ "${review_state}" == "changes_requested" ]]; then
+            found="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${pr_number}/reviews" \
+              | jq -r --arg r "${reviewer}" '.[] | select(.user.login == $r and .state == "CHANGES_REQUESTED") | .id' | head -n1)"
+            if [[ -z "${found}" ]]; then
+              echo "::warning::${reviewer} did not request changes on PR #${pr_number}, nothing to do"
+              exit 0
+            fi
+          fi
+
           {
-            echo "reviewer=$(cat artifact/reviewer.txt)"
-            echo "reviewState=$(cat artifact/reviewstate.txt)"
-            echo "prNumber=$(cat artifact/prnumber.txt)"
+            echo "reviewer=${reviewer}"
+            echo "reviewState=${review_state}"
+            echo "prNumber=${pr_number}"
           } >> "${GITHUB_OUTPUT}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_HEAD_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
+          RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
 
       - name: Assign the reviewer as assignee when changes are requested
+        if: steps.env_vars.outputs.prNumber != ''
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
           REVIEWER: ${{ steps.env_vars.outputs.reviewer }}
