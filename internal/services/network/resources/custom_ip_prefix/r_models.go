@@ -10,6 +10,7 @@ type CustomIpPrefixModel struct {
 	Location                    string         `tfschema:"location"`
 	Name                        string         `tfschema:"name"`
 	ParentCustomIPPrefixID      string         `tfschema:"parent_custom_ip_prefix_id"`
+	PrefixType                  string         `tfschema:"prefix_type"`
 	ROAValidityEndDate          string         `tfschema:"roa_validity_end_date"`
 	ResourceGroupName           string         `tfschema:"resource_group_name"`
 	Tags                        map[string]any `tfschema:"tags"`

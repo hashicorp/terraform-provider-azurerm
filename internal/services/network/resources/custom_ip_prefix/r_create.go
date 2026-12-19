@@ -94,6 +94,10 @@ func (r Resource) Create() sdk.ResourceFunc {
 				},
 			}
 
+			if model.PrefixType != "" {
+				payload.Properties.PrefixType = pointer.ToEnum[customipprefixes.CustomIPPrefixType](model.PrefixType)
+			}
+
 			if model.ParentCustomIPPrefixID != "" {
 				payload.Properties.CustomIPPrefixParent = &customipprefixes.SubResource{
 					Id: &model.ParentCustomIPPrefixID,

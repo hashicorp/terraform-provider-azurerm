@@ -44,6 +44,17 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			ValidateFunc: customipprefixes.ValidateCustomIPPrefixID,
 		},
 
+		"prefix_type": {
+			Description: "The type of the Custom IP Prefix.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			ForceNew:    true,
+			ValidateFunc: validation.StringInSlice(
+				customipprefixes.PossibleValuesForCustomIPPrefixType(),
+				false,
+			),
+		},
+
 		"roa_validity_end_date": {
 			Description: "The expiration date of the Route Origin Authorization (ROA) document which has been filed with the Routing Internet Registry (RIR) for this prefix. The expected format is `YYYY-MM-DD`.",
 			Type:        pluginsdk.TypeString,
