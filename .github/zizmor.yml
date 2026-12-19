@@ -7,6 +7,7 @@ rules:
         - actions/cache
         - actions/cache/*
         - actions/checkout
+        - actions/deploy-pages
         - actions/download-artifact
         - actions/github-script
         - actions/labeler
@@ -14,6 +15,7 @@ rules:
         - actions/setup-java
         - actions/stale
         - actions/upload-artifact
+        - actions/upload-pages-artifact
         - azure/login
         - bflad/action-milestone-comment
         - dawidd6/action-download-artifact
@@ -26,7 +28,6 @@ rules:
         - hashicorp/actions-go-build
         - hashicorp/actions-set-product-version
         - marocchino/sticky-pull-request-comment
-        - mhausenblas/mkdocs-deploy-gh-pages
 
   # strict mode wants every workflow to cancel an older run when a newer one starts. PR checks do. these must not:
   concurrency-limits:
