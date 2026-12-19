@@ -20,9 +20,10 @@ jobs:
   add-or-remove-waiting-response:
     name: add-or-remove-waiting-response
     runs-on: ubuntu-latest
+    permissions:
+      actions: read # downloads the artifact from the run that started this one
+      pull-requests: read # checks the PR the artifact names
     outputs:
-      ghrepo: ${{ steps.env_vars.outputs.ghrepo }}
-      ghowner: ${{ steps.env_vars.outputs.ghowner }}
       prnumber: ${{ steps.env_vars.outputs.prnumber }}
       action: ${{ steps.env_vars.outputs.action }}
       artifact_outcome: ${{ steps.env_vars.outputs.artifact_outcome }}
@@ -38,14 +39,43 @@ jobs:
       - name: env_vars
         id: env_vars
         if: steps.get_artifact.outcome == 'success'
+        shell: bash
         run: |
+          set -euo pipefail
+
+          # The artifact is written by the PR's own code, so only act on the PR
+          # it names when that PR comes from the same fork and branch as the run.
+          pr_number="$(cat artifact/prnumber.txt)"
+          action="$(cat artifact/action.txt)"
+
+          if [[ ! "${pr_number}" =~ ^[0-9]+$ ]]; then
+            echo "::warning::the artifact does not name a PR, nothing to do"
+            exit 0
+          fi
+
+          case "${action}" in
+            add-waiting-response | remove-waiting-response) ;;
+            *)
+              echo "::warning::the artifact does not say what to do, nothing to do"
+              exit 0
+              ;;
+          esac
+
+          pr_head="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${pr_number}" --jq '"\(.head.repo.full_name):\(.head.ref)"')"
+          if [[ "${pr_head}" != "${RUN_HEAD_REPOSITORY}:${RUN_HEAD_BRANCH}" ]]; then
+            echo "::warning::PR #${pr_number} is from ${pr_head}, but this run was for ${RUN_HEAD_REPOSITORY}:${RUN_HEAD_BRANCH}, nothing to do"
+            exit 0
+          fi
+
           {
-            echo "ghrepo=$(cat artifact/ghrepo.txt)"
-            echo "ghowner=$(cat artifact/ghowner.txt)"
-            echo "prnumber=$(cat artifact/prnumber.txt)"
-            echo "action=$(cat artifact/action.txt)"
+            echo "prnumber=${pr_number}"
+            echo "action=${action}"
             echo "artifact_outcome=success"
           } >> "${GITHUB_OUTPUT}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_HEAD_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
+          RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
 
   add-waiting-response:
     name: add-waiting-response
@@ -56,11 +86,9 @@ jobs:
     if: needs.add-or-remove-waiting-response.outputs.artifact_outcome == 'success' && needs.add-or-remove-waiting-response.outputs.action == 'add-waiting-response'
     steps:
       - run: |
-          curl -X POST -H "Accept: application/vnd.github+json" -H "Authorization: token ${GITHUB_TOKEN}" "https://api.github.com/repos/${NEEDS_ADD_OR_REMOVE_WAITING_RESPONSE_OUTPUTS_GHOWNER}/${NEEDS_ADD_OR_REMOVE_WAITING_RESPONSE_OUTPUTS_GHREPO}/issues/${NEEDS_ADD_OR_REMOVE_WAITING_RESPONSE_OUTPUTS_PRNUMBER}/labels" -d '{"labels":["waiting-response"]}'
+          curl -X POST -H "Accept: application/vnd.github+json" -H "Authorization: token ${GITHUB_TOKEN}" "https://api.github.com/repos/${GITHUB_REPOSITORY}/issues/${NEEDS_ADD_OR_REMOVE_WAITING_RESPONSE_OUTPUTS_PRNUMBER}/labels" -d '{"labels":["waiting-response"]}'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NEEDS_ADD_OR_REMOVE_WAITING_RESPONSE_OUTPUTS_GHOWNER: ${{ needs.add-or-remove-waiting-response.outputs.ghowner }}
-          NEEDS_ADD_OR_REMOVE_WAITING_RESPONSE_OUTPUTS_GHREPO: ${{ needs.add-or-remove-waiting-response.outputs.ghrepo }}
           NEEDS_ADD_OR_REMOVE_WAITING_RESPONSE_OUTPUTS_PRNUMBER: ${{ needs.add-or-remove-waiting-response.outputs.prnumber }}
 
   remove-waiting-response:

@@ -47,14 +47,31 @@ jobs:
       - name: env_vars
         id: env_vars
         if: ${{ steps.get_artifact.outputs.found_artifact == 'true' }}
+        shell: bash
         run: |
-          {
-            echo "ghrepo=$(cat artifact/ghrepo.txt)"
-            echo "ghowner=$(cat artifact/ghowner.txt)"
-            echo "prnumber=$(cat artifact/prnumber.txt)"
-          } >> "${GITHUB_OUTPUT}"
+          set -euo pipefail
+
+          # The artifact is written by the PR's own code, so only label the PR
+          # it names when that PR comes from the same fork and branch as the run.
+          pr_number="$(cat artifact/prnumber.txt)"
+
+          if [[ ! "${pr_number}" =~ ^[0-9]+$ ]]; then
+            echo "::warning::the artifact does not name a PR, nothing to do"
+            exit 0
+          fi
+          pr_head="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${pr_number}" --jq '"\(.head.repo.full_name):\(.head.ref)"')"
+          if [[ "${pr_head}" != "${RUN_HEAD_REPOSITORY}:${RUN_HEAD_BRANCH}" ]]; then
+            echo "::warning::PR #${pr_number} is from ${pr_head}, but this run was for ${RUN_HEAD_REPOSITORY}:${RUN_HEAD_BRANCH}, nothing to do"
+            exit 0
+          fi
+
+          echo "prnumber=${pr_number}" >> "${GITHUB_OUTPUT}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_HEAD_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
+          RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
       - name: Add waiting-response on fail
-        if: ${{ steps.get_artifact.outputs.found_artifact == 'true' }}
+        if: steps.env_vars.outputs.prnumber != ''
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
           PR_NUMBER: ${{ steps.env_vars.outputs.prnumber }}
