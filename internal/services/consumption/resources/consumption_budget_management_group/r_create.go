@@ -6,16 +6,26 @@ package consumption_budget_management_group
 import (
 	"context"
 	"fmt"
+	"log"
+	"net/http"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/consumption/2019-10-01/budgets"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	consumptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/consumption/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/consumption/helpers"
+)
+
+var (
+	// The Consumption API is eventually consistent with Management Groups, so creating a budget for a Management Group that was just
+	// created can return a 404 for a while. Bound how long the `Create` retries a 404 before surfacing it.
+	managementGroupCreateRetryInterval = 10 * time.Second
+	managementGroupCreateRetryAttempts = 18
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -65,8 +75,32 @@ func (r Resource) Create() sdk.ResourceFunc {
 				parameters.ETag = pointer.To(config.Etag)
 			}
 
-			if _, err = client.CreateOrUpdate(ctx, id, parameters); err != nil {
-				return fmt.Errorf("creating %s: %+v", id, err)
+			for attempt := 1; ; attempt++ {
+				resp, err := client.CreateOrUpdate(ctx, id, parameters)
+				if err == nil {
+					break
+				}
+
+				if !response.WasNotFound(resp.HttpResponse) || attempt >= managementGroupCreateRetryAttempts {
+					return fmt.Errorf("creating %s: %+v", id, err)
+				}
+
+				log.Printf("[DEBUG] Creation of %s returned a 404 (attempt %d of %d), likely due to the Management Group being newly created - retrying in %s", id, attempt, managementGroupCreateRetryAttempts, managementGroupCreateRetryInterval)
+				select {
+				case <-ctx.Done():
+					return fmt.Errorf("creating %s: %+v", id, ctx.Err())
+				case <-time.After(managementGroupCreateRetryInterval):
+				}
+			}
+
+			// The Consumption API can also return a 404 for a budget right after it was created, wait for it to become available
+			log.Printf("[DEBUG] Waiting for %s to become available", id)
+			poller := custompollers.NewEventualConsistencyPoller(1, func(pollerCtx context.Context) (*http.Response, error) {
+				resp, err := client.Get(pollerCtx, id)
+				return resp.HttpResponse, err
+			}, nil)
+			if err := poller.PollUntilDone(ctx); err != nil {
+				return fmt.Errorf("waiting for %s to become available: %+v", id, err)
 			}
 
 			metadata.SetID(id)
