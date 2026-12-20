@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redis/2024-11-01/redisfirewallrules"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/redis/resources/redis_firewall_rule/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -25,7 +24,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Delete:      resourceRedisFirewallRuleDelete,
 		Importer:    pluginsdk.ImporterValidatingIdentity(&redisfirewallrules.FirewallRuleId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&redisfirewallrules.FirewallRuleId{}),
 		},
 

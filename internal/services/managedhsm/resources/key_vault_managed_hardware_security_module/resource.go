@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceArmKeyVaultManagedHardwareSecurityModuleCreate,
-		Read:   resourceArmKeyVaultManagedHardwareSecurityModuleRead,
-		Delete: resourceArmKeyVaultManagedHardwareSecurityModuleDelete,
-		Update: resourceArmKeyVaultManagedHardwareSecurityModuleUpdate,
+		Description: "Manages a Key Vault Managed Hardware Security Module.",
+		Create:      resourceArmKeyVaultManagedHardwareSecurityModuleCreate,
+		Read:        resourceArmKeyVaultManagedHardwareSecurityModuleRead,
+		Delete:      resourceArmKeyVaultManagedHardwareSecurityModuleDelete,
+		Update:      resourceArmKeyVaultManagedHardwareSecurityModuleUpdate,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := managedhsms.ParseManagedHSMID(id)

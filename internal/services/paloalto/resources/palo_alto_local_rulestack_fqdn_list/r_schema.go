@@ -5,13 +5,12 @@ package palo_alto_local_rulestack_fqdn_list
 
 import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/paloaltonetworks/2025-10-08/fqdnlistlocalrulestackresources"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (r Resource) Arguments() map[string]*schema.Schema {
+func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name which should be used for this Palo Alto Local Rulestack FQDN List.",
@@ -53,6 +52,6 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (r Resource) Attributes() map[string]*schema.Schema {
+func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{}
 }
