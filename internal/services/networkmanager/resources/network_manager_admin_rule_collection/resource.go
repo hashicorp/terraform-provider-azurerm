@@ -4,7 +4,7 @@
 package network_manager_admin_rule_collection
 
 import (
-	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/adminrulecollections"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2026-03-01/adminrulecollections"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )

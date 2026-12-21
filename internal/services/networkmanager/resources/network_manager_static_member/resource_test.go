@@ -10,11 +10,11 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/staticmembers"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2026-03-01/staticmembers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -68,7 +68,7 @@ func (r NetworkManagerStaticMemberResource) Exists(ctx context.Context, clients 
 		return nil, err
 	}
 
-	client := networkclient.From(clients).StaticMembers
+	client := networkmanagerclient.From(clients).StaticMembers
 	resp, err := client.Get(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {

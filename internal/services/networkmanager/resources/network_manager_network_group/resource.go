@@ -4,7 +4,7 @@
 package network_manager_network_group
 
 import (
-	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networkgroups"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2026-03-01/networkgroups"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
