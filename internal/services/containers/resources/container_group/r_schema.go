@@ -262,7 +262,6 @@ func containerGroupSchema() map[string]*pluginsdk.Schema {
 						Description:  "The container image name.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
-						ForceNew:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 

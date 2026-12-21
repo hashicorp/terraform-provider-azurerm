@@ -35,23 +35,29 @@ func resourceContainerGroupUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	model := *existing.Model
 
-	if d.HasChange("identity") {
-		expandedIdentity, err := identity.ExpandSystemAndUserAssignedMap(d.Get("identity").([]any))
-		if err != nil {
-			return fmt.Errorf("expanding `identity`: %+v", err)
+	if d.HasChanges("identity", "container") {
+		if d.HasChange("identity") {
+			expandedIdentity, err := identity.ExpandSystemAndUserAssignedMap(d.Get("identity").([]any))
+			if err != nil {
+				return fmt.Errorf("expanding `identity`: %+v", err)
+			}
+			model.Identity = expandedIdentity
 		}
-		model.Identity = expandedIdentity
 
-		// As API doesn't return the value of StorageAccountKey, so it has to get the value from tf config and set it to request payload. Otherwise, the Update API call would fail
+		// As API doesn't return the values of StorageAccountKey, secret volumes, secure environment variables and registry passwords,
+		// the containers, volumes and registry credentials have to be expanded from tf config and set to the request payload. Otherwise, the CreateOrUpdate API call would fail or drop them
 		addedEmptyDirs := map[string]bool{}
-		_, initContainerVolumes, err := expandContainerGroupInitContainers(d, addedEmptyDirs)
+		initContainers, initContainerVolumes, err := expandContainerGroupInitContainers(d, addedEmptyDirs)
 		if err != nil {
 			return err
 		}
-		_, _, containerVolumes, err := expandContainerGroupContainers(d, addedEmptyDirs)
+		containers, _, containerVolumes, err := expandContainerGroupContainers(d, addedEmptyDirs)
 		if err != nil {
 			return err
 		}
+		model.Properties.InitContainers = initContainers
+		model.Properties.Containers = containers
+		model.Properties.ImageRegistryCredentials = expandContainerImageRegistryCredentials(d)
 		var containerGroupVolumes []containerinstance.Volume
 		if initContainerVolumes != nil {
 			containerGroupVolumes = initContainerVolumes
@@ -66,7 +72,7 @@ func resourceContainerGroupUpdate(d *pluginsdk.ResourceData, meta any) error {
 			model.Properties.Diagnostics.LogAnalytics.WorkspaceKey = diagnostics.LogAnalytics.WorkspaceKey
 		}
 
-		// As Update API doesn't support to update identity, so it has to use CreateOrUpdate API to update identity
+		// As Update API doesn't support to update identity or containers, so it has to use CreateOrUpdate API to update them
 		if err := client.ContainerGroupsCreateOrUpdateThenPoll(ctx, *id, model); err != nil {
 			return fmt.Errorf("updating %s: %+v", *id, err)
 		}

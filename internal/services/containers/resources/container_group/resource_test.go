@@ -396,6 +396,31 @@ func TestAccContainerGroup_linuxBasicTagsUpdate(t *testing.T) {
 	})
 }
 
+func TestAccContainerGroup_updateImage(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_container_group", "test")
+	r := ContainerGroupResource{}
+
+	// `ResourceTest` asserts that no step plans a replacement, so this also verifies the image is updated in place.
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.image(data, "mcr.microsoft.com/azuredocs/aci-helloworld:latest"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("container.0.image").HasValue("mcr.microsoft.com/azuredocs/aci-helloworld:latest"),
+			),
+		},
+		data.ImportStep("container.0.secure_environment_variables.%", "container.0.secure_environment_variables.SECRET"),
+		{
+			Config: r.image(data, "mcr.microsoft.com/azuredocs/aci-tutorial-sidecar:latest"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("container.0.image").HasValue("mcr.microsoft.com/azuredocs/aci-tutorial-sidecar:latest"),
+			),
+		},
+		data.ImportStep("container.0.secure_environment_variables.%", "container.0.secure_environment_variables.SECRET"),
+	})
+}
+
 func TestAccContainerGroup_virtualNetwork(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_container_group", "test")
 	r := ContainerGroupResource{}
@@ -1249,6 +1274,42 @@ resource "azurerm_container_group" "test" {
   }
 }
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
+}
+
+func (ContainerGroupResource) image(data acceptance.TestData, image string) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-%[1]d"
+  location = "%[2]s"
+}
+
+resource "azurerm_container_group" "test" {
+  name                = "acctestcontainergroup-%[1]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+  ip_address_type     = "Public"
+  os_type             = "Linux"
+
+  container {
+    name   = "hw"
+    image  = "%[3]s"
+    cpu    = "0.5"
+    memory = "0.5"
+    ports {
+      port     = 80
+      protocol = "TCP"
+    }
+
+    secure_environment_variables = {
+      SECRET = "secret-value"
+    }
+  }
+}
+`, data.RandomInteger, data.Locations.Primary, image)
 }
 
 func (r ContainerGroupResource) requiresImport(data acceptance.TestData) string {
