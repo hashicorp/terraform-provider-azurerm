@@ -32,6 +32,10 @@ func expandApiManagementApiImport(importVs []any, apiType api.ApiType, soapApiTy
 		},
 	}
 
+	if v := importV["translate_required_query_parameters"].(string); v != "" {
+		apiParams.Properties.TranslateRequiredQueryParameters = pointer.ToEnum[api.TranslateRequiredQueryParametersConduct](v)
+	}
+
 	wsdlSelectorVs := importV["wsdl_selector"].([]any)
 	if len(wsdlSelectorVs) > 0 && wsdlSelectorVs[0] != nil {
 		if wsdlSelectorV := wsdlSelectorVs[0].(map[string]any); len(wsdlSelectorV) > 0 {

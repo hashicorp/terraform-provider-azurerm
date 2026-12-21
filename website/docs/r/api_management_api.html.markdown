@@ -121,6 +121,10 @@ A `import` block supports the following:
 
 * `content_value` - (Required) The Content from which the API Definition should be imported. When a `content_format` of `*-link-*` is specified this must be a URL, otherwise this must be defined inline. The URL must be accessible and return a valid document; otherwise, deployment may fail.
 
+* `translate_required_query_parameters` - (Optional) The strategy for translating required query parameters into operation templates. Possible values are `query` and `template`.
+
+-> **Note:** `translate_required_query_parameters` only applies when `content_format` is `openapi`, `openapi+json`, `openapi+json-link`, or `openapi-link`. When set to `query`, required query parameters are imported as query parameters instead of being included in the operation URL template. When omitted, the API Management service includes required query parameters in the operation URL template.
+
 * `wsdl_selector` - (Optional) A `wsdl_selector` block as defined below, which allows you to limit the import of a WSDL to only a subset of the document. This can only be specified when `content_format` is `wsdl` or `wsdl-link`.
 
 ---

@@ -8,9 +8,11 @@ import (
 	"fmt"
 	"regexp"
 	"testing"
+	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/api"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/apioperation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -258,6 +260,30 @@ func TestAccApiManagementApi_importOpenapi(t *testing.T) {
 	})
 }
 
+func TestAccApiManagementApi_importOpenapiTranslateRequiredQueryParameters(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_api_management_api", "test")
+	r := ApiManagementApiResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.importOpenapiTranslateRequiredQueryParameters(data, "query"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				data.CheckWithClient(r.operationUrlTemplateEquals("/pets")),
+			),
+		},
+		data.ImportStep("import"),
+		{
+			Config: r.importOpenapiTranslateRequiredQueryParameters(data, "template"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				data.CheckWithClient(r.operationUrlTemplateEquals("/pets?limit={limit}")),
+			),
+		},
+		data.ImportStep("import"),
+	})
+}
+
 func TestAccApiManagementApi_importOpenapiInvalid(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_api_management_api", "test")
 	r := ApiManagementApiResource{}
@@ -496,6 +522,33 @@ func (ApiManagementApiResource) Exists(ctx context.Context, clients sdk.ClientPr
 	return pointer.To(resp.Model != nil && resp.Model.Id != nil), nil
 }
 
+func (ApiManagementApiResource) operationUrlTemplateEquals(expected string) acceptance.ClientCheckFunc {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+		id, err := apioperation.ParseApiID(state.ID)
+		if err != nil {
+			return err
+		}
+
+		ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
+		defer cancel()
+
+		resp, err := apimanagementclient.From(clients).ApiOperationsClient.ListByApiComplete(ctx, *id, apioperation.DefaultListByApiOperationOptions())
+		if err != nil {
+			return fmt.Errorf("listing operations for %s: %+v", *id, err)
+		}
+
+		if len(resp.Items) != 1 {
+			return fmt.Errorf("expected 1 operation for %s, got %d", *id, len(resp.Items))
+		}
+
+		if props := resp.Items[0].Properties; props == nil || props.UrlTemplate != expected {
+			return fmt.Errorf("expected operation `urlTemplate` to be `%s` for %s, got %+v", expected, *id, props)
+		}
+
+		return nil
+	}
+}
+
 func (r ApiManagementApiResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
@@ -682,6 +735,32 @@ resource "azurerm_api_management_api" "test" {
   }
 }
 `, r.template(data, SkuNameConsumption), data.RandomInteger)
+}
+
+func (r ApiManagementApiResource) importOpenapiTranslateRequiredQueryParameters(data acceptance.TestData, translateRequiredQueryParameters string) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_api_management_api" "test" {
+  name                = "acctestapi-%d"
+  resource_group_name = azurerm_resource_group.test.name
+  api_management_name = azurerm_api_management.test.name
+  display_name        = "api1"
+  path                = "api1"
+  protocols           = ["https"]
+  revision            = "current"
+
+  import {
+    content_value                       = file("testdata/api_management_api_openapi_required_query.json")
+    content_format                      = "openapi+json"
+    translate_required_query_parameters = "%s"
+  }
+
+  lifecycle {
+    ignore_changes = [description]
+  }
+}
+`, r.template(data, SkuNameConsumption), data.RandomInteger, translateRequiredQueryParameters)
 }
 
 func (r ApiManagementApiResource) importOpenapiInvalid(data acceptance.TestData) string {

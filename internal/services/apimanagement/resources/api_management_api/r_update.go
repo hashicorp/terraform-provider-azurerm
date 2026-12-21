@@ -178,7 +178,8 @@ func resourceApiManagementApiUpdate(d *pluginsdk.ResourceData, meta any) error {
 		prop.SourceApiId = pointer.To(sourceApiId)
 	}
 
-	if d.HasChange("display_name") {
+	// re-importing overwrites `display_name` with the specification title, so the planned value must be reapplied
+	if d.HasChange("display_name") || (d.HasChange("import") && displayName != "") {
 		prop.DisplayName = pointer.To(displayName)
 	}
 
