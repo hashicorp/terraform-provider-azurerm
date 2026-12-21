@@ -24,9 +24,10 @@ import (
 func (Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name of the Azure SRE Agent.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
 				// https://github.com/Azure/azure-rest-api-specs/blob/fdba4d6ef03d157da38bb8d7d6c3384e1fd9f25c/specification/app/resource-manager/Microsoft.App/SreAgent/agent.tsp#L21
 				regexp.MustCompile(`^[A-Za-z]([-A-Za-z0-9]{0,30}[A-Za-z0-9])$`),
@@ -47,20 +48,23 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"user_assigned_identity_id": {
+						Description:  "The ID of the User Assigned Identity used for agent actions. This ID must be included in `identity.identity_ids`.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: commonids.ValidateUserAssignedIdentityID,
 					},
 
 					"access_level": {
+						Description:  "The permission level for agent actions.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringInSlice(agents.PossibleValuesForAgentAccessLevel(), false),
 					},
 
 					"mode": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The execution mode that determines whether agent actions require approval.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 						ValidateFunc: validation.StringInSlice([]string{
 							// https://learn.microsoft.com/azure/sre-agent/run-modes
 							string(agents.AgentModeAutonomous),
@@ -78,12 +82,14 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"application_id": {
+						Description:  "The application UUID of the Application Insights component.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.IsUUID,
 					},
 
 					"connection_string": {
+						Description:  "The connection string of the Application Insights component.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						Sensitive:    true,
@@ -102,15 +108,17 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The name of the model used by the Azure SRE Agent.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						// Model names vary by subscription, so Azure validates the selected model/provider pair.
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"provider": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The provider of the model used by the Azure SRE Agent.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						// Providers vary by subscription, so Azure validates the selected model/provider pair.
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
@@ -125,13 +133,15 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The type of the incident management integration.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						// Valid incident management types vary by subscription, so Azure validates the selected value.
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"connection_key": {
+						Description:  "The key used to authenticate the incident management connection.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Sensitive:    true,
@@ -139,18 +149,21 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"connection_name": {
+						Description:  "The name of the incident management connection.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"connection_url": {
+						Description:  "The URL of the incident management connection.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.IsURLWithHTTPorHTTPS,
 					},
 
 					"on_behalf_of_user": {
+						Description:  "The user on whose behalf the incident management connection operates.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -166,14 +179,16 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"user_assigned_identity_id": {
+						Description:  "The ID of the User Assigned Identity used for the knowledge graph. This ID must be included in `identity.identity_ids`.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: commonids.ValidateUserAssignedIdentityID,
 					},
 
 					"managed_resource_ids": {
-						Type:     pluginsdk.TypeList,
-						Optional: true,
+						Description: "A list of Azure Resource Manager IDs identifying resources managed by the Azure SRE Agent.",
+						Type:        pluginsdk.TypeList,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: azure.ValidateResourceID,
@@ -202,8 +217,9 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"allowed_code_repositories": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
+									Description: "A list of code repository providers that the sandbox can access.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
 									AtLeastOneOf: []string{
 										"sandbox.0.egress.0.allowed_code_repositories",
 										"sandbox.0.egress.0.allowed_hosts",
@@ -225,9 +241,10 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 
 								"allowed_hosts": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
-									MaxItems: 100,
+									Description: "A list of DNS hostnames or leading wildcard hostname patterns that the sandbox can access.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
+									MaxItems:    100,
 									AtLeastOneOf: []string{
 										"sandbox.0.egress.0.allowed_code_repositories",
 										"sandbox.0.egress.0.allowed_hosts",
@@ -250,8 +267,9 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 
 								"allowed_registries": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
+									Description: "A list of package registries that the sandbox can access.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
 									AtLeastOneOf: []string{
 										"sandbox.0.egress.0.allowed_code_repositories",
 										"sandbox.0.egress.0.allowed_hosts",
@@ -273,9 +291,10 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 
 								"http_mcp_server_network_access_enabled": {
-									Type:     pluginsdk.TypeBool,
-									Optional: true,
-									Default:  false,
+									Description: "Whether the sandbox can access remote Model Context Protocol (MCP) servers over HTTP through the managed network.",
+									Type:        pluginsdk.TypeBool,
+									Optional:    true,
+									Default:     false,
 									AtLeastOneOf: []string{
 										"sandbox.0.egress.0.allowed_code_repositories",
 										"sandbox.0.egress.0.allowed_hosts",
@@ -302,24 +321,27 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 										Schema: map[string]*pluginsdk.Schema{
 											// https://github.com/Azure/azure-rest-api-specs/blob/fdba4d6ef03d157da38bb8d7d6c3384e1fd9f25c/specification/app/resource-manager/Microsoft.App/SreAgent/agent.models.tsp#L232-L250
 											"https_url": {
-												Type:     pluginsdk.TypeString,
-												Required: true,
+												Description: "The proxy URL for outbound HTTPS traffic.",
+												Type:        pluginsdk.TypeString,
+												Required:    true,
 												ValidateFunc: validation.IsURLWithScheme([]string{
 													"http",
 												}),
 											},
 
 											"http_url": {
-												Type:     pluginsdk.TypeString,
-												Optional: true,
+												Description: "The proxy URL for outbound HTTP traffic. Must use the same origin as the HTTPS proxy URL.",
+												Type:        pluginsdk.TypeString,
+												Optional:    true,
 												ValidateFunc: validation.IsURLWithScheme([]string{
 													"http",
 												}),
 											},
 
 											"no_proxy": {
-												Type:     pluginsdk.TypeList,
-												Optional: true,
+												Description: "A list of hosts or addresses that bypass the proxy.",
+												Type:        pluginsdk.TypeList,
+												Optional:    true,
 												Elem: &pluginsdk.Schema{
 													Type:         pluginsdk.TypeString,
 													ValidateFunc: validation.StringIsNotEmpty,
@@ -330,6 +352,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 
 								"mode": {
+									Description:  "The network egress mode for the agent sandbox.",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ValidateFunc: validation.StringInSlice(agents.PossibleValuesForSandboxEgressMode(), false),
@@ -357,8 +380,9 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"name": {
-									Type:     pluginsdk.TypeString,
-									Required: true,
+									Description: "The name of the package to install.",
+									Type:        pluginsdk.TypeString,
+									Required:    true,
 									ValidateFunc: validation.All(
 										validation.StringLenBetween(1, 214),
 										validation.StringMatch(
@@ -370,14 +394,16 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 
 								"package_manager": {
+									Description:  "The package manager used to install the package.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringInSlice(agents.PossibleValuesForSandboxPackageManager(), false),
 								},
 
 								"version": {
-									Type:     pluginsdk.TypeString,
-									Optional: true,
+									Description: "The package version or version constraint.",
+									Type:        pluginsdk.TypeString,
+									Optional:    true,
 									ValidateFunc: validation.StringMatch(
 										// https://github.com/Azure/azure-rest-api-specs/blob/fdba4d6ef03d157da38bb8d7d6c3384e1fd9f25c/specification/app/resource-manager/Microsoft.App/SreAgent/agent.models.tsp#L271-L273
 										regexp.MustCompile(`^[A-Za-z0-9._+\-~^<>=,*\[\]()]{1,64}$`),
@@ -392,12 +418,14 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"subnet_id": {
+			Description:  "The ID of the Subnet used by the Azure SRE Agent. Required when `sandbox.egress.mode` is set to `AzureVNet` and must be omitted otherwise.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: commonids.ValidateSubnetID,
 		},
 
 		"upgrade_channel": {
+			Description:  "The upgrade channel for the Azure SRE Agent.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      string(agents.UpgradeChannelStable),
@@ -411,13 +439,15 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 func (Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"endpoint": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The endpoint of the Azure SRE Agent.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"outbound_ip_addresses": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "A list of outbound IP addresses of the Azure SRE Agent.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},

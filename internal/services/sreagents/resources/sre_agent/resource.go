@@ -24,6 +24,10 @@ func (Resource) ResourceType() string {
 	return "azurerm_sre_agent"
 }
 
+func (Resource) Description() string {
+	return "Manages an Azure SRE Agent."
+}
+
 func (Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return agents.ValidateAgentID
 }
