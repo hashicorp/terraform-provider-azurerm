@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/cognitiveservicesaccounts"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/search/2025-05-01/services"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/set"
@@ -16,7 +17,7 @@ import (
 )
 
 func cognitiveAccountSchema() map[string]*pluginsdk.Schema {
-	return map[string]*pluginsdk.Schema{
+	s := map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name of the Cognitive Service Account.",
 			Type:         pluginsdk.TypeString,
@@ -143,6 +144,13 @@ func cognitiveAccountSchema() map[string]*pluginsdk.Schema {
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     true,
+		},
+
+		"access_keys_export_enabled": {
+			Description: "Whether the access keys are read and stored in the `primary_access_key` and `secondary_access_key` properties.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"metrics_advisor_aad_client_id": {
@@ -346,4 +354,10 @@ func cognitiveAccountSchema() map[string]*pluginsdk.Schema {
 			Sensitive:   true,
 		},
 	}
+
+	if !features.SixPointOh() {
+		s["access_keys_export_enabled"].Default = true
+	}
+
+	return s
 }

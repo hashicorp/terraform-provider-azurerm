@@ -70,6 +70,10 @@ The following arguments are supported:
 
 * `local_auth_enabled` - (Optional) Whether local authentication methods is enabled for the Cognitive Account. Defaults to `true`.
 
+* `access_keys_export_enabled` - (Optional) Whether the access keys are read and stored in the `primary_access_key` and `secondary_access_key` attributes. Set to `false` to keep the access keys out of the Terraform state. Defaults to `true`.
+
+-> **Note:** The default value of `access_keys_export_enabled` will change to `false` in v6.0 of the AzureRM Provider.
+
 * `metrics_advisor_aad_client_id` - (Optional) The Azure AD Client ID (Application ID). This attribute is only set when kind is `MetricsAdvisor`. Changing this forces a new resource to be created.
 
 * `metrics_advisor_aad_tenant_id` - (Optional) The Azure AD Tenant ID. This attribute is only set when kind is `MetricsAdvisor`. Changing this forces a new resource to be created.
@@ -178,7 +182,7 @@ In addition to the Arguments listed above - the following Attributes are exporte
 
 * `secondary_access_key` - The secondary access key which can be used to connect to the Cognitive Service Account.
 
--> **Note:** The `primary_access_key` and `secondary_access_key` properties are only available when `local_auth_enabled` is set to `true`.
+-> **Note:** The `primary_access_key` and `secondary_access_key` properties are only available when `local_auth_enabled` and `access_keys_export_enabled` are set to `true`.
 
 ---
 

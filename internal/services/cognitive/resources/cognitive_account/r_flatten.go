@@ -95,6 +95,9 @@ func resourceCognitiveAccountFlatten(ctx context.Context, client *cognitiveservi
 					d.Set("primary_access_key", model.Key1)
 					d.Set("secondary_access_key", model.Key2)
 				}
+			} else {
+				d.Set("primary_access_key", "")
+				d.Set("secondary_access_key", "")
 			}
 
 			customerManagedKey, err := flattenCognitiveAccountCustomerManagedKey(props.Encryption)

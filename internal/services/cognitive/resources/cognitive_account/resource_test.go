@@ -49,6 +49,40 @@ func TestAccCognitiveAccount_basic(t *testing.T) {
 	})
 }
 
+func TestAccCognitiveAccount_accessKeysExportEnabled(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_cognitive_account", "test")
+	r := CognitiveAccountResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.accessKeysExportEnabled(data, false),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("primary_access_key").IsEmpty(),
+				check.That(data.ResourceName).Key("secondary_access_key").IsEmpty(),
+			),
+		},
+		data.ImportStep("access_keys_export_enabled", "primary_access_key", "secondary_access_key"),
+		{
+			Config: r.accessKeysExportEnabled(data, true),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("primary_access_key").IsNotEmpty(),
+				check.That(data.ResourceName).Key("secondary_access_key").IsNotEmpty(),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.accessKeysExportEnabled(data, false),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("primary_access_key").IsEmpty(),
+				check.That(data.ResourceName).Key("secondary_access_key").IsEmpty(),
+			),
+		},
+	})
+}
+
 func TestAccCognitiveAccount_dynamicThrottlingEnabled(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cognitive_account", "test")
 	r := CognitiveAccountResource{}
@@ -659,6 +693,28 @@ resource "azurerm_cognitive_account" "test" {
   sku_name            = "S0"
 }
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
+}
+
+func (CognitiveAccountResource) accessKeysExportEnabled(data acceptance.TestData, enabled bool) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-cognitive-%d"
+  location = "%s"
+}
+
+resource "azurerm_cognitive_account" "test" {
+  name                       = "acctestcogacc-%d"
+  location                   = azurerm_resource_group.test.location
+  resource_group_name        = azurerm_resource_group.test.name
+  kind                       = "Face"
+  sku_name                   = "S0"
+  access_keys_export_enabled = %t
+}
+`, data.RandomInteger, data.Locations.Primary, data.RandomInteger, enabled)
 }
 
 func (CognitiveAccountResource) identitySystemAssigned(data acceptance.TestData) string {
