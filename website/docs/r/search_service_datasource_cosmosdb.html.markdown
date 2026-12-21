@@ -88,7 +88,11 @@ The following arguments are supported:
 
 * `container_name` - (Required) The name of the Azure Cosmos DB container from which to read data.
 
-* `container_query` - (Optional) A SQL query string that filters, flattens, or transforms documents retrieved from the Cosmos DB container. When used with change tracking, it must include a `WHERE` clause such as `SELECT * FROM c WHERE c._ts >= @HighWaterMark ORDER BY c._ts`.
+~> **Note:** The `container_name` must be 1-255 characters long.
+
+* `container_query` - (Optional) A SQL query string that filters, flattens, or transforms documents retrieved from the Cosmos DB container.
+
+~> **Note:** When used with change tracking, `container_query` must include a `WHERE` clause such as `SELECT * FROM c WHERE c._ts >= @HighWaterMark ORDER BY c._ts`.
 
 * `description` - (Optional) A description for this Search Service Cosmos DB Data Source.
 

@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	searchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/search/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/search/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -53,7 +52,10 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			if metadata.ResourceData.HasChange("container_query") {
-				existing.Container.Query = pointer.To(state.ContainerQuery)
+				existing.Container.Query = nil
+				if state.ContainerQuery != "" {
+					existing.Container.Query = pointer.To(state.ContainerQuery)
+				}
 			}
 
 			if metadata.ResourceData.HasChange("connection_string_wo_version") {
@@ -67,16 +69,10 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			if metadata.ResourceData.HasChange("description") {
-				existing.Description = pointer.To(state.Description)
-			}
-
-			if metadata.ResourceData.HasChange("encryption_key") {
-				encryptionKey, err := schema.ExpandSearchDatasourceEncryptionKey(state.EncryptionKey)
-				if err != nil {
-					return fmt.Errorf("expanding `encryption_key`: %+v", err)
+				existing.Description = nil
+				if state.Description != "" {
+					existing.Description = pointer.To(state.Description)
 				}
-
-				existing.EncryptionKey = encryptionKey
 			}
 
 			// The SDK populates zero-value RawData*DetectionPolicyImpl structs from the GET response

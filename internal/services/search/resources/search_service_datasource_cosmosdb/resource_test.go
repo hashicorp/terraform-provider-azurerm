@@ -27,14 +27,19 @@ func TestAccSearchServiceDatasourceCosmosDB_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmosdb", "test")
 	r := SearchServiceDatasourceCosmosDBResource{}
 
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.basic(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		data.ImportStep("connection_string_wo_version"),
+		Steps: []resource.TestStep{
+			{
+				Config: r.basic(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version"),
+		},
 	})
 }
 
@@ -42,14 +47,19 @@ func TestAccSearchServiceDatasourceCosmosDB_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmosdb", "test")
 	r := SearchServiceDatasourceCosmosDBResource{}
 
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.basic(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		data.RequiresImportErrorStep(r.requiresImport),
+		Steps: []resource.TestStep{
+			{
+				Config: r.basic(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.RequiresImportErrorStep(r.requiresImport),
+		},
 	})
 }
 
@@ -57,14 +67,19 @@ func TestAccSearchServiceDatasourceCosmosDB_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmosdb", "test")
 	r := SearchServiceDatasourceCosmosDBResource{}
 
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.complete(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		data.ImportStep("connection_string_wo_version"),
+		Steps: []resource.TestStep{
+			{
+				Config: r.complete(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version"),
+		},
 	})
 }
 
@@ -72,28 +87,33 @@ func TestAccSearchServiceDatasourceCosmosDB_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmosdb", "test")
 	r := SearchServiceDatasourceCosmosDBResource{}
 
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.basic(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		data.ImportStep("connection_string_wo_version"),
-		{
-			Config: r.complete(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+		Steps: []resource.TestStep{
+			{
+				Config: r.basic(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version"),
+			{
+				Config: r.complete(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version"),
+			{
+				Config: r.basic(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version"),
 		},
-		data.ImportStep("connection_string_wo_version"),
-		{
-			Config: r.basic(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
-		},
-		data.ImportStep("connection_string_wo_version"),
 	})
 }
 
@@ -101,14 +121,19 @@ func TestAccSearchServiceDatasourceCosmosDB_managedIdentity(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmosdb", "test")
 	r := SearchServiceDatasourceCosmosDBResource{}
 
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.managedIdentity(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		data.ImportStep("connection_string_wo_version"),
+		Steps: []resource.TestStep{
+			{
+				Config: r.managedIdentity(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version"),
+		},
 	})
 }
 
@@ -116,14 +141,19 @@ func TestAccSearchServiceDatasourceCosmosDB_encryptionKey(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmosdb", "test")
 	r := SearchServiceDatasourceCosmosDBResource{}
 
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.withEncryptionKey(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		data.ImportStep("connection_string_wo_version"),
+		Steps: []resource.TestStep{
+			{
+				Config: r.withEncryptionKey(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version"),
+		},
 	})
 }
 
@@ -131,14 +161,25 @@ func TestAccSearchServiceDatasourceCosmosDB_encryptionKeyWithAppCredentials(t *t
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmosdb", "test")
 	r := SearchServiceDatasourceCosmosDBResource{}
 
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.withEncryptionKeyAndAppCredentials(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		data.ImportStep("connection_string_wo_version", "encryption_key.0.client_secret"),
+		ExternalProviders: map[string]resource.ExternalProvider{
+			"azuread": {
+				VersionConstraint: "=3.4.0",
+				Source:            "registry.terraform.io/hashicorp/azuread",
+			},
+		},
+		Steps: []resource.TestStep{
+			{
+				Config: r.withEncryptionKeyAndAppCredentials(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version", "encryption_key.0.client_secret"),
+		},
 	})
 }
 
