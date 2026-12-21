@@ -76,12 +76,8 @@ func (r Resource) Read() sdk.ResourceFunc {
 							}
 						}
 						if backupDsp := policyParameters.BackupDatasourceParametersList; backupDsp != nil {
-							if v := pointer.From(flattenBackupDatasourceParameters(*backupDsp)); len(v) > 0 {
-								// Create sends defaults because the API requires this block and both boolean fields.
-								// Skip those defaults in state unless the block was configured.
-								if !isDefaultBackupDatasourceParameters(v[0]) || len(metadata.ResourceData.Get("backup_datasource_parameters").([]any)) > 0 {
-									state.BackupDatasourceParameters = v
-								}
+							if v := flattenBackupDatasourceParameters(*backupDsp); v != nil {
+								state.BackupDatasourceParameters = pointer.From(v)
 							}
 						}
 					}
@@ -91,19 +87,10 @@ func (r Resource) Read() sdk.ResourceFunc {
 			if err := pluginsdk.SetResourceIdentityData(metadata.ResourceData, id); err != nil {
 				return err
 			}
+
 			return metadata.Encode(&state)
 		},
 	}
-}
-
-func isDefaultBackupDatasourceParameters(input BackupDatasourceParameters) bool {
-	return len(input.IncludedNamespaces) == 0 &&
-		len(input.IncludedResourceTypes) == 0 &&
-		len(input.ExcludedNamespaces) == 0 &&
-		len(input.ExcludedResourceTypes) == 0 &&
-		len(input.LabelSelectors) == 0 &&
-		!input.VolumeSnapshotEnabled &&
-		!input.ClusterScopeResourceEnabled
 }
 
 func flattenBackupDatasourceParameters(input []backupinstanceresources.BackupDatasourceParameters) *[]BackupDatasourceParameters {
