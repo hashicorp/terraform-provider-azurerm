@@ -53,6 +53,16 @@ func (r Resource) Read() sdk.ResourceFunc {
 					state.KubernetesClusterId = properties.DataSourceInfo.ResourceID
 					state.ProtectionState = pointer.FromEnum(properties.CurrentProtectionState)
 
+					if identityDetails := properties.IdentityDetails; identityDetails != nil {
+						if identityId := pointer.From(identityDetails.UserAssignedIdentityArmURL); identityId != "" {
+							parsed, err := commonids.ParseUserAssignedIdentityIDInsensitively(identityId)
+							if err != nil {
+								return err
+							}
+							state.UserAssignedIdentityId = parsed.ID()
+						}
+					}
+
 					if policyParameters := properties.PolicyInfo.PolicyParameters; policyParameters != nil {
 						if dataStorePara := policyParameters.DataStoreParametersList; dataStorePara != nil {
 							if dsp := pointer.From(dataStorePara); len(dsp) > 0 {
@@ -77,6 +87,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 			if err := pluginsdk.SetResourceIdentityData(metadata.ResourceData, id); err != nil {
 				return err
 			}
+
 			return metadata.Encode(&state)
 		},
 	}

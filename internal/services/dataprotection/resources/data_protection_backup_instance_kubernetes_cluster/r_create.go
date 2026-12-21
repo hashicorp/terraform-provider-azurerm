@@ -31,6 +31,18 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
+			var identityDetails *backupinstanceresources.IdentityDetails
+			if model.UserAssignedIdentityId != "" {
+				identityId, err := commonids.ParseUserAssignedIdentityID(model.UserAssignedIdentityId)
+				if err != nil {
+					return err
+				}
+				identityDetails = &backupinstanceresources.IdentityDetails{
+					UseSystemAssignedIdentity:  pointer.To(false),
+					UserAssignedIdentityArmURL: pointer.To(identityId.ID()),
+				}
+			}
+
 			client := dataprotectionclient.From(metadata.Client).BackupInstanceClient
 
 			vaultId, err := backupvaultresources.ParseBackupVaultID(model.VaultId)
@@ -66,6 +78,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			snapshotResourceGroupId := commonids.NewResourceGroupID(account.From(metadata.Client).SubscriptionId, model.SnapshotResourceGroupName)
 			parameters := backupinstanceresources.BackupInstanceResource{
 				Properties: &backupinstanceresources.BackupInstance{
+					IdentityDetails: identityDetails,
 					DataSourceInfo: backupinstanceresources.Datasource{
 						DatasourceType:   pointer.To("Microsoft.ContainerService/managedClusters"),
 						ObjectType:       pointer.To("Datasource"),
