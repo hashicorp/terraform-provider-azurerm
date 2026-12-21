@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/cognitiveservicesaccounts"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/subnets"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -38,7 +39,14 @@ func resourceCognitiveAccountRead(d *pluginsdk.ResourceData, meta any) error {
 
 		return fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
-	return resourceCognitiveAccountFlatten(ctx, client, d, id, resp.Model, true)
+
+	accessKeysExportEnabled := !features.SixPointOh()
+	if v, ok := d.GetOkExists("access_keys_export_enabled"); ok { //nolint:staticcheck
+		accessKeysExportEnabled = v.(bool)
+	}
+	d.Set("access_keys_export_enabled", accessKeysExportEnabled)
+
+	return resourceCognitiveAccountFlatten(ctx, client, d, id, resp.Model, accessKeysExportEnabled)
 }
 
 func serviceAssociationLinkStateRefreshFunc(ctx context.Context, client *subnets.SubnetsClient, subnetId commonids.SubnetId) pluginsdk.StateRefreshFunc {
