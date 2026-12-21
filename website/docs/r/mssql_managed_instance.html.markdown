@@ -259,6 +259,12 @@ The following arguments are supported:
 
 ~> **Note:** Azure Services will require TLS 1.2+ by August 2025, please see this [announcement](https://azure.microsoft.com/en-us/updates/v2/update-retirement-tls1-0-tls1-1-versions-azure-services/) for more.
 
+* `pricing_model` - (Optional) Specifies the pricing model for the SQL Managed Instance. Possible values are `Freemium` and `Regular`.
+
+~> **Note:** When `pricing_model` is set to `Freemium`, `sku_name` must be `GP_Gen5`, `vcores` must be `4` or `8`, `storage_size_in_gb` must be `64`, `storage_account_type` must be `LRS`, and `zone_redundant_enabled` must be `false`. Azure allows [only one free SQL Managed Instance per subscription](https://learn.microsoft.com/azure/azure-sql/managed-instance/free-offer?view=azuresql#prerequisites).
+
+!> **Note:** Changing `pricing_model` from `Regular` to `Freemium` forces a new SQL Managed Instance to be created.
+
 * `proxy_override` - (Optional) Specifies how the SQL Managed Instance will be accessed. Possible values are `Proxy` and `Redirect`. Defaults to `Redirect`.
 
 * `public_data_endpoint_enabled` - (Optional) Is the public data endpoint enabled? Defaults to `false`.
