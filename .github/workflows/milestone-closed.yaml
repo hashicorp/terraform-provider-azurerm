@@ -8,13 +8,15 @@ on:
   milestone:
     types: [closed]
 
-permissions:
-  issues: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   Comment:
+    name: Comment
     runs-on: ubuntu-latest
+    permissions:
+      issues: write # comments on the milestone's issues
+      pull-requests: write # comments on the milestone's PRs
     steps:
       - uses: bflad/action-milestone-comment@4618cbf8bf938d31af1c576beeaaa77f486f5af3 # v2
         with:

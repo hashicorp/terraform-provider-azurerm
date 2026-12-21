@@ -7,7 +7,6 @@ import (
 	"context"
 	"log"
 
-	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2018-04-16/scheduledqueryrules"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -47,9 +46,15 @@ func scheduledQueryRulesAlertSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 			Required: true,
 		},
 
-		"resource_group_name": commonschema.ResourceGroupName(),
+		"resource_group_name": {
+			Type:     pluginsdk.TypeString,
+			Required: true,
+		},
 
-		"location": commonschema.Location(),
+		"location": {
+			Type:     pluginsdk.TypeString,
+			Required: true,
+		},
 
 		"authorized_resource_ids": {
 			Type:     pluginsdk.TypeSet,
@@ -167,6 +172,12 @@ func scheduledQueryRulesAlertSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 			},
 		},
 
-		"tags": commonschema.Tags(),
+		"tags": {
+			Type:     pluginsdk.TypeMap,
+			Optional: true,
+			Elem: &pluginsdk.Schema{
+				Type: pluginsdk.TypeString,
+			},
+		},
 	}
 }

@@ -12,7 +12,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2019-06-01-preview/tasks"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/registries"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -40,7 +39,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Optional: true,
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"os": {
 						Description:  "The operating system type required for the task.",
 						Type:         pluginsdk.TypeString,
@@ -68,7 +67,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			MaxItems:      1,
 			ConflictsWith: []string{"file_step", "encoded_step"},
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"dockerfile_path": {
 						Description:  "The Dockerfile path relative to the source context.",
 						Type:         pluginsdk.TypeString,
@@ -140,7 +139,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			MaxItems:      1,
 			ConflictsWith: []string{"docker_step", "encoded_step"},
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"task_file_path": {
 						Description:  "The task template file path relative to the source context.",
 						Type:         pluginsdk.TypeString,
@@ -192,7 +191,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			MaxItems:      1,
 			ConflictsWith: []string{"docker_step", "file_step"},
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"task_content": {
 						Description:  "The (optionally base64 encoded) content of the build template.",
 						Type:         pluginsdk.TypeString,
@@ -245,7 +244,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Optional: true,
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"name": {
 						Description:  "The name which should be used for this trigger.",
 						Type:         pluginsdk.TypeString,
@@ -284,7 +283,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"name": {
 						Description:  "The name which should be used for this trigger.",
 						Type:         pluginsdk.TypeString,
@@ -322,7 +321,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Optional: true,
 						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"token_type": {
 									Description:  "The type of the token.",
 									Type:         pluginsdk.TypeString,
@@ -370,7 +369,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"name": {
 						Description:  "The name which should be used for this trigger.",
 						Type:         pluginsdk.TypeString,
@@ -399,14 +398,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Optional: true,
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"source": {
 						Type:         pluginsdk.TypeList,
 						Optional:     true,
 						MaxItems:     1,
 						AtLeastOneOf: []string{"registry_credential.0.source", "registry_credential.0.custom"},
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"login_mode": {
 									Description:  "The login mode for the source registry.",
 									Type:         pluginsdk.TypeString,
@@ -422,7 +421,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Sensitive:    true,
 						AtLeastOneOf: []string{"registry_credential.0.source", "registry_credential.0.custom"},
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"login_server": {
 									Description:  "The login server of the custom Container Registry.",
 									Type:         pluginsdk.TypeString,
@@ -463,7 +462,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			MaxItems:      1,
 			ConflictsWith: []string{"agent_pool_name"},
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"cpu": {
 						Description:  "The number of cores required for the Container Registry Task.",
 						Type:         pluginsdk.TypeInt,
