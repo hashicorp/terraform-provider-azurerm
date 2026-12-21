@@ -63,7 +63,7 @@ func resourceKeyVaultCertificateIssuerRead(d *pluginsdk.ResourceData, meta any) 
 			return nil
 		}
 
-		return fmt.Errorf("failed to make Read request on Azure KeyVault Certificate Issuer %s: %+v", id.Name, err)
+		return fmt.Errorf("reading Azure KeyVault Certificate Issuer %s: %+v", id.Name, err)
 	}
 
 	d.Set("name", id.Name)

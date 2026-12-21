@@ -168,7 +168,7 @@ func (r Resource) registerFeature(ctx context.Context, metadata sdk.ResourceMeta
 	client := resourceclient.From(metadata.Client).FeaturesClient
 	existing, err := client.Get(ctx, id)
 	if err != nil {
-		return fmt.Errorf("error checking for existing feature %q: %+v", id, err)
+		return fmt.Errorf("checking for existing feature %q: %+v", id, err)
 	}
 
 	if existing.Model != nil && existing.Model.Properties != nil && existing.Model.Properties.State != nil {
@@ -183,7 +183,7 @@ func (r Resource) registerFeature(ctx context.Context, metadata sdk.ResourceMeta
 	log.Printf("[INFO] registering feature %q.", id)
 	resp, err := client.Register(ctx, id)
 	if err != nil {
-		return fmt.Errorf("error registering feature %q: %+v", id, err)
+		return fmt.Errorf("registering feature %q: %+v", id, err)
 	}
 
 	if resp.Model != nil && resp.Model.Properties != nil && resp.Model.Properties.State != nil {
@@ -214,7 +214,7 @@ func (r Resource) unregisterFeature(ctx context.Context, metadata sdk.ResourceMe
 	client := resourceclient.From(metadata.Client).FeaturesClient
 	existing, err := client.Get(ctx, id)
 	if err != nil {
-		return fmt.Errorf("error checking for existing feature %q: %+v", id, err)
+		return fmt.Errorf("checking for existing feature %q: %+v", id, err)
 	}
 
 	if existing.Model != nil && existing.Model.Properties != nil && existing.Model.Properties.State != nil {
@@ -264,7 +264,7 @@ func (r Resource) featureRegisteringStateRefreshFunc(ctx context.Context, client
 			return nil, "", fmt.Errorf("retrieving %s: %+v", id, err)
 		}
 		if res.Model == nil || res.Model.Properties == nil || res.Model.Properties.State == nil {
-			return nil, "", fmt.Errorf("error reading %s registering status: `properties.state` was nil", id)
+			return nil, "", fmt.Errorf("reading %s registering status: `properties.state` was nil", id)
 		}
 
 		return res, *res.Model.Properties.State, nil
