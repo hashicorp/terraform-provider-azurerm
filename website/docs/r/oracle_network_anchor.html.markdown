@@ -87,7 +87,7 @@ The following arguments are supported:
 
 ---
 
-* `backup_subnet_cidr` - (Optional) The CIDR block for the Oracle Cloud Infrastructure backup subnet.
+* `backup_subnet_cidr` - (Optional) The CIDR block for the Oracle Cloud Infrastructure backup subnet. You can assign it at creation or on a later update. Omitting the argument after assignment retains the existing CIDR. Changing an assigned CIDR requires replacing the Network Anchor.
 
 * `dns_forwarding_rule` - (Optional) One or more `dns_forwarding_rule` blocks as defined below. Configuring at least one rule enables the DNS forwarding endpoint so Oracle database instances can resolve Azure private domain names. Omitting the rules or specifying an empty list disables forwarding. Changing this forces a new resource to be created.
 

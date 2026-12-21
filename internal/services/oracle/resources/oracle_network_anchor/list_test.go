@@ -19,7 +19,7 @@ import (
 )
 
 func TestAccNetworkAnchorResource_list(t *testing.T) {
-	data := acceptance.BuildTestData(t, oracle_network_anchor.NetworkAnchorResource{}.ResourceType(), "test")
+	data := acceptance.BuildTestData(t, oracle_network_anchor.Resource{}.ResourceType(), "test")
 	r := NetworkAnchorResource{}
 	listResourceAddress := "azurerm_oracle_network_anchor.list"
 	identity := map[string]knownvalue.Check{

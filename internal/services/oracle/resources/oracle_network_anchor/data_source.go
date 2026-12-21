@@ -17,12 +17,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/networkanchors"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/resourceanchors"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-type NetworkAnchorDataSource struct{}
+type DataSource struct{}
 
 type NetworkAnchorDataModel struct {
 	Name              string `tfschema:"name"`
@@ -51,7 +53,7 @@ type NetworkAnchorDataModel struct {
 	Tags                             map[string]string `tfschema:"tags"`
 }
 
-func (d NetworkAnchorDataSource) Arguments() map[string]*pluginsdk.Schema {
+func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
 			Type:     pluginsdk.TypeString,
@@ -66,7 +68,7 @@ func (d NetworkAnchorDataSource) Arguments() map[string]*pluginsdk.Schema {
 	}
 }
 
-func (d NetworkAnchorDataSource) Attributes() map[string]*pluginsdk.Schema {
+func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"location": commonschema.LocationComputed(),
 
@@ -151,24 +153,28 @@ func (d NetworkAnchorDataSource) Attributes() map[string]*pluginsdk.Schema {
 	}
 }
 
-func (d NetworkAnchorDataSource) ModelObject() any {
+func (d DataSource) ModelObject() any {
 	return &NetworkAnchorDataModel{}
 }
 
-func (d NetworkAnchorDataSource) ResourceType() string {
+func (d DataSource) ResourceType() string {
 	return "azurerm_oracle_network_anchor"
 }
 
-func (d NetworkAnchorDataSource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
+func (d DataSource) Description() string {
+	return "Gets information about an existing Oracle Network Anchor."
+}
+
+func (d DataSource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return networkanchors.ValidateNetworkAnchorID
 }
 
-func (d NetworkAnchorDataSource) Read() sdk.ResourceFunc {
+func (d DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Oracle.OracleClient.NetworkAnchors
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := oracleclient.From(metadata.Client).OracleClient.NetworkAnchors
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state NetworkAnchorDataModel
 			if err := metadata.Decode(&state); err != nil {

@@ -13,23 +13,24 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/list"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type NetworkAnchorListResource struct{}
+type ListResource struct{}
 
-var _ sdk.FrameworkListWrappedResource = new(NetworkAnchorListResource)
+var _ sdk.FrameworkListWrappedResource = new(ListResource)
 
-func (NetworkAnchorListResource) ResourceFunc() *pluginsdk.Resource {
-	return sdk.WrappedResource(NetworkAnchorResource{})
+func (ListResource) ResourceFunc() *pluginsdk.Resource {
+	return sdk.WrappedResource(Resource{})
 }
 
-func (NetworkAnchorListResource) Metadata(_ context.Context, _ resource.MetadataRequest, response *resource.MetadataResponse) {
-	response.TypeName = NetworkAnchorResource{}.ResourceType()
+func (ListResource) Metadata(_ context.Context, _ resource.MetadataRequest, response *resource.MetadataResponse) {
+	response.TypeName = Resource{}.ResourceType()
 }
 
-func (NetworkAnchorListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
-	client := metadata.Client.Oracle.OracleClient.NetworkAnchors
+func (ListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
+	client := oracleclient.From(metadata.Client).OracleClient.NetworkAnchors
 
 	var data sdk.DefaultListModel
 	diags := request.Config.Get(ctx, &data)
@@ -43,7 +44,7 @@ func (NetworkAnchorListResource) List(ctx context.Context, request list.ListRequ
 		subscriptionID = data.SubscriptionId.ValueString()
 	}
 
-	r := NetworkAnchorResource{}
+	r := Resource{}
 	var results []networkanchors.NetworkAnchor
 
 	switch {

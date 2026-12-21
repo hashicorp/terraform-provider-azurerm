@@ -15,7 +15,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_network_anchor"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -25,12 +26,12 @@ type NetworkAnchorResource struct{}
 // OracleNetworkAnchorResource matches the resource name inferred by the identity test generator.
 type OracleNetworkAnchorResource = NetworkAnchorResource
 
-func (a NetworkAnchorResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (a NetworkAnchorResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := networkanchors.ParseNetworkAnchorID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := client.Oracle.OracleClient.NetworkAnchors.Get(ctx, *id)
+	resp, err := oracleclient.From(client).OracleClient.NetworkAnchors.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -38,7 +39,7 @@ func (a NetworkAnchorResource) Exists(ctx context.Context, client *clients.Clien
 }
 
 func TestAccNetworkAnchorResource_basic(t *testing.T) {
-	data := acceptance.BuildTestData(t, oracle_network_anchor.NetworkAnchorResource{}.ResourceType(), "test")
+	data := acceptance.BuildTestData(t, oracle_network_anchor.Resource{}.ResourceType(), "test")
 	r := NetworkAnchorResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -52,7 +53,7 @@ func TestAccNetworkAnchorResource_basic(t *testing.T) {
 }
 
 func TestAccNetworkAnchorResource_complete(t *testing.T) {
-	data := acceptance.BuildTestData(t, oracle_network_anchor.NetworkAnchorResource{}.ResourceType(), "test")
+	data := acceptance.BuildTestData(t, oracle_network_anchor.Resource{}.ResourceType(), "test")
 	r := NetworkAnchorResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -61,7 +62,8 @@ func TestAccNetworkAnchorResource_complete(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		data.ImportStep(),
+		// Azure omits these DNS fields from GET, so a fresh import cannot recover them.
+		data.ImportStep("dns_forwarding_rule", "dns_listening_endpoint_allowed_cidrs"),
 		{
 			Config:   r.completeReordered(data),
 			PlanOnly: true,
@@ -80,7 +82,7 @@ func (r NetworkAnchorResource) completeReordered(data acceptance.TestData) strin
 }
 
 func TestAccNetworkAnchorResource_requiresImport(t *testing.T) {
-	data := acceptance.BuildTestData(t, oracle_network_anchor.NetworkAnchorResource{}.ResourceType(), "test")
+	data := acceptance.BuildTestData(t, oracle_network_anchor.Resource{}.ResourceType(), "test")
 	r := NetworkAnchorResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -94,7 +96,7 @@ func TestAccNetworkAnchorResource_requiresImport(t *testing.T) {
 }
 
 func TestAccNetworkAnchorResource_update(t *testing.T) {
-	data := acceptance.BuildTestData(t, oracle_network_anchor.NetworkAnchorResource{}.ResourceType(), "test")
+	data := acceptance.BuildTestData(t, oracle_network_anchor.Resource{}.ResourceType(), "test")
 	r := NetworkAnchorResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -105,7 +107,7 @@ func TestAccNetworkAnchorResource_update(t *testing.T) {
 		},
 		data.ImportStep(),
 		{
-			Config: r.update(data),
+			Config: r.update(data, "10.0.2.0/24"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
@@ -115,9 +117,20 @@ func TestAccNetworkAnchorResource_update(t *testing.T) {
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("backup_subnet_cidr").HasValue("10.0.2.0/24"),
 			),
 		},
 		data.ImportStep(),
+		{
+			Config:             r.update(data, "10.0.3.0/24"),
+			PlanOnly:           true,
+			ExpectNonEmptyPlan: true,
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PostApplyPreRefresh: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
+				},
+			},
+		},
 	})
 }
 
@@ -183,7 +196,7 @@ resource "azurerm_oracle_network_anchor" "test" {
 }`, a.template(data), data.RandomString, data.Locations.Primary)
 }
 
-func (a NetworkAnchorResource) update(data acceptance.TestData) string {
+func (a NetworkAnchorResource) update(data acceptance.TestData, backupSubnetCidr string) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {
@@ -204,11 +217,11 @@ resource "azurerm_oracle_network_anchor" "test" {
   resource_anchor_id = azurerm_oracle_resource_anchor.test.id
   subnet_id          = azurerm_subnet.virtual_network_subnet.id
 
-  backup_subnet_cidr = "10.0.2.0/24"
+  backup_subnet_cidr = %[4]q
   tags = {
     test = "testNA1"
   }
-}`, a.template(data), data.RandomString, data.Locations.Primary, data.Subscriptions.Primary)
+}`, a.template(data), data.RandomString, data.Locations.Primary, backupSubnetCidr)
 }
 
 func (a NetworkAnchorResource) requiresImport(data acceptance.TestData) string {

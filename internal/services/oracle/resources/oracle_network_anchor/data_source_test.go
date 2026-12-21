@@ -15,7 +15,7 @@ import (
 type NetworkAnchorDataSource struct{}
 
 func TestAccNetworkAnchorDataSource_basic(t *testing.T) {
-	data := acceptance.BuildTestData(t, fmt.Sprintf("data.%[1]s", oracle_network_anchor.NetworkAnchorDataSource{}.ResourceType()), "test")
+	data := acceptance.BuildTestData(t, fmt.Sprintf("data.%[1]s", oracle_network_anchor.DataSource{}.ResourceType()), "test")
 	r := NetworkAnchorDataSource{}
 	data.DataSourceTest(t, []acceptance.TestStep{
 		{
