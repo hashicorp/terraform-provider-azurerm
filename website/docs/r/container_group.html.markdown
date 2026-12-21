@@ -151,7 +151,7 @@ A `container` block supports:
 
 * `name` - (Required) Specifies the name of the Container. Changing this forces a new resource to be created.
 
-* `image` - (Required) The container image name. Changing this forces a new resource to be created.
+* `image` - (Required) The container image name.
 
 * `cpu` - (Required) The required number of CPU cores of the containers. Changing this forces a new resource to be created.
 
