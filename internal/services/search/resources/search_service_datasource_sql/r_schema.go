@@ -38,8 +38,8 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^-?([a-zA-Z0-9_.\[\]]+-?)+$`),
-				"`table_or_view_name` can only contain letters, numbers, underscores (`_`), dots (`.`), single dashes (`-`), and square brackets (`[]`)",
+				regexp.MustCompile(`^-?([\p{L}\p{N}_.\[\] ]+-?)+$`),
+				"`table_or_view_name` can only contain letters, numbers, spaces, underscores (`_`), dots (`.`), single dashes (`-`), and square brackets (`[]`)",
 			),
 		},
 

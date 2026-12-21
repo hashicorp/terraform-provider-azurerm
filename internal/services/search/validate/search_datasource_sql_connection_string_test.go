@@ -5,6 +5,8 @@ package validate
 
 import "testing"
 
+// These unit tests verify the custom ADO.NET and managed-identity keyword parsing
+// and format detection logic in SearchDatasourceSqlConnectionString.
 func TestSearchDatasourceSqlConnectionString(t *testing.T) {
 	cases := []struct {
 		Input string

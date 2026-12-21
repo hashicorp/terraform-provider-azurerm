@@ -72,7 +72,7 @@ The following arguments are supported:
 
 * `table_or_view_name` - (Required) The name of the Azure SQL table or view from which to read data.
 
-~> **Note:** `table_or_view_name` can only contain letters, numbers, underscores (`_`), dots (`.`), single dashes (`-`), and square brackets (`[]`).
+~> **Note:** `table_or_view_name` can only contain letters, numbers, spaces, underscores (`_`), dots (`.`), single dashes (`-`), and square brackets (`[]`).
 
 * `description` - (Optional) A description for this Search Service SQL Data Source.
 
@@ -131,4 +131,4 @@ terraform import azurerm_search_service_datasource_sql.example https://searchser
 <!-- This section is generated, changes will be overwritten -->
 This resource uses the following Azure API Providers:
 
-* `Microsoft.Search` - 2025-05-01
+* `Microsoft.Search` - 2025-09-01

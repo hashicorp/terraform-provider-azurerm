@@ -6,6 +6,7 @@ package search_service_datasource_sql_test
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -27,14 +28,19 @@ func TestAccSearchServiceDatasourceSql_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_sql", "test")
 	r := SearchServiceDatasourceSqlResource{}
 
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.basic(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		data.ImportStep("connection_string_wo_version"),
+		Steps: []resource.TestStep{
+			{
+				Config: r.basic(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version"),
+		},
 	})
 }
 
@@ -42,14 +48,19 @@ func TestAccSearchServiceDatasourceSql_virtualMachine(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_sql", "test")
 	r := SearchServiceDatasourceSqlResource{}
 
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.virtualMachine(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		data.ImportStep("connection_string_wo_version"),
+		Steps: []resource.TestStep{
+			{
+				Config: r.virtualMachine(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version"),
+		},
 	})
 }
 
@@ -57,14 +68,19 @@ func TestAccSearchServiceDatasourceSql_managedInstance(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_sql", "test")
 	r := SearchServiceDatasourceSqlResource{}
 
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.managedInstance(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		data.ImportStep("connection_string_wo_version"),
+		Steps: []resource.TestStep{
+			{
+				Config: r.managedInstance(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version"),
+		},
 	})
 }
 
@@ -72,14 +88,19 @@ func TestAccSearchServiceDatasourceSql_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_sql", "test")
 	r := SearchServiceDatasourceSqlResource{}
 
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.basic(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		data.RequiresImportErrorStep(r.requiresImport),
+		Steps: []resource.TestStep{
+			{
+				Config: r.basic(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.RequiresImportErrorStep(r.requiresImport),
+		},
 	})
 }
 
@@ -87,14 +108,19 @@ func TestAccSearchServiceDatasourceSql_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_sql", "test")
 	r := SearchServiceDatasourceSqlResource{}
 
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.complete(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		data.ImportStep("connection_string_wo_version"),
+		Steps: []resource.TestStep{
+			{
+				Config: r.complete(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version"),
+		},
 	})
 }
 
@@ -102,28 +128,33 @@ func TestAccSearchServiceDatasourceSql_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_sql", "test")
 	r := SearchServiceDatasourceSqlResource{}
 
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.basic(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		data.ImportStep("connection_string_wo_version"),
-		{
-			Config: r.complete(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+		Steps: []resource.TestStep{
+			{
+				Config: r.basic(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version"),
+			{
+				Config: r.complete(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version"),
+			{
+				Config: r.basic(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version"),
 		},
-		data.ImportStep("connection_string_wo_version"),
-		{
-			Config: r.basic(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
-		},
-		data.ImportStep("connection_string_wo_version"),
 	})
 }
 
@@ -131,14 +162,19 @@ func TestAccSearchServiceDatasourceSql_encryptionKey(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_sql", "test")
 	r := SearchServiceDatasourceSqlResource{}
 
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.withEncryptionKey(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		data.ImportStep("connection_string_wo_version"),
+		Steps: []resource.TestStep{
+			{
+				Config: r.withEncryptionKey(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version"),
+		},
 	})
 }
 
@@ -146,14 +182,19 @@ func TestAccSearchServiceDatasourceSql_encryptionKeyWithAppCredentials(t *testin
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_sql", "test")
 	r := SearchServiceDatasourceSqlResource{}
 
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.withEncryptionKeyAndAppCredentials(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		data.ImportStep("connection_string_wo_version", "encryption_key.0.client_secret"),
+		Steps: []resource.TestStep{
+			{
+				Config: r.withEncryptionKeyAndAppCredentials(data),
+				Check: acceptance.ComposeTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
+				),
+			},
+			data.ImportStep("connection_string_wo_version", "encryption_key.0.client_secret"),
+		},
 	})
 }
 
@@ -176,6 +217,27 @@ func TestAccSearchServiceDatasourceSql_writeOnlyConnectionStringUpdate(t *testin
 				Check:  check.That(data.ResourceName).ExistsInAzure(r),
 			},
 			data.ImportStep("connection_string_wo_version"),
+		},
+	})
+}
+
+func TestAccSearchServiceDatasourceSql_integratedChangeTrackingConflictError(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_sql", "test")
+	r := SearchServiceDatasourceSqlResource{}
+
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
+		},
+		Steps: []resource.TestStep{
+			{
+				Config:      r.integratedChangeTrackingWithHighWaterMark(data),
+				ExpectError: regexp.MustCompile("`high_water_mark_column_name` cannot be set when `sql_integrated_change_tracking_enabled` is `true`"),
+			},
+			{
+				Config:      r.integratedChangeTrackingWithSoftDelete(data),
+				ExpectError: regexp.MustCompile("`soft_delete_column_name` cannot be set when `sql_integrated_change_tracking_enabled` is `true`"),
+			},
 		},
 	})
 }
@@ -671,4 +733,49 @@ resource "azurerm_search_service_datasource_sql" "test" {
   depends_on = [azurerm_role_assignment.current_user_search]
 }
 `, r.template(data), data.RandomString, connectionTimeout, data.RandomInteger, version)
+}
+
+func (r SearchServiceDatasourceSqlResource) integratedChangeTrackingWithHighWaterMark(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+%s
+
+resource "azurerm_search_service_datasource_sql" "test" {
+  name                                   = "acctestds%d"
+  search_service_endpoint                = azurerm_search_service.test.endpoint
+  table_or_view_name                     = "dbo.Hotels"
+  connection_string_wo                   = "Server=tcp:${azurerm_mssql_server.test.fully_qualified_domain_name},1433;Database=${azurerm_mssql_database.test.name};User ID=${azurerm_mssql_server.test.administrator_login};Password=${azurerm_mssql_server.test.administrator_login_password};Trusted_Connection=False;Encrypt=True;Connection Timeout=30;"
+  connection_string_wo_version           = 1
+  high_water_mark_column_name            = "RowVersion"
+  sql_integrated_change_tracking_enabled = true
+
+  depends_on = [azurerm_role_assignment.current_user_search]
+}
+`, r.template(data), data.RandomInteger)
+}
+
+func (r SearchServiceDatasourceSqlResource) integratedChangeTrackingWithSoftDelete(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+%s
+
+resource "azurerm_search_service_datasource_sql" "test" {
+  name                                   = "acctestds%d"
+  search_service_endpoint                = azurerm_search_service.test.endpoint
+  table_or_view_name                     = "dbo.Hotels"
+  connection_string_wo                   = "Server=tcp:${azurerm_mssql_server.test.fully_qualified_domain_name},1433;Database=${azurerm_mssql_database.test.name};User ID=${azurerm_mssql_server.test.administrator_login};Password=${azurerm_mssql_server.test.administrator_login_password};Trusted_Connection=False;Encrypt=True;Connection Timeout=30;"
+  connection_string_wo_version           = 1
+  soft_delete_column_name                = "IsDeleted"
+  soft_delete_marker_value               = "true"
+  sql_integrated_change_tracking_enabled = true
+
+  depends_on = [azurerm_role_assignment.current_user_search]
+}
+`, r.template(data), data.RandomInteger)
 }
