@@ -9,11 +9,11 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -144,17 +144,17 @@ func TestAccDataFactoryLinkedServiceAzureSQLDatabase_Credential(t *testing.T) {
 }
 
 func (t DataFactoryLinkedServiceAzureSqlDatabaseResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := parse.LinkedServiceID(state.ID)
+	id, err := linkedservices.ParseLinkedServiceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := datafactoryclient.From(clients).LinkedServiceClient.Get(ctx, id.ResourceGroup, id.FactoryName, id.Name, "")
+	resp, err := datafactoryclient.From(clients).LinkedServicesClient.Get(ctx, *id, linkedservices.DefaultGetOperationOptions())
 	if err != nil {
-		return nil, fmt.Errorf("reading Data Factory Azure SQL Database (%s): %+v", *id, err)
+		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
 
-	return pointer.To(resp.ID != nil), nil
+	return pointer.To(resp.Model != nil), nil
 }
 
 func (DataFactoryLinkedServiceAzureSqlDatabaseResource) basic(data acceptance.TestData) string {

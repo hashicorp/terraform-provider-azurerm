@@ -56,7 +56,7 @@ func resourceApiManagementApiSchemaCreateUpdate(d *pluginsdk.ResourceData, meta 
 	if v, ok := d.GetOk("components"); ok {
 		var value any
 		if err := json.Unmarshal([]byte(v.(string)), &value); err != nil {
-			return fmt.Errorf("failed to unmarshal components %v: %+v", v.(string), err)
+			return fmt.Errorf("unmarshalling components %v: %+v", v.(string), err)
 		}
 
 		parameters.Properties.Document.Components = pointer.To(value)
@@ -65,7 +65,7 @@ func resourceApiManagementApiSchemaCreateUpdate(d *pluginsdk.ResourceData, meta 
 	if v, ok := d.GetOk("definitions"); ok {
 		var value any
 		if err := json.Unmarshal([]byte(v.(string)), &value); err != nil {
-			return fmt.Errorf("failed to unmarshal definitions %v: %+v", v.(string), err)
+			return fmt.Errorf("unmarshalling definitions %v: %+v", v.(string), err)
 		}
 
 		parameters.Properties.Document.Definitions = pointer.To(value)

@@ -40,11 +40,13 @@ type DataSource struct{}
 func (k DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name of the Managed Hardware Security Module Key.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 		"managed_hsm_id": {
+			Description:  "The ID of the Managed Hardware Security Module instance where the Key resides, available on the `azurerm_key_vault_managed_hardware_security_module_key` Data Source / Resource.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -57,28 +59,33 @@ func (k DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (k DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"key_type": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Key Type of this Managed Hardware Security Module Key.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"key_size": {
-			Type:     pluginsdk.TypeInt,
-			Computed: true,
+			Description: "The Size of this Managed Hardware Security Module Key.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"curve": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The EC Curve name of this Managed Hardware Security Module Key.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"version": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The current version of the Managed Hardware Security Module Key.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"key_opts": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "A list of JSON web key operations assigned to this Managed Hardware Security Module Key.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -95,8 +102,9 @@ func (k DataSource) Attributes() map[string]*pluginsdk.Schema {
 		},
 
 		"versioned_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The versioned ID of the Managed Hardware Security Module Key.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"tags": commonschema.TagsDataSource(),
@@ -178,6 +186,10 @@ func (k DataSource) Read() sdk.ResourceFunc {
 
 func (k DataSource) ResourceType() string {
 	return "azurerm_key_vault_managed_hardware_security_module_key"
+}
+
+func (k DataSource) Description() string {
+	return "Use this data source to access information about an existing Managed Hardware Security Module Key."
 }
 
 var _ sdk.DataSource = DataSource{}

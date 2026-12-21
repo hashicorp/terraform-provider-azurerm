@@ -109,7 +109,7 @@ func resourceBlueprintAssignmentCreateUpdate(d *pluginsdk.ResourceData, meta any
 		Timeout: time.Until(deadline),
 	}
 	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-		return fmt.Errorf("failed waiting for Blueprint Assignment %s: %+v", id.String(), err)
+		return fmt.Errorf("waiting for Blueprint Assignment %s: %+v", id.String(), err)
 	}
 
 	return resourceBlueprintAssignmentRead(d, meta)

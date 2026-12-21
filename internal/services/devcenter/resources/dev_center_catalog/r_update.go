@@ -46,7 +46,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				properties.Properties.AdoGit = expandCatalogProperties(model.CatalogAdoGit)
 			}
 
-			if _, err := client.CreateOrUpdate(ctx, *id, *properties); err != nil {
+			if err := client.CreateOrUpdateThenPoll(ctx, *id, *properties); err != nil {
 				return fmt.Errorf("updating %s: %+v", *id, err)
 			}
 

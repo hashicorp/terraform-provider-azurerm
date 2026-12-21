@@ -2,7 +2,6 @@
 # Copyright IBM Corp. 2014, 2026
 # SPDX-License-Identifier: MPL-2.0
 
-
 set -o errexit -o nounset
 
 docker run --rm -it \
@@ -15,7 +14,7 @@ docker run --rm -it \
   -e KEY_ENCRYPTION_KEY_URL \
   -e SSH_PUBLIC_KEY \
   -v /:/data \
-  --workdir=/data/$(pwd) \
+  --workdir="/data/$PWD" \
   --entrypoint "/bin/sh" \
   hashicorp/terraform:light \
   -c "/bin/terraform get; \

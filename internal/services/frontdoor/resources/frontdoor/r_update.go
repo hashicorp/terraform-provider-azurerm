@@ -29,14 +29,16 @@ func resourceFrontDoorUpdate(d *pluginsdk.ResourceData, meta any) error {
 	// remove in 3.0
 	// due to a change in the RP, if a Frontdoor exists in a location other than 'Global' it may continue to
 	// exist in that location, if this is a brand new Frontdoor it must be created in the 'Global' location
-	var loc string
-
 	exists, err := client.Get(ctx, id)
-	if err != nil || exists.Model == nil {
+	if err != nil {
 		return fmt.Errorf("locating %s: %+v", id, err)
-	} else {
-		loc = location.Normalize(*exists.Model.Location)
 	}
+
+	if exists.Model == nil {
+		return fmt.Errorf("locating %s: `model` was nil", id)
+	}
+
+	loc := location.Normalize(*exists.Model.Location)
 
 	cfgLocation, hasLocation := d.GetOk("location")
 	if hasLocation {
