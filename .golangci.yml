@@ -22,6 +22,7 @@ linters:
     - bidichk                   # checks for dangerous unicode character sequences
     - copyloopvar               # detects redundant x := x copies of loop variables (unnecessary since Go 1.22)
     - decorder                  # check declaration order and count of types, constants, variables and functions
+    - depguard                  # stops packages being imported where they should not be - see settings below
     - dupword                   # check for duplicated words in comments
     - durationcheck             # check for common mistakes when working with time.Duration
     - errcheck                  # checking for unchecked errors
@@ -73,6 +74,14 @@ linters:
         text: '^AZS001:'
 
   settings:
+    depguard:
+      rules:
+        services: # pluginsdk has the same types under one name, so services have one place to import them from
+          files:
+            - '**/internal/services/**'
+          deny:
+            - pkg: github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema
+              desc: use internal/tf/pluginsdk, adding the type there if it is missing
     errcheck:
       exclude-functions: # d.Set/SetNew/ForceNew only error on schema-key typos (caught by tests)
         - (*github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema.ResourceDiff).ForceNew
@@ -127,6 +136,9 @@ linters:
             - AZS023 # TODO 6.0 - enable and fix the schema: property names should not start with is_
             - AZS024 # TODO 6.0 - enable and fix the schema: strings with no validation should get at least a not-empty check
             - AZS025 # TODO 6.0 - enable and fix the schema: numbers with no validation should get at least a lower bound
+            - AZS035 # TODO 6.0 - enable and fix the schema: properties named for a secret should be sensitive, which breaks outputs that use them
+            - AZM001 # state migration schemas keep fields old state does not need - fixed in its own pr
+            - AZM004 # state migrations should each have their own file named for their versions - fixed in its own pr
           AZG002:
             use: pointer.To # rather than the go1.26 new(<expr>) builtin
           AZG006:
@@ -168,6 +180,8 @@ linters:
             allow-extra-values: true
           AZS007:
             exclude-packages: "migration"
+          AZS015:
+            line-break: properties
           AZS020:
             allow:
               - 'azuread_.*' # the azuread provider's resources, which a description may point at

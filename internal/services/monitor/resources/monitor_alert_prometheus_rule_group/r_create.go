@@ -12,11 +12,11 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/alertsmanagement/2023-03-01/prometheusrulegroupresources"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -69,7 +69,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 	}
 }
 
-func expandPrometheusRuleModel(inputList []PrometheusRuleModel, d *schema.ResourceData) []prometheusrulegroupresources.PrometheusRule {
+func expandPrometheusRuleModel(inputList []PrometheusRuleModel, d *pluginsdk.ResourceData) []prometheusrulegroupresources.PrometheusRule {
 	outputList := make([]prometheusrulegroupresources.PrometheusRule, 0)
 
 	for i, v := range inputList {

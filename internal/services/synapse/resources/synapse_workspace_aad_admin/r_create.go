@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceSynapseWorkspaceAADAdminCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
+func resourceSynapseWorkspaceAADAdminCreateUpdate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - a setting of the workspace, which always has one
 	client := synapseclient.From(meta).WorkspaceAadAdminsClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()

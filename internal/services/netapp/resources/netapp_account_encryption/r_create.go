@@ -72,7 +72,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			encryptionExpanded, err := expandEncryption(ctx, model.EncryptionKey, keyVaultsClient, subscriptionId, pointer.To(model))
 			if err != nil {
-				return fmt.Errorf("error expanding encryption: %+v", err)
+				return fmt.Errorf("expanding encryption: %+v", err)
 			}
 
 			update.Properties.Encryption = encryptionExpanded

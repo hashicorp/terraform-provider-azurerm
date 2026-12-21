@@ -14,7 +14,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elastic/2023-06-01/monitorsresource"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elastic/2023-06-01/rules"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elastic/2025-06-01/elasticmonitorresources"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	elasticclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elastic/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/elastic/validate"
@@ -149,7 +148,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 	}
 }
 
-func dataSourceElasticsearchRead(d *schema.ResourceData, meta any) error {
+func dataSourceElasticsearchRead(d *pluginsdk.ResourceData, meta any) error {
 	client := elasticclient.From(meta).MonitorClient
 	hostingTypeClient := elasticclient.From(meta).ServerlessMonitorClient
 	logsClient := elasticclient.From(meta).TagRuleClient

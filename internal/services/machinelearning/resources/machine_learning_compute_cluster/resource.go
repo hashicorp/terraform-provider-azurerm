@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceComputeClusterCreate,
-		Read:   resourceComputeClusterRead,
-		Update: resourceComputeClusterUpdate,
-		Delete: resourceComputeClusterDelete,
+		Description: "Manages a Machine Learning Compute Cluster.",
+		Create:      resourceComputeClusterCreate,
+		Read:        resourceComputeClusterRead,
+		Update:      resourceComputeClusterUpdate,
+		Delete:      resourceComputeClusterDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := machinelearningcomputes.ParseComputeID(id)
