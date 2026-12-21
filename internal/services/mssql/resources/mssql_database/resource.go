@@ -12,6 +12,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/databases"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_database/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -47,10 +48,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Schema: resourceMsSqlDatabaseSchema(),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
-			pluginsdk.ForceNewIfChange("sku_name", func(ctx context.Context, old, new, _ any) bool {
-				// hyperscale can not be changed to another sku
-				return strings.HasPrefix(old.(string), "HS") && !strings.HasPrefix(new.(string), "HS")
-			}),
+			hyperscaleSkuChangeCustomizeDiff,
 			pluginsdk.ForceNewIfChange("enclave_type", func(ctx context.Context, old, new, _ any) bool {
 				// enclave_type cannot be removed once it has been set
 				// but can be changed between VBS and Default...
@@ -113,4 +111,47 @@ func RegisterResource() *pluginsdk.Resource {
 			},
 		),
 	}
+}
+
+// hyperscaleSkuChangeCustomizeDiff forces a new resource when a Hyperscale database is moved to a non-Hyperscale
+// SKU. A pooled database always uses the `ElasticPool` SKU name, so the tier of the target elastic pool is used
+// to decide whether the database remains Hyperscale.
+func hyperscaleSkuChangeCustomizeDiff(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
+	if !d.HasChange("sku_name") {
+		return nil
+	}
+
+	oldSku, newSku := d.GetChange("sku_name")
+	if !strings.HasPrefix(oldSku.(string), "HS") || strings.HasPrefix(newSku.(string), "HS") {
+		return nil
+	}
+
+	if strings.EqualFold(newSku.(string), "ElasticPool") {
+		// the target elastic pool may be created in the same apply, in which case its tier cannot be determined
+		// until apply time - the API will reject the move if the pool is not Hyperscale
+		if !d.NewValueKnown("elastic_pool_id") {
+			return nil
+		}
+
+		if elasticPoolId := d.Get("elastic_pool_id").(string); elasticPoolId != "" {
+			id, err := commonids.ParseSqlElasticPoolID(elasticPoolId)
+			if err != nil {
+				return err
+			}
+
+			ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
+			defer cancel()
+
+			elasticPool, err := mssqlclient.From(meta).ElasticPoolsClient.Get(ctx, *id)
+			if err != nil {
+				return fmt.Errorf("retrieving %s: %+v", id, err)
+			}
+
+			if elasticPool.Model != nil && elasticPool.Model.Sku != nil && strings.HasPrefix(elasticPool.Model.Sku.Name, "HS") {
+				return nil
+			}
+		}
+	}
+
+	return d.ForceNew("sku_name")
 }
