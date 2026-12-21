@@ -25,10 +25,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			workspaceId, err := workspaces.ParseWorkspaceID(metadata.ResourceData.Get("workspace_id").(string))
-			if err != nil {
-				return err
-			}
+			workspaceId := workspaces.NewWorkspaceID(id.SubscriptionId, id.ResourceGroupName, id.WorkspaceName)
 
 			client := loganalyticsclient.From(metadata.Client).TablesClient
 
@@ -47,10 +44,14 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 			if model := resp.Model; model != nil {
 				if props := model.Properties; props != nil {
-					if pointer.From(props.Plan) == tables.TablePlanEnumAnalytics {
+					if !pointer.From(props.RetentionInDaysAsDefault) && pointer.From(props.Plan) == tables.TablePlanEnumAnalytics {
 						state.RetentionInDays = pointer.From(props.RetentionInDays)
 					}
-					state.TotalRetentionInDays = pointer.From(props.TotalRetentionInDays)
+
+					if !pointer.From(props.TotalRetentionInDaysAsDefault) {
+						state.TotalRetentionInDays = pointer.From(props.TotalRetentionInDays)
+					}
+
 					state.Plan = pointer.FromEnum(props.Plan)
 				}
 			}
