@@ -72,6 +72,12 @@ func TestAccSearchServiceDatasourceSql_managedInstance(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
+		ExternalProviders: map[string]resource.ExternalProvider{
+			"time": {
+				VersionConstraint: "=0.13.1",
+				Source:            "registry.terraform.io/hashicorp/time",
+			},
+		},
 		Steps: []resource.TestStep{
 			{
 				Config: r.managedInstance(data),
@@ -185,6 +191,12 @@ func TestAccSearchServiceDatasourceSql_encryptionKeyWithAppCredentials(t *testin
 	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
+		},
+		ExternalProviders: map[string]resource.ExternalProvider{
+			"azuread": {
+				VersionConstraint: "=3.4.0",
+				Source:            "registry.terraform.io/hashicorp/azuread",
+			},
 		},
 		Steps: []resource.TestStep{
 			{
