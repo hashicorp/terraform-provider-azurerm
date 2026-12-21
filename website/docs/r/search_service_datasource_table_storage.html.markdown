@@ -62,6 +62,8 @@ The following arguments are supported:
 
 * `connection_string_wo` - (Required, Write-Only) The connection string to the Azure Table Storage account.
 
+~> **Note:** Write-only arguments require Terraform 1.11 or later.
+
 ~> **Note:** `connection_string_wo` must be in one of the following formats: `ResourceId=<resource ID>;`, `DefaultEndpointsProtocol=https;AccountName=<account name>;AccountKey=<account key>;`, or `TableEndpoint=<table endpoint URI>;SharedAccessSignature=<shared access signature>;`.
 
 * `connection_string_wo_version` - (Required) An integer value used to trigger an update for `connection_string_wo`.
@@ -69,6 +71,8 @@ The following arguments are supported:
 ~> **Note:** `connection_string_wo_version` must be `1` or greater and should be incremented when updating `connection_string_wo`.
 
 * `storage_table_name` - (Required) The name of the Azure Table Storage table from which to read data.
+
+~> **Note:** The `storage_table_name` must be 3-63 alphanumeric characters long, start with a letter, and cannot be `table`.
 
 * `description` - (Optional) A description for this Search Service Table Storage Data Source.
 
