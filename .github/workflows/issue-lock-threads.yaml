@@ -12,9 +12,10 @@ on:
 
 jobs:
   lock:
+    name: lock
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # comments on and locks old closed issues
+      pull-requests: write # comments on and locks old closed PRs
     runs-on: ubuntu-latest
     steps:
       - uses: dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c # v6

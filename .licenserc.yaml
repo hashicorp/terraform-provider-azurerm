@@ -29,6 +29,7 @@ header:
   paths-ignore:
     - '.ci/**'
     - '.changelog/**'
+    - '**/documentation/examples/*.tf' # example files here are used as a direct input to the docs' example section, copyright headers must not be included
     - '.github/**'
     - '.idea/**'
     - '.release/**'

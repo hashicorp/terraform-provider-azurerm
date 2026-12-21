@@ -12,20 +12,20 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/machinelearningservices/2025-06-01/datastore"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/machinelearningservices/2025-06-01/workspaces"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (r Resource) Attributes() map[string]*schema.Schema {
+func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return nil
 }
 
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Machine Learning DataStore.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -33,6 +33,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"workspace_id": {
+			Description:  "The ID of the Machine Learning Workspace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -40,6 +41,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_container_id": {
+			Description:  "The ID of the Storage Account Container.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -47,26 +49,30 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"description": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			ForceNew: true,
+			Description: "Text used to describe the asset.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			ForceNew:    true,
 		},
 
 		"is_default": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether this Machine Learning DataStore is the default for the Workspace.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"service_data_auth_identity": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  string(datastore.ServiceDataAccessAuthIdentityNone),
+			Description: "Which identity to use when retrieving data from the specified source.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     string(datastore.ServiceDataAccessAuthIdentityNone),
 			ValidateFunc: validation.StringInSlice(datastore.PossibleValuesForServiceDataAccessAuthIdentity(),
 				false),
 		},
 
 		"account_key": {
+			Description:  "The access key of the Storage Account.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Sensitive:    true,
@@ -74,6 +80,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"shared_access_signature": {
+			Description:  "The Shared Access Signature of the Storage Account.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Sensitive:    true,

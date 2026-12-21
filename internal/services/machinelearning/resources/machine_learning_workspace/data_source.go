@@ -22,13 +22,15 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceMachineLearningWorkspaceRead,
+		Description: "Use this data source to access information about an existing Machine Learning Workspace.",
+		Read:        dataSourceMachineLearningWorkspaceRead,
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the existing Machine Learning Workspace.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.WorkspaceName,
@@ -41,8 +43,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
 			"storage_account_access_type": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The access type for the system Storage Account.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tags": commonschema.TagsDataSource(),

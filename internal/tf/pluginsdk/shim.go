@@ -22,7 +22,7 @@ func CustomizeDiffShim(diffFunc CustomizeDiffFunc) schema.CustomizeDiffFunc {
 // ValueChangeConditionShim is a shim around the Terraform Plugin SDK
 // which allows us to switch out the version of the Plugin SDK being used
 // without breaking open PR's
-func ValueChangeConditionShim(shimFunc ValueChangeConditionFunc) customdiff.ValueChangeConditionFunc {
+func ValueChangeConditionShim(shimFunc ValueChangeConditionFunc) customdiff.ValueChangeConditionFunc { //nolint:deadcode // kept for resources to use
 	return func(ctx context.Context, old, new, meta any) bool {
 		return shimFunc(ctx, old, new, meta)
 	}

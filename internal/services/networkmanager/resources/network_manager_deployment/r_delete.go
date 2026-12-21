@@ -36,7 +36,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 
 			networkManagerId := networkmanagers.NewNetworkManagerID(id.SubscriptionId, id.ResourceGroup, id.NetworkManagerName)
 
-			if _, err := client.NetworkManagerCommitsPost(ctx, networkManagerId, input); err != nil {
+			if _, err := client.NetworkManagerCommitsPost(ctx, networkManagerId, input); err != nil { // azignore:AZR017 - resourceManagerDeploymentWaitForDeleted waits for the commit
 				return fmt.Errorf("deleting %s: %+v", *id, err)
 			}
 

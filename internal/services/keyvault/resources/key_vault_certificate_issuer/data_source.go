@@ -109,7 +109,7 @@ func dataSourceKeyVaultCertificateIssuerRead(d *pluginsdk.ResourceData, meta any
 		if response.WasNotFound(resp.Response.Response) {
 			return fmt.Errorf("KeyVault Certificate Issuer %q (KeyVault URI %q) does not exist", name, *keyVaultBaseUri)
 		}
-		return fmt.Errorf("failed making Read request on Azure KeyVault Certificate Issuer %s: %+v", name, err)
+		return fmt.Errorf("making Read request on Azure KeyVault Certificate Issuer %s: %+v", name, err)
 	}
 	d.SetId(id.ID())
 
