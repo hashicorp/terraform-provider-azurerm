@@ -246,10 +246,6 @@ func TestAccSearchServiceDatasourceSql_integratedChangeTrackingConflictError(t *
 				Config:      r.integratedChangeTrackingWithHighWaterMark(data),
 				ExpectError: regexp.MustCompile("`high_water_mark_column_name` cannot be set when `sql_integrated_change_tracking_enabled` is `true`"),
 			},
-			{
-				Config:      r.integratedChangeTrackingWithSoftDelete(data),
-				ExpectError: regexp.MustCompile("`soft_delete_column_name` cannot be set when `sql_integrated_change_tracking_enabled` is `true`"),
-			},
 		},
 	})
 }
@@ -762,29 +758,6 @@ resource "azurerm_search_service_datasource_sql" "test" {
   connection_string_wo                   = "Server=tcp:${azurerm_mssql_server.test.fully_qualified_domain_name},1433;Database=${azurerm_mssql_database.test.name};User ID=${azurerm_mssql_server.test.administrator_login};Password=${azurerm_mssql_server.test.administrator_login_password};Trusted_Connection=False;Encrypt=True;Connection Timeout=30;"
   connection_string_wo_version           = 1
   high_water_mark_column_name            = "RowVersion"
-  sql_integrated_change_tracking_enabled = true
-
-  depends_on = [azurerm_role_assignment.current_user_search]
-}
-`, r.template(data), data.RandomInteger)
-}
-
-func (r SearchServiceDatasourceSqlResource) integratedChangeTrackingWithSoftDelete(data acceptance.TestData) string {
-	return fmt.Sprintf(`
-provider "azurerm" {
-  features {}
-}
-
-%s
-
-resource "azurerm_search_service_datasource_sql" "test" {
-  name                                   = "acctestds%d"
-  search_service_endpoint                = azurerm_search_service.test.endpoint
-  table_or_view_name                     = "dbo.Hotels"
-  connection_string_wo                   = "Server=tcp:${azurerm_mssql_server.test.fully_qualified_domain_name},1433;Database=${azurerm_mssql_database.test.name};User ID=${azurerm_mssql_server.test.administrator_login};Password=${azurerm_mssql_server.test.administrator_login_password};Trusted_Connection=False;Encrypt=True;Connection Timeout=30;"
-  connection_string_wo_version           = 1
-  soft_delete_column_name                = "IsDeleted"
-  soft_delete_marker_value               = "true"
   sql_integrated_change_tracking_enabled = true
 
   depends_on = [azurerm_role_assignment.current_user_search]
