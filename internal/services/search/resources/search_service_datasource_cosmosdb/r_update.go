@@ -87,10 +87,13 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing.DataDeletionDetectionPolicy = nil
 			if state.SoftDeleteColumnName != "" {
-				existing.DataDeletionDetectionPolicy = datasources.SoftDeleteColumnDeletionDetectionPolicy{
-					SoftDeleteColumnName:  pointer.To(state.SoftDeleteColumnName),
-					SoftDeleteMarkerValue: pointer.To(state.SoftDeleteMarkerValue),
+				policy := datasources.SoftDeleteColumnDeletionDetectionPolicy{
+					SoftDeleteColumnName: pointer.To(state.SoftDeleteColumnName),
 				}
+				if state.SoftDeleteMarkerValue != "" {
+					policy.SoftDeleteMarkerValue = pointer.To(state.SoftDeleteMarkerValue)
+				}
+				existing.DataDeletionDetectionPolicy = policy
 			}
 
 			opts := datasources.CreateOrUpdateOperationOptions{
