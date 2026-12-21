@@ -298,7 +298,7 @@ func MSSQLElasticPoolValidateSKU(diff *pluginsdk.ResourceDiff) error {
 	// Convert Bytes to Gigabytes only if
 	// 'max_size_bytes' has changed
 	if diff.HasChange("max_size_bytes") {
-		s.MaxSizeGb = float64(maxSizeBytes.(int) / 1024 / 1024 / 1024)
+		s.MaxSizeGb = float64(maxSizeBytes.(int)) / 1024 / 1024 / 1024
 	}
 
 	// Check to see if the name describes a vCore type SKU

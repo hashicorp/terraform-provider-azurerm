@@ -37,6 +37,23 @@ func TestAccMsSqlElasticPool_basicDTU(t *testing.T) {
 	})
 }
 
+func TestAccMsSqlElasticPool_basicDTUMaxSizeBytes(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_mssql_elasticpool", "test")
+	r := MssqlElasticpoolResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basicDTUMaxSizeBytes(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("max_size_bytes").HasValue("5242880000"),
+				check.That(data.ResourceName).Key("max_size_gb").HasValue("4.8828125"),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
 func TestAccMsSqlElasticPool_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_mssql_elasticpool", "test")
 	r := MssqlElasticpoolResource{}
@@ -456,6 +473,47 @@ func (r MssqlElasticpoolResource) basic(data acceptance.TestData) string {
 
 func (r MssqlElasticpoolResource) basicDTU(data acceptance.TestData, enclaveType string) string {
 	return r.templateDTU(data, "BasicPool", "Basic", 50, 4.8828125, 0, 5, false, enclaveType)
+}
+
+func (MssqlElasticpoolResource) basicDTUMaxSizeBytes(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-%[1]d"
+  location = "%[2]s"
+}
+
+resource "azurerm_mssql_server" "test" {
+  name                         = "acctest%[1]d"
+  resource_group_name          = azurerm_resource_group.test.name
+  location                     = azurerm_resource_group.test.location
+  version                      = "12.0"
+  administrator_login          = "4dm1n157r470r"
+  administrator_login_password = "4-v3ry-53cr37-p455w0rd"
+}
+
+resource "azurerm_mssql_elasticpool" "test" {
+  name                = "acctest-pool-dtu-%[1]d"
+  resource_group_name = azurerm_resource_group.test.name
+  location            = azurerm_resource_group.test.location
+  server_name         = azurerm_mssql_server.test.name
+  max_size_bytes      = 5242880000
+
+  sku {
+    name     = "BasicPool"
+    tier     = "Basic"
+    capacity = 50
+  }
+
+  per_database_settings {
+    min_capacity = 0
+    max_capacity = 5
+  }
+}
+`, data.RandomInteger, data.Locations.Primary)
 }
 
 func (r MssqlElasticpoolResource) requiresImport(data acceptance.TestData) string {
