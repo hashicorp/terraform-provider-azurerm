@@ -39,6 +39,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 			state := LogAnalyticsClusterModel{
 				Name:              id.ClusterName,
 				ResourceGroupName: id.ResourceGroupName,
+				BillingType:       string(clusters.BillingTypeCluster),
 			}
 
 			if model := resp.Model; model != nil {
@@ -52,6 +53,9 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 				if props := model.Properties; props != nil {
 					state.ClusterId = pointer.From(props.ClusterId)
+					if props.BillingType != nil {
+						state.BillingType = string(*props.BillingType)
+					}
 				}
 
 				capacity := 0

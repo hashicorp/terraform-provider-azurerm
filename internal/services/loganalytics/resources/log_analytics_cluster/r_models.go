@@ -12,6 +12,7 @@ type LogAnalyticsClusterModel struct {
 	ResourceGroupName string                                     `tfschema:"resource_group_name"`
 	Location          string                                     `tfschema:"location"`
 	Identity          []identity.ModelSystemAssignedUserAssigned `tfschema:"identity"`
+	BillingType       string                                     `tfschema:"billing_type"`
 	SizeGB            int64                                      `tfschema:"size_gb"`
 	Tags              map[string]string                          `tfschema:"tags"`
 	ClusterId         string                                     `tfschema:"cluster_id"`
