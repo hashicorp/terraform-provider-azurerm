@@ -69,9 +69,9 @@ The following arguments are supported:
 
 ---
 
-* `description` - (Optional) A description which should be used for this Policy Assignment.
+* `description` - (Optional) A description which should be used for this Policy Assignment. Cannot exceed 512 characters in length.
 
-* `display_name` - (Optional) The Display Name for this Policy Assignment.
+* `display_name` - (Optional) The Display Name for this Policy Assignment. Cannot exceed 128 characters in length.
 
 * `enforce` - (Optional) Specifies if this Policy should be enforced or not? Defaults to `true`.
 

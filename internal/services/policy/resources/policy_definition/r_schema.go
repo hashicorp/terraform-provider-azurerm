@@ -55,15 +55,17 @@ func resourcePolicyDefinitionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"display_name": {
-			Description: "The display name of the policy definition.",
-			Type:        pluginsdk.TypeString,
-			Required:    true,
+			Description:  "The display name of the policy definition.",
+			Type:         pluginsdk.TypeString,
+			Required:     true,
+			ValidateFunc: validation.StringLenBetween(1, 128),
 		},
 
 		"description": {
-			Description: "The description of the policy definition.",
-			Type:        pluginsdk.TypeString,
-			Optional:    true,
+			Description:  "The description of the policy definition.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ValidateFunc: validation.StringLenBetween(0, 512),
 		},
 
 		"policy_rule": {
