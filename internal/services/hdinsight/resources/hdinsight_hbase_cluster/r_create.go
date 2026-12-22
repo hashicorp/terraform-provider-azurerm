@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hdinsight/2021-06-01/clusters"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
@@ -112,6 +113,10 @@ func resourceHDInsightHBaseClusterCreate(d *pluginsdk.ResourceData, meta any) er
 		},
 		Tags:     tags.Expand(t),
 		Identity: expandedIdentity,
+	}
+
+	if _, ok := d.GetOk("zones"); ok {
+		params.Zones = pointer.To(zones.ExpandUntyped(d.Get("zones").(*pluginsdk.Set).List()))
 	}
 
 	if v, ok := d.GetOk("security_profile"); ok {

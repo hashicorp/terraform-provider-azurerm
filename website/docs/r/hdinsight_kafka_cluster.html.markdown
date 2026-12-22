@@ -129,6 +129,8 @@ The following arguments are supported:
 
 * `security_profile` - (Optional) A `security_profile` block as defined below. Changing this forces a new resource to be created.
 
+* `zones` - (Optional) A list of Availability Zones which should be used for this HDInsight Kafka Cluster. Changing this forces a new resource to be created.
+
 ---
 
 A `component_version` block supports the following:
