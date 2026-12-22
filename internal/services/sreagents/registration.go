@@ -8,6 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/sreagents/resources/sre_agent"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/sreagents/resources/sre_agent_connector"
 )
 
 type Registration struct{}
@@ -34,6 +35,7 @@ func (Registration) WebsiteCategories() []string {
 func (Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
 		sre_agent.Resource{},
+		sre_agent_connector.Resource{},
 	}
 }
 
@@ -44,6 +46,7 @@ func (Registration) DataSources() []sdk.DataSource {
 func (Registration) ListResources() []sdk.FrameworkListWrappedResource {
 	return []sdk.FrameworkListWrappedResource{
 		sre_agent.ListResource{},
+		sre_agent_connector.ListResource{},
 	}
 }
 

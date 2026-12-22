@@ -7,11 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2026-07-01/agents"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2026-07-01/agentsconnectors"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/common"
 )
 
 type Client struct {
-	AgentsClient *agents.AgentsClient
+	AgentsClient     *agents.AgentsClient
+	ConnectorsClient *agentsconnectors.AgentsConnectorsClient
 }
 
 func NewClient(o *common.ClientOptions) (*Client, error) {
@@ -21,7 +23,14 @@ func NewClient(o *common.ClientOptions) (*Client, error) {
 	}
 	o.Configure(agentsClient.Client, o.Authorizers.ResourceManager)
 
+	connectorsClient, err := agentsconnectors.NewAgentsConnectorsClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building SRE Agent Connectors client: %+v", err)
+	}
+	o.Configure(connectorsClient.Client, o.Authorizers.ResourceManager)
+
 	return &Client{
-		AgentsClient: agentsClient,
+		AgentsClient:     agentsClient,
+		ConnectorsClient: connectorsClient,
 	}, nil
 }
