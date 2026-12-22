@@ -126,6 +126,10 @@ The following arguments are supported:
 
 * `security_profile` - (Optional) A `security_profile` block as defined below. Changing this forces a new resource to be created.
 
+* `zones` - (Optional) A list of Availability Zones which should be used for this HDInsight Interactive Query Cluster. Changing this forces a new resource to be created.
+
+-> **Note:** When `zones` is specified, a `metastores` block with `ambari`, `hive` and `oozie` must also be configured.
+
 ---
 
 A `component_version` block supports the following:
