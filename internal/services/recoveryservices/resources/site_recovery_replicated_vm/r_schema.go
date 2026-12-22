@@ -6,11 +6,14 @@ package site_recovery_replicated_vm
 import (
 	"context"
 	"errors"
+	"fmt"
+	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2022-03-01/capacityreservationgroups"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2022-03-01/proximityplacementgroups"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationfabrics"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationprotecteditems"
@@ -281,6 +284,112 @@ func siteRecoveryReplicatedVmSchema() map[string]*pluginsdk.Schema {
 	}
 }
 
+func networkInterfaceResource() *pluginsdk.Resource {
+	return &pluginsdk.Resource{
+		Schema: map[string]*pluginsdk.Schema{
+			"source_network_interface_id": {
+				Description:  "ID source network interface.",
+				Type:         pluginsdk.TypeString,
+				Optional:     true,
+				Computed:     true, // azignore:AZS007 - pre-existing violation
+				ValidateFunc: azure.ValidateResourceID,
+			},
+
+			"failover_test_network_interface_id": {
+				Description:  "ID of an existing network interface to use when a test failover is done.",
+				Type:         pluginsdk.TypeString,
+				Optional:     true,
+				ValidateFunc: commonids.ValidateNetworkInterfaceID,
+			},
+
+			"ip_configuration": {
+				Description: "IP configuration to assign when a failover is done.",
+				Type:        pluginsdk.TypeList,
+				Optional:    true,
+				ConfigMode:  pluginsdk.SchemaConfigModeAttr,
+				Elem: &pluginsdk.Resource{
+					Schema: map[string]*pluginsdk.Schema{
+						"name": {
+							Description:  "Name of the IP configuration, which must be consistent with the name of the IP configuration of the source Virtual Machine.",
+							Type:         pluginsdk.TypeString,
+							Optional:     true,
+							Computed:     true, // azignore:AZS007 - pre-existing violation
+							ValidateFunc: validation.StringIsNotEmpty,
+						},
+
+						"failover_test_static_ip": {
+							Description:  "Static IP to assign when a test failover is done.",
+							Type:         pluginsdk.TypeString,
+							Optional:     true,
+							ValidateFunc: validation.StringIsNotEmpty,
+						},
+
+						"target_static_ip": {
+							Description:  "Static IP to assign when a failover is done.",
+							Type:         pluginsdk.TypeString,
+							Optional:     true,
+							ValidateFunc: validation.StringIsNotEmpty,
+						},
+
+						"failover_test_subnet_name": {
+							Description:  "Name of the subnet to use when a test failover is done.",
+							Type:         pluginsdk.TypeString,
+							Optional:     true,
+							ValidateFunc: validation.StringIsNotEmpty,
+						},
+
+						"target_subnet_name": {
+							Description:  "Name of the subnet to use when a failover is done.",
+							Type:         pluginsdk.TypeString,
+							Optional:     true,
+							ValidateFunc: validation.StringIsNotEmpty,
+						},
+
+						"failover_test_public_ip_address_id": {
+							Description:  "ID of the public IP object to use when a test failover is done.",
+							Type:         pluginsdk.TypeString,
+							Optional:     true,
+							ValidateFunc: azure.ValidateResourceID,
+						},
+
+						"recovery_load_balancer_backend_address_pool_ids": {
+							Description: "A list of IDs of Load Balancer Backend Address Pools to use when a failover is done.",
+							Type:        pluginsdk.TypeSet,
+							Optional:    true,
+							Elem: &pluginsdk.Schema{
+								Type:         pluginsdk.TypeString,
+								ValidateFunc: loadbalancers.ValidateLoadBalancerBackendAddressPoolID,
+							},
+						},
+
+						"recovery_public_ip_address_id": {
+							Description:  "ID of the public IP object to use when a failover is done.",
+							Type:         pluginsdk.TypeString,
+							Optional:     true,
+							ValidateFunc: azure.ValidateResourceID,
+						},
+
+						"primary": {
+							Description: "Whether this IP configuration is primary. If only one `ip_configuration` block is specified, it will be treated as primary when omitted.",
+							Type:        pluginsdk.TypeBool,
+							Optional:    true,
+							// NOTE: O+C - Azure marks the sole IP configuration as primary when omitted.
+							Computed: true,
+						},
+					},
+				},
+			},
+
+			"target_network_interface_id": {
+				Description:  "ID of an existing network interface to use when a failover is done.",
+				Type:         pluginsdk.TypeString,
+				Optional:     true,
+				ValidateFunc: commonids.ValidateNetworkInterfaceID,
+			},
+		},
+	}
+}
+
 func resourceSiteRecoveryReplicatedVMCustomizeDiff(ctx context.Context, diff *pluginsdk.ResourceDiff, v any) error {
 	rawConfig := diff.GetRawConfig()
 	if !rawConfig.IsKnown() || rawConfig.IsNull() {
@@ -338,6 +447,42 @@ func resourceSiteRecoveryReplicatedVMCustomizeDiff(ctx context.Context, diff *pl
 		)
 		if err := managedDiskCustomDiff(ctx, diff, v); err != nil {
 			return err
+		}
+	}
+
+	return nil
+}
+
+// The API only needs the resource group name and name of an existing NIC
+// It also doesn't validate that the NIC exists, to avoid mismatches caused by dropping the subscription id.
+func existingNicSubscriptionCustomizeDiff(_ context.Context, diff *pluginsdk.ResourceDiff, _ any) error {
+	targetResourceGroupId := diff.Get("target_resource_group_id").(string)
+	if targetResourceGroupId == "" {
+		return nil
+	}
+
+	resourceGroupId, err := commonids.ParseResourceGroupID(targetResourceGroupId)
+	if err != nil {
+		return err
+	}
+
+	for _, raw := range diff.Get("network_interface").([]any) {
+		networkInterface := raw.(map[string]any)
+
+		for _, field := range []string{"target_network_interface_id", "failover_test_network_interface_id"} {
+			v := networkInterface[field].(string)
+			if v == "" {
+				continue
+			}
+
+			nicId, err := commonids.ParseNetworkInterfaceID(v)
+			if err != nil {
+				return err
+			}
+
+			if !strings.EqualFold(nicId.SubscriptionId, resourceGroupId.SubscriptionId) {
+				return fmt.Errorf("`network_interface.%s` must be in the same subscription as `target_resource_group_id`", field)
+			}
 		}
 	}
 

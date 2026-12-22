@@ -72,12 +72,14 @@ func flattenSiteRecoveryReplicatedItem(d *pluginsdk.ResourceData, model *replica
 			d.Set("source_vm_id", sourceVmId)
 
 			recoveryGroupId := ""
+			recoverySubscriptionId := id.SubscriptionId
 			if groupId := pointer.From(a2aDetails.RecoveryAzureResourceGroupId); groupId != "" {
 				parsedGroupId, err := commonids.ParseResourceGroupIDInsensitively(groupId)
 				if err != nil {
 					return err
 				}
 				recoveryGroupId = parsedGroupId.ID()
+				recoverySubscriptionId = parsedGroupId.SubscriptionId
 			}
 			d.Set("target_resource_group_id", recoveryGroupId)
 
@@ -233,6 +235,15 @@ func flattenSiteRecoveryReplicatedItem(d *pluginsdk.ResourceData, model *replica
 					if nic.IPConfigs != nil && len(*nic.IPConfigs) > 0 {
 						nicOutput["ip_configuration"] = flattenSiteRecoveryReplicatedVMIPConfig(nic.IPConfigs)
 					}
+
+					// Azure can also return a name when no existing NIC is reused, in which case it's the name for the NIC Azure creates.
+					if pointer.From(nic.ReuseExistingNic) && pointer.From(nic.RecoveryNicResourceGroupName) != "" && pointer.From(nic.RecoveryNicName) != "" {
+						nicOutput["target_network_interface_id"] = commonids.NewNetworkInterfaceID(recoverySubscriptionId, *nic.RecoveryNicResourceGroupName, *nic.RecoveryNicName).ID()
+					}
+					if pointer.From(nic.TfoReuseExistingNic) && pointer.From(nic.TfoRecoveryNicResourceGroupName) != "" && pointer.From(nic.TfoRecoveryNicName) != "" {
+						nicOutput["failover_test_network_interface_id"] = commonids.NewNetworkInterfaceID(recoverySubscriptionId, *nic.TfoRecoveryNicResourceGroupName, *nic.TfoRecoveryNicName).ID()
+					}
+
 					nicsOutput = append(nicsOutput, nicOutput)
 				}
 

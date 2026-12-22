@@ -44,20 +44,9 @@ func resourceSiteRecoveryReplicatedItemUpdate(d *pluginsdk.ResourceData, meta an
 		targetAvailabilitySetID = nil
 	}
 
-	nicList := d.Get("network_interface").([]any)
-	vmNics := make([]replicationprotecteditems.VMNicInputDetails, 0, len(nicList))
-	for _, raw := range nicList {
-		vmNicInput := raw.(map[string]any)
-		sourceNicId := vmNicInput["source_network_interface_id"].(string)
-		nicId := findNicId(state, sourceNicId)
-		if nicId == nil {
-			return fmt.Errorf("updating replicated vm %s (vault %s): Trying to update NIC that is not known by Azure %s", name, vaultName, sourceNicId)
-		}
-		ipConfig := expandSiteRecoveryReplicatedVMIPConfig(vmNicInput)
-		vmNics = append(vmNics, replicationprotecteditems.VMNicInputDetails{
-			NicId:     nicId,
-			IPConfigs: &ipConfig,
-		})
+	vmNics, err := expandSiteRecoveryReplicatedVMNetworkInterfaces(d.Get("network_interface").([]any), state)
+	if err != nil {
+		return fmt.Errorf("updating replicated vm %s (vault %s): %+v", name, vaultName, err)
 	}
 
 	oldManagedDisks, newManagedDisks := d.GetChange("managed_disk")
@@ -149,7 +138,7 @@ func resourceSiteRecoveryReplicatedItemUpdate(d *pluginsdk.ResourceData, meta an
 			RecoveryAzureVMName:            &name,
 			SelectedRecoveryAzureNetworkId: &targetNetworkId,
 			SelectedTfoAzureNetworkId:      &testNetworkId,
-			VMNics:                         &vmNics,
+			VMNics:                         vmNics,
 			RecoveryAvailabilitySetId:      targetAvailabilitySetID,
 			RecoveryAzureVMSize:            pointer.To(d.Get("target_virtual_machine_size").(string)),
 			ProviderSpecificDetails: replicationprotecteditems.A2AUpdateReplicationProtectedItemInput{
