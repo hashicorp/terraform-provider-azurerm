@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	loganalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -63,6 +64,12 @@ func (r Resource) Create() sdk.ResourceFunc {
 					Name:     pointer.To(clusters.ClusterSkuNameEnumCapacityReservation),
 				},
 				Tags: pointer.To(config.Tags),
+			}
+
+			if !pluginsdk.IsExplicitlyNullInConfig(metadata.ResourceData, "availability_zones_enabled") {
+				parameters.Properties = &clusters.ClusterProperties{
+					IsAvailabilityZonesEnabled: pointer.To(config.AvailabilityZonesEnabled),
+				}
 			}
 
 			if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, parameters, metadata.SetIDCallback(&id)); err != nil {

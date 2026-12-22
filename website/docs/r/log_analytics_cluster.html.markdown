@@ -47,6 +47,10 @@ The following arguments are supported:
 
 * `identity` - (Required) An `identity` block as defined below. Changing this forces a new Log Analytics Cluster to be created.
 
+* `availability_zones_enabled` - (Optional) Whether Availability Zones are enabled for the Log Analytics Cluster. Changing this forces a new Log Analytics Cluster to be created.
+
+~> **Note:** `availability_zones_enabled` can only be set to `true` in regions where Azure Data Explorer supports Availability Zones. If not specified, Azure defaults this to `true` in regions that support Availability Zones. For more information, see [Availability zones in Azure Monitor](https://learn.microsoft.com/azure/azure-monitor/logs/availability-zones).
+
 * `size_gb` - (Optional) The capacity of the Log Analytics Cluster is specified in GB/day. Possible values include `100`, `200`, `300`, `400`, `500`, `1000`, `2000`, `5000`, `10000`, `25000`, or `50000`. Defaults to `100`.
 
 ~> **Note:** The cluster capacity must start at 100 GB and can be set to 500, 1000, 2000 or 5000 GB/day. For more information on cluster costs, see [Dedicated clusters](https://docs.microsoft.com/azure/azure-monitor/logs/cost-logs#dedicated-clusters).

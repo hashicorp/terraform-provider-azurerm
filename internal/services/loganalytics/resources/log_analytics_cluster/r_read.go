@@ -51,6 +51,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				state.Identity = flattenedIdentity
 
 				if props := model.Properties; props != nil {
+					state.AvailabilityZonesEnabled = pointer.From(props.IsAvailabilityZonesEnabled)
 					state.ClusterId = pointer.From(props.ClusterId)
 				}
 
