@@ -58,11 +58,20 @@ func (r Resource) Create() sdk.ResourceFunc {
 			parameters := clusters.Cluster{
 				Location: location.Normalize(config.Location),
 				Identity: expandedIdentity,
+				Properties: &clusters.ClusterProperties{
+					BillingType: pointer.ToEnum[clusters.BillingType](config.BillingType),
+				},
 				Sku: &clusters.ClusterSku{
 					Capacity: pointer.To(clusters.Capacity(config.SizeGB)),
 					Name:     pointer.To(clusters.ClusterSkuNameEnumCapacityReservation),
 				},
 				Tags: pointer.To(config.Tags),
+			}
+
+			if !features.SixPointOh() {
+				if config.BillingType == "" {
+					parameters.Properties = nil
+				}
 			}
 
 			if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, parameters, metadata.SetIDCallback(&id)); err != nil {

@@ -36,6 +36,12 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			payload := clusters.ClusterPatch{}
 
+			if metadata.ResourceData.HasChange("billing_type") {
+				payload.Properties = &clusters.ClusterPatchProperties{
+					BillingType: pointer.ToEnum[clusters.BillingType](config.BillingType),
+				}
+			}
+
 			if metadata.ResourceData.HasChange("size_gb") {
 				payload.Sku = &clusters.ClusterSku{
 					Capacity: pointer.To(clusters.Capacity(config.SizeGB)),
