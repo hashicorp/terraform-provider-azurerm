@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hdinsight/2021-06-01/applications"
 	hdinsightclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/helpers"
@@ -83,6 +84,10 @@ func resourceHDInsightHadoopClusterRead(d *pluginsdk.ResourceData, meta any) err
 
 	if model := resp.Model; model != nil {
 		d.Set("location", location.Normalize(model.Location))
+
+		if model.Zones != nil {
+			d.Set("zones", zones.FlattenUntyped(model.Zones))
+		}
 
 		// storage_account isn't returned so I guess we just leave it ¯\_(ツ)_/¯
 		if props := model.Properties; props != nil {

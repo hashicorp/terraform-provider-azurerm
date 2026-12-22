@@ -146,5 +146,7 @@ func hdinsightHadoopClusterSchema() map[string]*pluginsdk.Schema {
 		"monitor": helpers.SchemaHDInsightsMonitor(),
 
 		"extension": helpers.SchemaHDInsightsExtension(),
+
+		"zones": commonschema.ZonesMultipleOptionalForceNew(),
 	}
 }
