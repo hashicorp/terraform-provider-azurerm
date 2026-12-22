@@ -26,6 +26,15 @@ func (l Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"identity": commonschema.SystemOrUserAssignedIdentityRequiredForceNew(),
 
+		"availability_zones_enabled": {
+			Description: "Whether Availability Zones are enabled for the Log Analytics Cluster.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			// NOTE: O+C Azure sets a location-specific default if not provided, `true` in regions that support Availability Zones
+			Computed: true,
+			ForceNew: true,
+		},
+
 		"size_gb": {
 			Description:  "The capacity of the Log Analytics Cluster is specified in GB/day.",
 			Type:         pluginsdk.TypeInt,

@@ -8,13 +8,14 @@ import (
 )
 
 type LogAnalyticsClusterModel struct {
-	Name              string                                     `tfschema:"name"`
-	ResourceGroupName string                                     `tfschema:"resource_group_name"`
-	Location          string                                     `tfschema:"location"`
-	Identity          []identity.ModelSystemAssignedUserAssigned `tfschema:"identity"`
-	SizeGB            int64                                      `tfschema:"size_gb"`
-	Tags              map[string]string                          `tfschema:"tags"`
-	ClusterId         string                                     `tfschema:"cluster_id"`
+	Name                     string                                     `tfschema:"name"`
+	ResourceGroupName        string                                     `tfschema:"resource_group_name"`
+	Location                 string                                     `tfschema:"location"`
+	Identity                 []identity.ModelSystemAssignedUserAssigned `tfschema:"identity"`
+	AvailabilityZonesEnabled bool                                       `tfschema:"availability_zones_enabled"`
+	SizeGB                   int64                                      `tfschema:"size_gb"`
+	Tags                     map[string]string                          `tfschema:"tags"`
+	ClusterId                string                                     `tfschema:"cluster_id"`
 }
 
 func (r Resource) ModelObject() any {
