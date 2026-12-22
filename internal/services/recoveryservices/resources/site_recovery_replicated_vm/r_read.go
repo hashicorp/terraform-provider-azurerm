@@ -16,12 +16,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationprotecteditems"
-	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
@@ -51,98 +48,6 @@ func resourceSiteRecoveryReplicatedItemRead(d *pluginsdk.ResourceData, meta any)
 	}
 
 	return flattenSiteRecoveryReplicatedItem(d, model)
-}
-
-func networkInterfaceResource() *pluginsdk.Resource {
-	return &pluginsdk.Resource{
-		Schema: map[string]*pluginsdk.Schema{
-			"source_network_interface_id": {
-				Description:  "ID source network interface.",
-				Type:         pluginsdk.TypeString,
-				Optional:     true,
-				Computed:     true, // azignore:AZS007 - pre-existing violation
-				ValidateFunc: azure.ValidateResourceID,
-			},
-
-			"ip_configuration": {
-				Description: "IP configuration to assign when a failover is done.",
-				Type:        pluginsdk.TypeList,
-				Optional:    true,
-				ConfigMode:  pluginsdk.SchemaConfigModeAttr,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description:  "Name of the IP configuration, which must be consistent with the name of the IP configuration of the source Virtual Machine.",
-							Type:         pluginsdk.TypeString,
-							Optional:     true,
-							Computed:     true, // azignore:AZS007 - pre-existing violation
-							ValidateFunc: validation.StringIsNotEmpty,
-						},
-
-						"failover_test_static_ip": {
-							Description:  "Static IP to assign when a test failover is done.",
-							Type:         pluginsdk.TypeString,
-							Optional:     true,
-							ValidateFunc: validation.StringIsNotEmpty,
-						},
-
-						"target_static_ip": {
-							Description:  "Static IP to assign when a failover is done.",
-							Type:         pluginsdk.TypeString,
-							Optional:     true,
-							ValidateFunc: validation.StringIsNotEmpty,
-						},
-
-						"failover_test_subnet_name": {
-							Description:  "Name of the subnet to use when a test failover is done.",
-							Type:         pluginsdk.TypeString,
-							Optional:     true,
-							ValidateFunc: validation.StringIsNotEmpty,
-						},
-
-						"target_subnet_name": {
-							Description:  "Name of the subnet to use when a failover is done.",
-							Type:         pluginsdk.TypeString,
-							Optional:     true,
-							ValidateFunc: validation.StringIsNotEmpty,
-						},
-
-						"failover_test_public_ip_address_id": {
-							Description:  "ID of the public IP object to use when a test failover is done.",
-							Type:         pluginsdk.TypeString,
-							Optional:     true,
-							ValidateFunc: azure.ValidateResourceID,
-						},
-
-						"recovery_load_balancer_backend_address_pool_ids": {
-							Description: "A list of IDs of Load Balancer Backend Address Pools to use when a failover is done.",
-							Type:        pluginsdk.TypeSet,
-							Optional:    true,
-							Elem: &pluginsdk.Schema{
-								Type:         pluginsdk.TypeString,
-								ValidateFunc: loadbalancers.ValidateLoadBalancerBackendAddressPoolID,
-							},
-						},
-
-						"recovery_public_ip_address_id": {
-							Description:  "ID of the public IP object to use when a failover is done.",
-							Type:         pluginsdk.TypeString,
-							Optional:     true,
-							ValidateFunc: azure.ValidateResourceID,
-						},
-
-						"primary": {
-							Description: "Whether this IP configuration is primary. If only one `ip_configuration` block is specified, it will be treated as primary when omitted.",
-							Type:        pluginsdk.TypeBool,
-							Optional:    true,
-							// NOTE: O+C - Azure marks the sole IP configuration as primary when omitted.
-							Computed: true,
-						},
-					},
-				},
-			},
-		},
-	}
 }
 
 func diskEncryptionResource() *pluginsdk.Resource {
@@ -189,12 +94,12 @@ func diskEncryptionResource() *pluginsdk.Resource {
 	}
 }
 
-func findNicId(state *replicationprotecteditems.ReplicationProtectedItem, sourceNicId string) *string {
+func findNic(state *replicationprotecteditems.ReplicationProtectedItem, sourceNicId string) *replicationprotecteditems.VMNicDetails {
 	if a2aDetails, isA2a := state.Properties.ProviderSpecificDetails.(replicationprotecteditems.A2AReplicationDetails); isA2a {
 		if a2aDetails.VMNics != nil {
 			for _, nic := range *a2aDetails.VMNics {
 				if nic.SourceNicArmId != nil && *nic.SourceNicArmId == sourceNicId {
-					return nic.NicId
+					return &nic
 				}
 			}
 		}

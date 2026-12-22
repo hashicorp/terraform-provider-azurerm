@@ -309,7 +309,13 @@ A `network_interface` block supports the following:
 
 * `source_network_interface_id` - (Required) Id source network interface.
 
+* `failover_test_network_interface_id` - (Optional) The ID of an existing Network Interface to use when a test failover is done. If omitted, Azure creates a new Network Interface during the test failover.
+
 * `ip_configuration` - (Optional) IP configuration to assign when a failover is done. One or more `ip_configuration` blocks as defined below.
+
+* `target_network_interface_id` - (Optional) The ID of an existing Network Interface to use when a failover is done. If omitted, Azure creates a new Network Interface during the failover.
+
+~> **Note:** The Network Interfaces specified in `failover_test_network_interface_id` and `target_network_interface_id` must be in the target region and in the same subscription as `target_resource_group_id`. The recovered VM inherits the networking configuration of the existing Network Interface, and the failover fails if that Network Interface is already attached to another VM. For more information, see [Customize networking configurations for a failover VM](https://learn.microsoft.com/azure/site-recovery/azure-to-azure-customize-networking).
 
 ---
 

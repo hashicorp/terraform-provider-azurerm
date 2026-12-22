@@ -9,6 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationprotecteditems"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
@@ -148,20 +149,9 @@ func resourceSiteRecoveryReplicatedItemCreate(d *pluginsdk.ResourceData, meta an
 		}
 	}
 
-	nicList := d.Get("network_interface").([]any)
-	vmNics := make([]replicationprotecteditems.VMNicInputDetails, 0, len(nicList))
-	for _, raw := range nicList {
-		vmNicInput := raw.(map[string]any)
-		sourceNicId := vmNicInput["source_network_interface_id"].(string)
-		nicId := findNicId(state, sourceNicId)
-		if nicId == nil {
-			return fmt.Errorf("updating replicated vm %s (vault %s): Trying to update NIC that is not known by Azure %s", name, vaultName, sourceNicId)
-		}
-		ipConfig := expandSiteRecoveryReplicatedVMIPConfig(vmNicInput)
-		vmNics = append(vmNics, replicationprotecteditems.VMNicInputDetails{
-			NicId:     nicId,
-			IPConfigs: &ipConfig,
-		})
+	vmNics, err := expandSiteRecoveryReplicatedVMNetworkInterfaces(d.Get("network_interface").([]any), state)
+	if err != nil {
+		return fmt.Errorf("updating replicated vm %s (vault %s): %+v", name, vaultName, err)
 	}
 
 	updateParameters := replicationprotecteditems.UpdateReplicationProtectedItemInput{
@@ -169,7 +159,7 @@ func resourceSiteRecoveryReplicatedItemCreate(d *pluginsdk.ResourceData, meta an
 			RecoveryAzureVMName:            &name,
 			SelectedRecoveryAzureNetworkId: &targetNetworkId,
 			SelectedTfoAzureNetworkId:      &testNetworkId,
-			VMNics:                         &vmNics,
+			VMNics:                         vmNics,
 			RecoveryAvailabilitySetId:      targetAvailabilitySetID,
 			RecoveryAzureVMSize:            pointer.To(d.Get("target_virtual_machine_size").(string)),
 			ProviderSpecificDetails: replicationprotecteditems.A2AUpdateReplicationProtectedItemInput{
@@ -195,6 +185,62 @@ func resourceSiteRecoveryReplicatedItemCreate(d *pluginsdk.ResourceData, meta an
 	}
 
 	return flattenSiteRecoveryReplicatedItem(d, resp.Model)
+}
+
+func expandSiteRecoveryReplicatedVMNetworkInterfaces(input []any, state *replicationprotecteditems.ReplicationProtectedItem) (*[]replicationprotecteditems.VMNicInputDetails, error) {
+	output := make([]replicationprotecteditems.VMNicInputDetails, 0, len(input))
+
+	for _, raw := range input {
+		vmNicInput := raw.(map[string]any)
+
+		sourceNicId := vmNicInput["source_network_interface_id"].(string)
+		existingNic := findNic(state, sourceNicId)
+		if existingNic == nil {
+			return nil, fmt.Errorf("trying to update NIC that is not known by Azure %s", sourceNicId)
+		}
+
+		ipConfig := expandSiteRecoveryReplicatedVMIPConfig(vmNicInput)
+		vmNic := replicationprotecteditems.VMNicInputDetails{
+			// NicId is the "ASR NIC GUID" instead of the ARM ID.
+			NicId:     existingNic.NicId,
+			IPConfigs: &ipConfig,
+		}
+
+		if v := vmNicInput["target_network_interface_id"].(string); v != "" {
+			targetNicId, err := commonids.ParseNetworkInterfaceID(v)
+			if err != nil {
+				return nil, err
+			}
+
+			vmNic.RecoveryNicName = pointer.To(targetNicId.NetworkInterfaceName)
+			vmNic.RecoveryNicResourceGroupName = pointer.To(targetNicId.ResourceGroupName)
+			vmNic.ReuseExistingNic = pointer.To(true)
+		} else if pointer.From(existingNic.ReuseExistingNic) {
+			// Azure retains the name when it's omitted, so it has to be cleared explicitly.
+			vmNic.RecoveryNicName = pointer.To("")
+			vmNic.RecoveryNicResourceGroupName = pointer.To("")
+			vmNic.ReuseExistingNic = pointer.To(false)
+		}
+
+		if v := vmNicInput["failover_test_network_interface_id"].(string); v != "" {
+			testNicId, err := commonids.ParseNetworkInterfaceID(v)
+			if err != nil {
+				return nil, err
+			}
+
+			vmNic.TfoNicName = pointer.To(testNicId.NetworkInterfaceName)
+			vmNic.TfoNicResourceGroupName = pointer.To(testNicId.ResourceGroupName)
+			vmNic.TfoReuseExistingNic = pointer.To(true)
+		} else if pointer.From(existingNic.TfoReuseExistingNic) {
+			vmNic.TfoNicName = pointer.To("")
+			vmNic.TfoNicResourceGroupName = pointer.To("")
+			vmNic.TfoReuseExistingNic = pointer.To(false)
+		}
+
+		output = append(output, vmNic)
+	}
+
+	return &output, nil
 }
 
 func expandSiteRecoveryReplicatedVMIPConfig(nicInput map[string]any) []replicationprotecteditems.IPConfigInputDetails {

@@ -21,7 +21,10 @@ func RegisterResource() *pluginsdk.Resource {
 			_, err := replicationprotecteditems.ParseReplicationProtectedItemID(id)
 			return err
 		}),
-		CustomizeDiff: resourceSiteRecoveryReplicatedVMCustomizeDiff,
+		CustomizeDiff: pluginsdk.CustomDiffWithAll(
+			resourceSiteRecoveryReplicatedVMCustomizeDiff,
+			existingNicSubscriptionCustomizeDiff,
+		),
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(180 * time.Minute),
