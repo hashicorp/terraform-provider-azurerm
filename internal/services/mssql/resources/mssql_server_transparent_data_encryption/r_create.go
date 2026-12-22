@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceMsSqlTransparentDataEncryptionCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
+func resourceMsSqlTransparentDataEncryptionCreateUpdate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - every server already has an encryption protector, this sets it
 	client := mssqlclient.From(meta).EncryptionProtectorClient
 	serverKeysClient := mssqlclient.From(meta).ServerKeysClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)

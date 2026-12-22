@@ -4,7 +4,6 @@
 package static_web_app
 
 import (
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -32,7 +31,7 @@ func BasicAuthSchema() *pluginsdk.Schema {
 		Sensitive: true,
 		MaxItems:  1,
 		Elem: &pluginsdk.Resource{
-			Schema: map[string]*schema.Schema{
+			Schema: map[string]*pluginsdk.Schema{
 				"password": {
 					Description:  "The password for the basic authentication access.",
 					Type:         pluginsdk.TypeString,
@@ -61,7 +60,7 @@ func BasicAuthSchemaComputed() *pluginsdk.Schema {
 		Computed:  true,
 		Sensitive: true,
 		Elem: &pluginsdk.Resource{
-			Schema: map[string]*schema.Schema{
+			Schema: map[string]*pluginsdk.Schema{
 				"environments": {
 					Description: "The Environment types which are configured to use Basic Auth access.",
 					Type:        pluginsdk.TypeString,

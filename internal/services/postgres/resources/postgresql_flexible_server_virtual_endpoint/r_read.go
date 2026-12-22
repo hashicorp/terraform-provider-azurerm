@@ -37,25 +37,23 @@ func (r Resource) Read() sdk.ResourceFunc {
 			virtualEndpointId := *id.First
 			resp, err := client.Get(ctx, virtualEndpointId)
 			if err != nil {
-				if response.WasNotFound(resp.HttpResponse) || response.WasBadRequest(resp.HttpResponse) { // Can return a 400 if attempting to query the replica for the virtual endpoint resource
-					virtualEndpointId = *id.Second
-					// if the endpoint doesn't exist under the source server, look for it under the replica server
-					resp, err = client.Get(ctx, virtualEndpointId)
-					if err != nil {
-						if response.WasNotFound(resp.HttpResponse) || response.WasBadRequest(resp.HttpResponse) { // Can return a 400 if attempting to query the replica for the virtual endpoint resource
-							// the endpoint was not found under the source or the replica server so it can safely be removed from state
-							log.Printf("[INFO] %s does not exist - removing from state", metadata.ResourceData.Id())
-							return metadata.MarkAsGone(id)
-						}
-
-						return fmt.Errorf("retrieving %s: %+v", id, err)
-					}
-					failOverHasOccurred = true
-				}
-				// if we errored and didn't find the endpoint under the replica id, then we error here
-				if !failOverHasOccurred {
+				if !response.WasNotFound(resp.HttpResponse) && !response.WasBadRequest(resp.HttpResponse) { // Can return a 400 if attempting to query the replica for the virtual endpoint resource
 					return fmt.Errorf("retrieving %s: %+v", id, err)
 				}
+
+				virtualEndpointId = *id.Second
+				// if the endpoint doesn't exist under the source server, look for it under the replica server
+				resp, err = client.Get(ctx, virtualEndpointId)
+				if err != nil {
+					if response.WasNotFound(resp.HttpResponse) || response.WasBadRequest(resp.HttpResponse) { // Can return a 400 if attempting to query the replica for the virtual endpoint resource
+						// the endpoint was not found under the source or the replica server so it can safely be removed from state
+						log.Printf("[INFO] %s does not exist - removing from state", metadata.ResourceData.Id())
+						return metadata.MarkAsGone(id)
+					}
+
+					return fmt.Errorf("retrieving %s: %+v", id, err)
+				}
+				failOverHasOccurred = true
 			}
 
 			state.Name = virtualEndpointId.VirtualEndpointName

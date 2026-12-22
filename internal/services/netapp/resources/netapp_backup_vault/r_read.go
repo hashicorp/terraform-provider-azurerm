@@ -152,7 +152,7 @@ func deleteBackupsFromVault(ctx context.Context, id *backupvaults.BackupVaultId,
 				}
 
 				if err := retryBackupDelete(ctx, backupClient, pointer.From(backupID), 120, 30); err != nil {
-					return fmt.Errorf("failed to delete backup %s: %w", backupID.ID(), err)
+					return fmt.Errorf("deleting backup %s: %w", backupID.ID(), err)
 				}
 			} else {
 				return fmt.Errorf("cannot delete backups from backup vault due to missing DeleteBackupsOnBackupVaultDestroy feature set as true, backup vault id %s, DeleteBackupsOnBackupVaultDestroy setting is: %t", id.ID(), shouldDestroyBackups)
@@ -179,5 +179,5 @@ func retryBackupDelete(ctx context.Context, client *backups.BackupsClient, id ba
 		}
 	}
 
-	return fmt.Errorf("failed to delete backup after %d attempts: %+v", retryAttempts, lastErr)
+	return fmt.Errorf("deleting backup: gave up after %d attempts: %+v", retryAttempts, lastErr)
 }

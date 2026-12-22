@@ -16,6 +16,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_machine_learning_datastore_fileshare"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Machine Learning File Share DataStore."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return datastore.ValidateDataStoreID
 }
