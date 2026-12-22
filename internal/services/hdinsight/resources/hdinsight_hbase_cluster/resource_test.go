@@ -1154,7 +1154,12 @@ resource "azurerm_hdinsight_hbase_cluster" "test" {
   location            = azurerm_resource_group.test.location
   cluster_version     = "5.1"
   tier                = "Standard"
+  zones               = ["1"]
   tls_min_version     = "1.2"
+
+  timeouts {
+    create = "120m"
+  }
 
   component_version {
     hbase = "2.4"
