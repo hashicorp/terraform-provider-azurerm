@@ -404,15 +404,17 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 		},
 
 		"description": {
-			Description: "The description of the Policy Assignment.",
-			Type:        pluginsdk.TypeString,
-			Optional:    true,
+			Description:  "The description of the Policy Assignment.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ValidateFunc: validation.StringLenBetween(0, 512),
 		},
 
 		"display_name": {
-			Description: "The display name of the Policy Assignment.",
-			Type:        pluginsdk.TypeString,
-			Optional:    true,
+			Description:  "The display name of the Policy Assignment.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ValidateFunc: validation.StringLenBetween(0, 128),
 		},
 
 		"location": commonschema.LocationOptional(),
