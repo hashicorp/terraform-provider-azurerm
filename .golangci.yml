@@ -76,12 +76,14 @@ linters:
   settings:
     depguard:
       rules:
-        services: # pluginsdk has the same types under one name, so services have one place to import them from
+        services: # internal/tf wraps these plugin-sdk packages, so services have one place to import them from
           files:
             - '**/internal/services/**'
           deny:
             - pkg: github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema
               desc: use internal/tf/pluginsdk, adding the type there if it is missing
+            - pkg: github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation
+              desc: use internal/tf/validation, adding the validator there if it is missing
     errcheck:
       exclude-functions: # d.Set/SetNew/ForceNew only error on schema-key typos (caught by tests)
         - (*github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema.ResourceDiff).ForceNew
