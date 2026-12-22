@@ -50,10 +50,14 @@ func flattenMaintenanceConfigurationInstallPatches(input *maintenanceconfigurati
 
 		if rebootSetting := v.RebootSetting; rebootSetting != nil {
 			// https://github.com/Azure/azure-rest-api-specs/issues/27222
-			if strings.EqualFold(string(*rebootSetting), "AlwaysReboot") {
-				output["reboot"] = "Always"
-			} else {
-				output["reboot"] = *rebootSetting
+			// https://github.com/Azure/azure-rest-api-specs/issues/22872
+			switch {
+			case strings.EqualFold(string(*rebootSetting), "AlwaysReboot"):
+				output["reboot"] = string(maintenanceconfigurations.RebootOptionsAlways)
+			case strings.EqualFold(string(*rebootSetting), "NeverReboot"):
+				output["reboot"] = string(maintenanceconfigurations.RebootOptionsNever)
+			default:
+				output["reboot"] = string(*rebootSetting)
 			}
 		}
 
