@@ -52,6 +52,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 				if props := model.Properties; props != nil {
 					state.ClusterId = pointer.From(props.ClusterId)
+					state.DoubleEncryptionEnabled = pointer.From(props.IsDoubleEncryptionEnabled)
 				}
 
 				capacity := 0
