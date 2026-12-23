@@ -22,7 +22,8 @@ const (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceStorageContainerSasRead,
+		Description: "Use this data source to obtain a Shared Access Signature (SAS Token) for an existing Storage Account Blob Container.",
+		Read:        dataSourceStorageContainerSasRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -30,6 +31,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"connection_string": {
+				Description:  "The connection string for the Storage Account to which this SAS applies. Typically directly from the `primary_connection_string` attribute of a terraform created `azurerm_storage_account` resource.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				Sensitive:    true,
@@ -37,30 +39,35 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"container_name": {
+				Description:  "Name of the container.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"https_only": {
-				Type:     pluginsdk.TypeBool,
-				Optional: true,
-				Default:  true,
+				Description: "Only permit `https` access. If `false`, both `http` and `https` are permitted.",
+				Type:        pluginsdk.TypeBool,
+				Optional:    true,
+				Default:     true,
 			},
 
 			"ip_address": {
+				Description:  "Single IPv4 address or range (connected with a dash) of IPv4 addresses.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ValidateFunc: validate.SharedAccessSignatureIP,
 			},
 
 			"start": {
+				Description:  "The starting time and date of validity of this SAS.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.ISO8601DateTime,
 			},
 
 			"expiry": {
+				Description:  "The expiration time and date of this SAS.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.ISO8601DateTime,
@@ -146,34 +153,40 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"cache_control": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
+				Description: "The `Cache-Control` response header that is sent when this SAS token is used.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
 			},
 
 			"content_disposition": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
+				Description: "The `Content-Disposition` response header that is sent when this SAS token is used.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
 			},
 
 			"content_encoding": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
+				Description: "The `Content-Encoding` response header that is sent when this SAS token is used.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
 			},
 
 			"content_language": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
+				Description: "The `Content-Language` response header that is sent when this SAS token is used.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
 			},
 
 			"content_type": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
+				Description: "The `Content-Type` response header that is sent when this SAS token is used.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
 			},
 
 			"sas": {
-				Type:      pluginsdk.TypeString,
-				Computed:  true,
-				Sensitive: true,
+				Description: "The computed Blob Container Shared Access Signature (SAS). The delimiter character (`?`) For the query string is the prefix of `sas`.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
+				Sensitive:   true,
 			},
 		},
 	}

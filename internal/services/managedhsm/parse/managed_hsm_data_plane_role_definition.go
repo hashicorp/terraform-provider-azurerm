@@ -38,7 +38,7 @@ func ManagedHSMDataPlaneRoleDefinitionID(input string, domainSuffix *string) (*M
 		return nil, errors.New("`input` was empty")
 	}
 	if domainSuffix != nil && !strings.HasPrefix(strings.ToLower(*domainSuffix), "managedhsm.") {
-		return nil, fmt.Errorf("internal-error: the domainSuffix for Managed HSM %q didn't contain `managedhsm.`", *domainSuffix)
+		return nil, fmt.Errorf("internal-error: the domainSuffix for Managed HSM %q did not contain `managedhsm.`", *domainSuffix)
 	}
 
 	uri, err := url.Parse(input)

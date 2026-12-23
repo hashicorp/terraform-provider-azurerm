@@ -12,6 +12,7 @@ import (
 func streamAnalyticsFunctionJavascriptUdfSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the JavaScript UDF Function.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -19,6 +20,7 @@ func streamAnalyticsFunctionJavascriptUdfSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"stream_analytics_job_name": {
+			Description:  "The name of the Stream Analytics Job where this Function should be created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -34,8 +36,9 @@ func streamAnalyticsFunctionJavascriptUdfSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The Data Type for the Input Argument of this JavaScript Function.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						ValidateFunc: validation.StringInSlice([]string{
 							"any",
 							"datetime",
@@ -48,9 +51,10 @@ func streamAnalyticsFunctionJavascriptUdfSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"configuration_parameter": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Whether this input parameter is a configuration parameter.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 				},
 			},
@@ -63,8 +67,9 @@ func streamAnalyticsFunctionJavascriptUdfSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The Data Type output from this JavaScript Function.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						ValidateFunc: validation.StringInSlice([]string{
 							"any",
 							"datetime",
@@ -80,6 +85,7 @@ func streamAnalyticsFunctionJavascriptUdfSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"script": {
+			Description:  "The JavaScript of this UDF Function.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,

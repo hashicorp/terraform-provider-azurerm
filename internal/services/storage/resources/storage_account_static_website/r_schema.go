@@ -12,6 +12,7 @@ import (
 func (a Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"storage_account_id": {
+			Description:  "The ID of the Storage Account to set Static Website on.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -19,6 +20,7 @@ func (a Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"error_404_document": {
+			Description:  "The absolute path to a custom webpage that should be used when a request is made which does not correspond to an existing file.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -26,8 +28,9 @@ func (a Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"index_document": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The webpage that Azure Storage serves for requests to the root of a website or any subfolder. For example, index.html.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 			ValidateFunc: validation.All(
 				validation.StringDoesNotContainAny("/"),
 				validation.StringLenBetween(3, 255),

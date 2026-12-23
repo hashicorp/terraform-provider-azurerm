@@ -12,16 +12,17 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/synapse/2021-06-01/bigdatapools"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/synapse/2021-06-01/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSynapseSparkPoolCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Synapse.SparkPoolClient
-	workspaceClient := meta.(*clients.Client).Synapse.WorkspacesClient
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	client := synapseclient.From(meta).SparkPoolClient
+	workspaceClient := synapseclient.From(meta).WorkspacesClient
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	// todo 6.0 - move to the case-sensitive parser when validation.AsGeneratedID is removed: this parses a config
@@ -33,7 +34,7 @@ func resourceSynapseSparkPoolCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	id := bigdatapools.NewBigDataPoolID(workspaceId.SubscriptionId, workspaceId.ResourceGroupName, workspaceId.WorkspaceName, d.Get("name").(string))
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
@@ -82,14 +83,14 @@ func resourceSynapseSparkPoolCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, payload, bigdatapools.DefaultCreateOrUpdateOperationOptions(), sdk.SetIDCallback(meta, &id, d)); err != nil {
-		return fmt.Errorf("creating %s: %v", id, err)
+		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 	d.SetId(id.ID())
 
 	// Library Requirements can't be specified on Create so we'll make an additional request after we've confirmed the Spark Pool has been created.
 	payload.Properties.LibraryRequirements = expandSynapseSparkPoolLibraryRequirements(d.Get("library_requirement").([]any))
 	if err := client.CreateOrUpdateThenPoll(ctx, id, payload, bigdatapools.DefaultCreateOrUpdateOperationOptions()); err != nil {
-		return fmt.Errorf("creating %s: %v", id, err)
+		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 
 	return resourceSynapseSparkPoolRead(d, meta)

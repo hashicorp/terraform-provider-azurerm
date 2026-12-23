@@ -9,15 +9,15 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSpringCloudAppRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AppPlatform.AppsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := springcloudclient.From(meta).AppsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	// the ID is parsed insensitively to preserve the behaviour of the legacy parser this replaced -
@@ -46,7 +46,7 @@ func resourceSpringCloudAppRead(d *pluginsdk.ResourceData, meta any) error {
 		return fmt.Errorf("flattening `identity`: %+v", err)
 	}
 	if err := d.Set("identity", identity); err != nil {
-		return fmt.Errorf("setting `identity`: %s", err)
+		return fmt.Errorf("setting `identity`: %+v", err)
 	}
 
 	if prop := resp.Properties; prop != nil {
@@ -56,10 +56,10 @@ func resourceSpringCloudAppRead(d *pluginsdk.ResourceData, meta any) error {
 		d.Set("url", prop.URL)
 		d.Set("tls_enabled", prop.EnableEndToEndTLS)
 		if err := d.Set("addon_json", helpers.FlattenSpringCloudAppAddon(prop.AddonConfigs)); err != nil {
-			return fmt.Errorf("setting `addon_json`: %s", err)
+			return fmt.Errorf("setting `addon_json`: %+v", err)
 		}
 		if err := d.Set("persistent_disk", flattenSpringCloudAppPersistentDisk(prop.PersistentDisk)); err != nil {
-			return fmt.Errorf("setting `persistent_disk`: %s", err)
+			return fmt.Errorf("setting `persistent_disk`: %+v", err)
 		}
 		if err := d.Set("custom_persistent_disk", flattenAppCustomPersistentDiskResourceArray(prop.CustomPersistentDisks)); err != nil {
 			return fmt.Errorf("setting `custom_persistent_disk`: %+v", err)

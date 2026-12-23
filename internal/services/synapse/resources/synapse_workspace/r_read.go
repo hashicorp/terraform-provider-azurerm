@@ -15,16 +15,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/synapse/2021-06-01/workspaces"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSynapseWorkspaceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Synapse.WorkspaceClient
-	identitySQLControlClient := meta.(*clients.Client).Synapse.WorkspaceManagedIdentitySQLControlSettingsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := synapseclient.From(meta).WorkspaceClient
+	identitySQLControlClient := synapseclient.From(meta).WorkspaceManagedIdentitySQLControlSettingsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := workspaces.ParseWorkspaceID(d.Id())
@@ -137,7 +137,7 @@ func waitSynapseWorkspaceCMKState(ctx context.Context, client *synapse.Workspace
 	}
 
 	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-		return fmt.Errorf("failed waiting for updating %s: %+v", id, err)
+		return fmt.Errorf("waiting for %s to update: %+v", id, err)
 	}
 	return nil
 }
@@ -174,7 +174,7 @@ func waitSynapseWorkspaceProvisioningState(ctx context.Context, client *synapse.
 	}
 
 	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-		return fmt.Errorf("failed waiting for updating %s: %+v", id, err)
+		return fmt.Errorf("waiting for %s to update: %+v", id, err)
 	}
 	return nil
 }

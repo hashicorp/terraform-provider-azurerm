@@ -12,6 +12,7 @@ import (
 func vmwareClusterSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Azure VMware Solution Cluster.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -19,6 +20,7 @@ func vmwareClusterSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"vmware_cloud_id": {
+			Description:  "The ID of the Azure VMware Solution Private Cloud in which to create this Cluster.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -26,15 +28,17 @@ func vmwareClusterSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"cluster_node_count": {
+			Description:  "The count of the Azure VMware Solution Cluster nodes.",
 			Type:         pluginsdk.TypeInt,
 			Required:     true,
 			ValidateFunc: validation.IntBetween(3, 16),
 		},
 
 		"sku_name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The Cluster SKU to use.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				"av20",
 				"av36",
@@ -50,13 +54,15 @@ func vmwareClusterSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"cluster_number": {
-			Type:     pluginsdk.TypeInt,
-			Computed: true,
+			Description: "A number that identifies this Cluster in its Azure VMware Solution Private Cloud.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"hosts": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "A list of hosts in the Azure VMware Solution Cluster.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},

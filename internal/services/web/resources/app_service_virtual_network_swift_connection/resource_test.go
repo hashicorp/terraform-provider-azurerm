@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	webclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/web/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -63,6 +64,7 @@ func TestAccAppServiceVirtualNetworkSwiftConnection_update(t *testing.T) {
 				check.That(data.ResourceName).Key("subnet_id").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -70,6 +72,7 @@ func TestAccAppServiceVirtualNetworkSwiftConnection_update(t *testing.T) {
 				check.That(data.ResourceName).Key("subnet_id").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -78,7 +81,7 @@ func TestAccAppServiceVirtualNetworkSwiftConnection_disappears(t *testing.T) {
 	r := AppServiceVirtualNetworkSwiftConnectionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -90,14 +93,14 @@ func TestAccAppServiceVirtualNetworkSwiftConnection_disappears(t *testing.T) {
 	})
 }
 
-func (r AppServiceVirtualNetworkSwiftConnectionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r AppServiceVirtualNetworkSwiftConnectionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.VirtualNetworkSwiftConnectionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 	appID := commonids.NewAppServiceID(id.SubscriptionId, id.ResourceGroup, id.SiteName)
 
-	resp, err := clients.Web.WebAppsClient.GetSwiftVirtualNetworkConnection(ctx, appID)
+	resp, err := webclient.From(clients).WebAppsClient.GetSwiftVirtualNetworkConnection(ctx, appID)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %w", id, err)
 	}
@@ -105,7 +108,7 @@ func (r AppServiceVirtualNetworkSwiftConnectionResource) Exists(ctx context.Cont
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r AppServiceVirtualNetworkSwiftConnectionResource) disappears(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+func (r AppServiceVirtualNetworkSwiftConnectionResource) disappears(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := parse.VirtualNetworkSwiftConnectionID(state.ID)
 	if err != nil {
 		return err
@@ -115,7 +118,7 @@ func (r AppServiceVirtualNetworkSwiftConnectionResource) disappears(ctx context.
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Minute)
 	defer cancel()
 
-	if _, err := clients.Web.WebAppsClient.DeleteSwiftVirtualNetwork(ctx, appID); err != nil {
+	if _, err := webclient.From(clients).WebAppsClient.DeleteSwiftVirtualNetwork(ctx, appID); err != nil {
 		return fmt.Errorf("deleting %s: %w", id, err)
 	}
 

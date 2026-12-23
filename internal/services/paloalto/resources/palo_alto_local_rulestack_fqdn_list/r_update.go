@@ -13,14 +13,15 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/paloaltonetworks/2025-10-08/localrulestackresources"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	paloaltoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.PaloAlto.FqdnListLocalRulestackResources
-			rulestackClient := metadata.Client.PaloAlto.LocalRulestackResources
+			client := paloaltoclient.From(metadata.Client).FqdnListLocalRulestackResources
+			rulestackClient := paloaltoclient.From(metadata.Client).LocalRulestackResources
 
 			model := LocalRulestackFQDNListModel{}
 
@@ -56,7 +57,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				fqdnList.Properties.Description = pointer.To(model.Description)
 			}
 
-			if _, err = client.FqdnListLocalRulestackCreateOrUpdate(ctx, *id, fqdnList); err != nil {
+			if err = client.FqdnListLocalRulestackCreateOrUpdateThenPoll(ctx, *id, fqdnList); err != nil {
 				return fmt.Errorf("updating %s: %+v", *id, err)
 			}
 

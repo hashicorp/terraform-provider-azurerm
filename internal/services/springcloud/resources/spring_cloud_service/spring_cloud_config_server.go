@@ -16,15 +16,17 @@ func SchemaConfigServerHttpBasicAuth(conflictsWith ...string) *pluginsdk.Schema 
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"username": {
+					Description:  "The username that's used to access the Git repository server, required when the Git repository server supports HTTP Basic Authentication.",
 					Type:         pluginsdk.TypeString,
 					Required:     true,
 					ValidateFunc: validation.StringIsNotEmpty,
 				},
 
 				"password": {
-					Type:      pluginsdk.TypeString,
-					Required:  true,
-					Sensitive: true,
+					Description: "The password used to access the Git repository server, required when the Git repository server supports HTTP Basic Authentication.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+					Sensitive:   true,
 				},
 			},
 		},
@@ -43,6 +45,7 @@ func SchemaConfigServerSSHAuth(conflictsWith ...string) *pluginsdk.Schema {
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"private_key": {
+					Description:  "The SSH private key to access the Git repository, required when the URI starts with `git@` or `ssh://`.",
 					Type:         pluginsdk.TypeString,
 					Required:     true,
 					Sensitive:    true,
@@ -50,6 +53,7 @@ func SchemaConfigServerSSHAuth(conflictsWith ...string) *pluginsdk.Schema {
 				},
 
 				"host_key": {
+					Description:  "The host key of the Git repository server, should not include the algorithm prefix as covered by `host-key-algorithm`.",
 					Type:         pluginsdk.TypeString,
 					Optional:     true,
 					Sensitive:    true,
@@ -57,8 +61,9 @@ func SchemaConfigServerSSHAuth(conflictsWith ...string) *pluginsdk.Schema {
 				},
 
 				"host_key_algorithm": {
-					Type:     pluginsdk.TypeString,
-					Optional: true,
+					Description: "The host key algorithm. Required only if `host-key` exists.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
 					ValidateFunc: validation.StringInSlice([]string{
 						"ssh-dss",
 						"ssh-rsa",
@@ -69,9 +74,10 @@ func SchemaConfigServerSSHAuth(conflictsWith ...string) *pluginsdk.Schema {
 				},
 
 				"strict_host_key_checking_enabled": {
-					Type:     pluginsdk.TypeBool,
-					Optional: true,
-					Default:  true,
+					Description: "Whether the Config Server instance will fail to start if the host_key does not match.",
+					Type:        pluginsdk.TypeBool,
+					Optional:    true,
+					Default:     true,
 				},
 			},
 		},
@@ -90,13 +96,15 @@ func DataSourceSchemaConfigServerHttpBasicAuth() *pluginsdk.Schema {
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"username": {
-					Type:     pluginsdk.TypeString,
-					Computed: true,
+					Description: "The username used to access the HTTP Basic Authentication Git repository server.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
 				"password": {
-					Type:      pluginsdk.TypeString,
-					Computed:  true,
-					Sensitive: true,
+					Description: "The password used to access the HTTP Basic Authentication Git repository server.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
 				},
 			},
 		},
@@ -110,22 +118,26 @@ func DataSourceSchemaConfigServerSSHAuth() *pluginsdk.Schema {
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"private_key": {
-					Type:      pluginsdk.TypeString,
-					Computed:  true,
-					Sensitive: true,
+					Description: "The SSH private key to access the Git repository, needed when the URI starts with `git@` or `ssh://`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
 				},
 				"host_key": {
-					Type:      pluginsdk.TypeString,
-					Computed:  true,
-					Sensitive: true,
+					Description: "The host key of the Git repository server.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
 				},
 				"host_key_algorithm": {
-					Type:     pluginsdk.TypeString,
-					Computed: true,
+					Description: "The host key algorithm.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
 				"strict_host_key_checking_enabled": {
-					Type:     pluginsdk.TypeBool,
-					Computed: true,
+					Description: "Whether the Config Server instance will fail to start if the host_key does not match.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
 				},
 			},
 		},

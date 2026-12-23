@@ -9,15 +9,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/synapse/2021-06-01/integrationruntimes"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/synapse/2021-06-01/workspaces"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSynapseIntegrationRuntimeSelfHostedRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Synapse.IntegrationRuntimesClient
-	authKeysClient := meta.(*clients.Client).Synapse.IntegrationRuntimeAuthKeysClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := synapseclient.From(meta).IntegrationRuntimesClient
+	authKeysClient := synapseclient.From(meta).IntegrationRuntimeAuthKeysClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := integrationruntimes.ParseIntegrationRuntimeID(d.Id())

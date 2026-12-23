@@ -13,6 +13,7 @@ import (
 func vpnGatewaySchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this VPN Gateway.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -24,6 +25,7 @@ func vpnGatewaySchema() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"virtual_hub_id": {
+			Description:  "The ID of the Virtual Hub within which this VPN Gateway should be created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -31,10 +33,11 @@ func vpnGatewaySchema() map[string]*pluginsdk.Schema {
 		},
 
 		"routing_preference": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			ForceNew: true,
-			Default:  "Microsoft Network",
+			Description: "Azure routing preference lets you choose how your traffic routes between Azure and the internet. You can choose to route traffic either via the Microsoft network (default value, `Microsoft Network`), or via the ISP network (public internet, set to `Internet`). More context of the configuration can be found in the [Microsoft Docs](https://learn.microsoft.com/azure/virtual-wan/virtual-wan-site-to-site-portal#gateway) to create a VPN Gateway.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			ForceNew:    true,
+			Default:     "Microsoft Network",
 			ValidateFunc: validation.StringInSlice([]string{
 				"Microsoft Network",
 				"Internet",
@@ -42,9 +45,10 @@ func vpnGatewaySchema() map[string]*pluginsdk.Schema {
 		},
 
 		"bgp_route_translation_for_nat_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether BGP route translation for NAT on this VPN Gateway is enabled.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"bgp_settings": {
@@ -55,20 +59,23 @@ func vpnGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"asn": {
-						Type:     pluginsdk.TypeInt,
-						Required: true,
-						ForceNew: true,
+						Description: "The ASN of the BGP Speaker.",
+						Type:        pluginsdk.TypeInt,
+						Required:    true,
+						ForceNew:    true,
 					},
 
 					"peer_weight": {
-						Type:     pluginsdk.TypeInt,
-						Required: true,
-						ForceNew: true,
+						Description: "The weight added to Routes learned from this BGP Speaker.",
+						Type:        pluginsdk.TypeInt,
+						Required:    true,
+						ForceNew:    true,
 					},
 
 					"bgp_peering_address": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The Address which should be used for the BGP Peering.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"instance_0_bgp_peering_address": {
@@ -79,8 +86,9 @@ func vpnGatewaySchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"custom_ips": {
-									Type:     pluginsdk.TypeSet,
-									Required: true,
+									Description: "A list of custom BGP peering addresses to assign to this instance.",
+									Type:        pluginsdk.TypeSet,
+									Required:    true,
 									Elem: &pluginsdk.Schema{
 										Type:         pluginsdk.TypeString,
 										ValidateFunc: validation.IsIPv4Address,
@@ -88,21 +96,24 @@ func vpnGatewaySchema() map[string]*pluginsdk.Schema {
 								},
 
 								"ip_configuration_id": {
-									Type:     pluginsdk.TypeString,
-									Computed: true,
+									Description: "The pre-defined ID of VPN Gateway IP Configuration.",
+									Type:        pluginsdk.TypeString,
+									Computed:    true,
 								},
 
 								"default_ips": {
-									Type:     pluginsdk.TypeSet,
-									Computed: true,
+									Description: "The list of default BGP peering addresses which belong to the pre-defined VPN Gateway IP configuration.",
+									Type:        pluginsdk.TypeSet,
+									Computed:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
 								},
 
 								"tunnel_ips": {
-									Type:     pluginsdk.TypeSet,
-									Computed: true,
+									Description: "The list of tunnel public IP addresses which belong to the pre-defined VPN Gateway IP configuration.",
+									Type:        pluginsdk.TypeSet,
+									Computed:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -119,8 +130,9 @@ func vpnGatewaySchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"custom_ips": {
-									Type:     pluginsdk.TypeSet,
-									Required: true,
+									Description: "A list of custom BGP peering addresses to assign to this instance.",
+									Type:        pluginsdk.TypeSet,
+									Required:    true,
 									Elem: &pluginsdk.Schema{
 										Type:         pluginsdk.TypeString,
 										ValidateFunc: validation.IsIPv4Address,
@@ -128,21 +140,24 @@ func vpnGatewaySchema() map[string]*pluginsdk.Schema {
 								},
 
 								"ip_configuration_id": {
-									Type:     pluginsdk.TypeString,
-									Computed: true,
+									Description: "The pre-defined ID of VPN Gateway IP Configuration.",
+									Type:        pluginsdk.TypeString,
+									Computed:    true,
 								},
 
 								"default_ips": {
-									Type:     pluginsdk.TypeSet,
-									Computed: true,
+									Description: "The list of default BGP peering addresses which belong to the pre-defined VPN Gateway IP configuration.",
+									Type:        pluginsdk.TypeSet,
+									Computed:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
 								},
 
 								"tunnel_ips": {
-									Type:     pluginsdk.TypeSet,
-									Computed: true,
+									Description: "The list of tunnel public IP addresses which belong to the pre-defined VPN Gateway IP configuration.",
+									Type:        pluginsdk.TypeSet,
+									Computed:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -155,6 +170,7 @@ func vpnGatewaySchema() map[string]*pluginsdk.Schema {
 		},
 
 		"scale_unit": {
+			Description:  "The Scale Unit for this VPN Gateway.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      1,
@@ -169,18 +185,21 @@ func vpnGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The identifier of the IP configuration for the VPN Gateway.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"private_ip_address": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The private IP address of this IP configuration.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"public_ip_address": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The public IP address of this IP configuration.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},

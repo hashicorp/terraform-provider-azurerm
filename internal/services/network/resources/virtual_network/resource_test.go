@@ -13,9 +13,12 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualnetworks"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -234,6 +237,7 @@ func TestAccVirtualNetwork_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.cost_center").HasValue("MSFT"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withTagsUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -244,6 +248,7 @@ func TestAccVirtualNetwork_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.environment").HasValue("staging"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -479,6 +484,25 @@ func TestAccVirtualNetwork_serviceEndpointBlock(t *testing.T) {
 		},
 		data.ImportStep(),
 		{
+			Config: r.serviceEndpointBlockUpdatedOrder(data),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectEmptyPlan(),
+				},
+			},
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.serviceEndpointBlockUpdatedOrderWithSiblingSubnet(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+		{
 			// remove them
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -533,13 +557,13 @@ func TestAccVirtualNetwork_tagCount(t *testing.T) {
 	})
 }
 
-func (r VirtualNetworkResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r VirtualNetworkResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseVirtualNetworkID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Network.VirtualNetworks.Get(ctx, *id, virtualnetworks.DefaultGetOperationOptions())
+	resp, err := networkclient.From(clients).VirtualNetworks.Get(ctx, *id, virtualnetworks.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -547,13 +571,13 @@ func (r VirtualNetworkResource) Exists(ctx context.Context, clients *clients.Cli
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r VirtualNetworkResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r VirtualNetworkResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseVirtualNetworkID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	if err := client.Network.VirtualNetworks.DeleteThenPoll(ctx, *id); err != nil {
+	if err := networkclient.From(client).VirtualNetworks.DeleteThenPoll(ctx, *id); err != nil {
 		return nil, fmt.Errorf("deleting %s: %+v", id, err)
 	}
 
@@ -649,11 +673,17 @@ resource "azurerm_virtual_network" "test" {
   subnet {
     name             = "subnet1"
     address_prefixes = ["10.0.1.0/24"]
+    service_endpoint {
+      service = "Microsoft.ContainerRegistry"
+    }
   }
 
   subnet {
     name             = "subnet2"
     address_prefixes = ["10.10.1.0/24"]
+    service_endpoint {
+      service = "Microsoft.Storage"
+    }
   }
 }
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
@@ -1369,6 +1399,77 @@ resource "azurerm_virtual_network" "test" {
   }
 }
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
+}
+
+func (VirtualNetworkResource) serviceEndpointBlockUpdatedOrder(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-%[1]d"
+  location = "%[2]s"
+}
+
+resource "azurerm_virtual_network" "test" {
+  name                = "acctestvirtnet%[1]d"
+  address_space       = ["10.0.0.0/16"]
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+
+  subnet {
+    name             = "subnet1"
+    address_prefixes = ["10.0.1.0/24"]
+
+    service_endpoint {
+      service = "Microsoft.Storage"
+    }
+
+    service_endpoint {
+      service = "Microsoft.Sql"
+    }
+  }
+}
+`, data.RandomInteger, data.Locations.Primary)
+}
+
+func (VirtualNetworkResource) serviceEndpointBlockUpdatedOrderWithSiblingSubnet(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-%[1]d"
+  location = "%[2]s"
+}
+
+resource "azurerm_virtual_network" "test" {
+  name                = "acctestvirtnet%[1]d"
+  address_space       = ["10.0.0.0/16"]
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+
+  subnet {
+    name             = "subnet1"
+    address_prefixes = ["10.0.1.0/24"]
+
+    service_endpoint {
+      service = "Microsoft.Storage"
+    }
+
+    service_endpoint {
+      service = "Microsoft.Sql"
+    }
+  }
+
+  subnet {
+    name             = "subnet2"
+    address_prefixes = ["10.0.2.0/24"]
+  }
+}
+`, data.RandomInteger, data.Locations.Primary)
 }
 
 func (VirtualNetworkResource) serviceEndpointWithNetworkIdentifier(data acceptance.TestData) string {

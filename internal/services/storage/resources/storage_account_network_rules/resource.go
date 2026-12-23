@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,14 +16,15 @@ var storageAccountResourceName = "azurerm_storage_account"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageAccountNetworkRulesCreate,
-		Read:   resourceStorageAccountNetworkRulesRead,
-		Update: resourceStorageAccountNetworkRulesUpdate,
-		Delete: resourceStorageAccountNetworkRulesDelete,
+		Description: "Manages network rules inside of an Azure Storage Account.",
+		Create:      resourceStorageAccountNetworkRulesCreate,
+		Read:        resourceStorageAccountNetworkRulesRead,
+		Update:      resourceStorageAccountNetworkRulesUpdate,
+		Delete:      resourceStorageAccountNetworkRulesDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.StorageAccountId{}, pluginsdk.ResourceTypeForIdentityVirtual),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.StorageAccountId{}, pluginsdk.ResourceTypeForIdentityVirtual),
 		},
 

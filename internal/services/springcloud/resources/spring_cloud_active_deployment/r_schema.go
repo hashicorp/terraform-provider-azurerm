@@ -13,6 +13,7 @@ import (
 func springCloudActiveDeploymentSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"spring_cloud_app_id": {
+			Description:  "The ID of the Spring Cloud Application.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +21,7 @@ func springCloudActiveDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"deployment_name": {
+			Description:  "The name of Spring Cloud Deployment which is going to be active.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.SpringCloudDeploymentName,

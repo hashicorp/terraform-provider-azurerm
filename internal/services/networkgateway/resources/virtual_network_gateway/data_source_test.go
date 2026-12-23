@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 )
 
 type VirtualNetworkGatewayDataSource struct{}
@@ -19,7 +20,10 @@ func TestAccAzureRMDataSourceVirtualNetworkGateway_basic(t *testing.T) {
 	data.DataSourceTest(t, []acceptance.TestStep{
 		{
 			Config: r.basic(data),
-			Check:  acceptance.ComposeTestCheckFunc(),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).Key("type").HasValue("Vpn"),
+				check.That(data.ResourceName).Key("sku").HasValue("Basic"),
+			),
 		},
 	})
 }

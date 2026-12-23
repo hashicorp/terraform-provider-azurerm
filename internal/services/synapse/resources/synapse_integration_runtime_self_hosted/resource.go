@@ -13,10 +13,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSynapseIntegrationRuntimeSelfHostedCreateUpdate,
-		Read:   resourceSynapseIntegrationRuntimeSelfHostedRead,
-		Update: resourceSynapseIntegrationRuntimeSelfHostedCreateUpdate,
-		Delete: resourceSynapseIntegrationRuntimeSelfHostedDelete,
+		Description: "Manages a Synapse Self-hosted Integration Runtime.",
+		Create:      resourceSynapseIntegrationRuntimeSelfHostedCreateUpdate,
+		Read:        resourceSynapseIntegrationRuntimeSelfHostedRead,
+		Update:      resourceSynapseIntegrationRuntimeSelfHostedCreateUpdate,
+		Delete:      resourceSynapseIntegrationRuntimeSelfHostedDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := integrationruntimes.ParseIntegrationRuntimeID(id)

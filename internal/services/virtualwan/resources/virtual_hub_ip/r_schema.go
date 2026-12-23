@@ -13,6 +13,7 @@ import (
 func virtualHubIpSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Virtual Hub IP.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +21,7 @@ func virtualHubIpSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"virtual_hub_id": {
+			Description:  "The ID of the Virtual Hub within which this IP configuration should be created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,6 +29,7 @@ func virtualHubIpSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"public_ip_address_id": {
+			Description:  "The ID of the Public IP Address. This option is required since September 1st 2021.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -34,6 +37,7 @@ func virtualHubIpSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"subnet_id": {
+			Description:  "The ID of the Subnet that the IP will reside.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -41,12 +45,14 @@ func virtualHubIpSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"private_ip_address": {
+			Description:  "The private IP address of the IP configuration.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.IsIPv4Address,
 		},
 
 		"private_ip_allocation_method": {
+			Description:  "The private IP address allocation method.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      virtualwans.IPAllocationMethodDynamic,

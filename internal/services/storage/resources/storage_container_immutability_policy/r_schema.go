@@ -17,6 +17,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"storage_container_resource_manager_id": {
+			Description:  "The Resource Manager ID of the Storage Container where this Immutability Policy should be applied.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -24,27 +25,31 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"immutability_period_in_days": {
+			Description:  "The time interval in days that the data needs to be kept in a non-erasable and non-modifiable state.",
 			Type:         pluginsdk.TypeInt,
 			Required:     true,
 			ValidateFunc: validation.IntBetween(1, 146000),
 		},
 
 		"locked": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether to lock this immutability policy. Cannot be set to `false` once the policy has been locked.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"protected_append_writes_all_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether to allow protected append writes to block and append blobs to the container. Cannot be set with `protected_append_writes_enabled`.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"protected_append_writes_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether to allow protected append writes to append blobs to the container. Cannot be set with `protected_append_writes_all_enabled`.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 	}
 }

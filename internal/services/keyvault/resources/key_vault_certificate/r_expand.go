@@ -12,7 +12,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -179,9 +179,9 @@ func expandKeyVaultCertificate(v any) KeyVaultCertificateImportParameters {
 }
 
 func createCertificate(d *pluginsdk.ResourceData, meta any) (keyvault.CertificateBundle, error) {
-	keyVaultsClient := meta.(*clients.Client).KeyVault
-	client := meta.(*clients.Client).KeyVault.ManagementClient
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	keyVaultsClient := keyvaultclient.From(meta)
+	client := keyvaultclient.From(meta).ManagementClient
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)
@@ -199,7 +199,7 @@ func createCertificate(d *pluginsdk.ResourceData, meta any) (keyvault.Certificat
 
 	policy, err := expandKeyVaultCertificatePolicy(d)
 	if err != nil {
-		return keyvault.CertificateBundle{}, fmt.Errorf("expanding certificate policy: %s", err)
+		return keyvault.CertificateBundle{}, fmt.Errorf("expanding certificate policy: %+v", err)
 	}
 
 	parameters := keyvault.CertificateCreateParameters{
@@ -231,7 +231,7 @@ func createCertificate(d *pluginsdk.ResourceData, meta any) (keyvault.Certificat
 	}
 
 	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-		return keyvault.CertificateBundle{}, fmt.Errorf("waiting for Certificate %q in Vault %q to become available: %s", name, *keyVaultBaseUrl, err)
+		return keyvault.CertificateBundle{}, fmt.Errorf("waiting for Certificate %q in Vault %q to become available: %+v", name, *keyVaultBaseUrl, err)
 	}
 	return client.GetCertificate(ctx, *keyVaultBaseUrl, name, "")
 }

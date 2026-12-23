@@ -15,12 +15,14 @@ func appServicePublicCertificateSchema() map[string]*pluginsdk.Schema {
 		"resource_group_name": commonschema.ResourceGroupName(),
 
 		"app_service_name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name of the App Service.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 
 		"certificate_name": {
+			Description:  "The name of the public certificate.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -28,6 +30,7 @@ func appServicePublicCertificateSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"certificate_location": {
+			Description:  "The location of the certificate.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -35,6 +38,7 @@ func appServicePublicCertificateSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"blob": {
+			Description:  "The base64-encoded contents of the certificate.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -42,8 +46,9 @@ func appServicePublicCertificateSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"thumbprint": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The thumbprint of the public certificate.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }

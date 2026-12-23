@@ -13,13 +13,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/virtualendpoints"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
 )
 
 func (r Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Postgres.VirtualEndpointClient
+			client := postgresclient.From(metadata.Client).VirtualEndpointClient
 
 			id, err := commonids.ParseCompositeResourceID(metadata.ResourceData.Id(), &virtualendpoints.VirtualEndpointId{}, &virtualendpoints.VirtualEndpointId{})
 			if err != nil {
@@ -27,25 +28,21 @@ func (r Resource) Delete() sdk.ResourceFunc {
 			}
 
 			// In case of a fail-over, we need to see if the endpoint lives under the source id or the replica id before deleting
-			failOverHasOccurred := false
 			virtualEndpointId := *id.First
 			resp, err := client.Get(ctx, virtualEndpointId)
 			if err != nil {
-				if response.WasNotFound(resp.HttpResponse) {
-					virtualEndpointId = *id.Second
-					// if the endpoint doesn't exist under the source server, look for it under the replica server
-					resp, err = client.Get(ctx, virtualEndpointId)
-					if err != nil {
-						if response.WasNotFound(resp.HttpResponse) || response.WasBadRequest(resp.HttpResponse) { // Can return a 400 if attempting to query the replica for the virtual endpoint resource
-							// the endpoint was not found under the source or the replica server so we can exit here
-							return nil
-						}
-						return fmt.Errorf("retrieving %s: %+v", id, err)
-					}
-					failOverHasOccurred = true
+				if !response.WasNotFound(resp.HttpResponse) {
+					return fmt.Errorf("retrieving %s: %+v", id, err)
 				}
-				// if we errored and didn't find the endpoint under the replica id, then we error here
-				if !failOverHasOccurred {
+
+				virtualEndpointId = *id.Second
+				// if the endpoint doesn't exist under the source server, look for it under the replica server
+				resp, err = client.Get(ctx, virtualEndpointId)
+				if err != nil {
+					if response.WasNotFound(resp.HttpResponse) || response.WasBadRequest(resp.HttpResponse) { // Can return a 400 if attempting to query the replica for the virtual endpoint resource
+						// the endpoint was not found under the source or the replica server so we can exit here
+						return nil
+					}
 					return fmt.Errorf("retrieving %s: %+v", id, err)
 				}
 			}

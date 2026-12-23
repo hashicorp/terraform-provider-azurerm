@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 )
 
 type NetAppVolumeBucketResource struct{}
@@ -86,13 +87,13 @@ func TestAccNetAppVolumeBucket_requiresImport(t *testing.T) {
 	})
 }
 
-func (t NetAppVolumeBucketResource) Exists(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) (*bool, error) {
+func (t NetAppVolumeBucketResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) (*bool, error) {
 	id, err := buckets.ParseBucketID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.NetApp.BucketsClient.Get(ctx, *id)
+	resp, err := netappclient.From(clients).BucketsClient.Get(ctx, *id)
 	if err != nil {
 		if resp.HttpResponse != nil && resp.HttpResponse.StatusCode == http.StatusNotFound {
 			return pointer.To(false), nil

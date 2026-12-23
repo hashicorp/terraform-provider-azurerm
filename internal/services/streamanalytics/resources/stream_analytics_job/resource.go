@@ -15,10 +15,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStreamAnalyticsJobCreate,
-		Read:   resourceStreamAnalyticsJobRead,
-		Update: resourceStreamAnalyticsJobUpdate,
-		Delete: resourceStreamAnalyticsJobDelete,
+		Description: "Manages a Stream Analytics Job.",
+		Create:      resourceStreamAnalyticsJobCreate,
+		Read:        resourceStreamAnalyticsJobRead,
+		Update:      resourceStreamAnalyticsJobUpdate,
+		Delete:      resourceStreamAnalyticsJobDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := streamingjobs.ParseStreamingJobID(id)

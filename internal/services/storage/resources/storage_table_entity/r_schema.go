@@ -12,12 +12,14 @@ import (
 func storageTableEntitySchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"storage_table_id": {
+			Description:  "The ID of the Storage Table in which this entity will be placed.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: tables.ValidateTableID,
 		},
 
 		"partition_key": {
+			Description:  "The key for the partition where the entity will be inserted/merged.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -25,6 +27,7 @@ func storageTableEntitySchema() map[string]*pluginsdk.Schema {
 		},
 
 		"row_key": {
+			Description:  "The key for the row where the entity will be inserted/merged.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -32,8 +35,9 @@ func storageTableEntitySchema() map[string]*pluginsdk.Schema {
 		},
 
 		"entity": {
-			Type:     pluginsdk.TypeMap,
-			Required: true,
+			Description: "A map of key/value pairs that describe the entity to be inserted/merged in to the Storage Table.",
+			Type:        pluginsdk.TypeMap,
+			Required:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},

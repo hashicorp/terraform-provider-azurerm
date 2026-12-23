@@ -13,10 +13,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSynapseFirewallRuleCreateUpdate,
-		Read:   resourceSynapseFirewallRuleRead,
-		Update: resourceSynapseFirewallRuleCreateUpdate,
-		Delete: resourceSynapseFirewallRuleDelete,
+		Description: "Manages a Synapse Firewall Rule.",
+		Create:      resourceSynapseFirewallRuleCreateUpdate,
+		Read:        resourceSynapseFirewallRuleRead,
+		Update:      resourceSynapseFirewallRuleCreateUpdate,
+		Delete:      resourceSynapseFirewallRuleDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := ipfirewallrules.ParseFirewallRuleID(id)

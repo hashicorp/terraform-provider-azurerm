@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -34,13 +35,13 @@ func TestAccSynapseWorkspaceAADAdmin_basic(t *testing.T) {
 	})
 }
 
-func (r SynapseWorkspaceAADAdminResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r SynapseWorkspaceAADAdminResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.WorkspaceAADAdminID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.Synapse.WorkspaceAadAdminsClient.Get(ctx, id.ResourceGroup, id.WorkspaceName)
+	resp, err := synapseclient.From(client).WorkspaceAadAdminsClient.Get(ctx, id.ResourceGroup, id.WorkspaceName)
 	if err != nil {
 		if response.WasNotFound(resp.Response.Response) {
 			return pointer.To(false), nil

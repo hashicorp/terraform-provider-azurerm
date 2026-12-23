@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/queues"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,12 +16,13 @@ const serviceBusQueueResourceName = "azurerm_servicebus_queue"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceServiceBusQueueCreateUpdate,
-		Read:   resourceServiceBusQueueRead,
-		Update: resourceServiceBusQueueCreateUpdate,
-		Delete: resourceServiceBusQueueDelete,
+		Description: "Manages a ServiceBus Queue.",
+		Create:      resourceServiceBusQueueCreateUpdate,
+		Read:        resourceServiceBusQueueRead,
+		Update:      resourceServiceBusQueueCreateUpdate,
+		Delete:      resourceServiceBusQueueDelete,
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&queues.QueueId{}),
 		},
 

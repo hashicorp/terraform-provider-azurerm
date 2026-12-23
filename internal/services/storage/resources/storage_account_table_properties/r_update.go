@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/table/tables"
 )
 
@@ -19,7 +20,7 @@ func (s Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			storageClient := metadata.Client.Storage
+			storageClient := storageclient.From(metadata.Client)
 
 			id, err := commonids.ParseStorageAccountID(metadata.ResourceData.Id())
 			if err != nil {
@@ -37,7 +38,7 @@ func (s Resource) Update() sdk.ResourceFunc {
 
 			client, err := storageClient.TablesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 			if err != nil {
-				return fmt.Errorf("building Tables Client for %s: %v", *id, err)
+				return fmt.Errorf("building Tables Client for %s: %+v", *id, err)
 			}
 
 			props, err := client.GetServiceProperties(ctx)

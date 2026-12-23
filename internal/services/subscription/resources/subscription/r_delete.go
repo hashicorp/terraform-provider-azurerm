@@ -12,8 +12,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/subscription/2021-10-01/subscriptions"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
+	subscriptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -25,9 +26,9 @@ import (
 // Note Cancelling a Subscription leaves it in one of several states, `Disabled` for a Subscription with no Resources or
 // Alias assignments, `Warned` for Cancelled with "something" associated with it.
 func resourceSubscriptionDelete(d *pluginsdk.ResourceData, meta any) error {
-	aliasClient := meta.(*clients.Client).Subscription.AliasClient
-	client := meta.(*clients.Client).Subscription.SubscriptionsClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	aliasClient := subscriptionclient.From(meta).AliasClient
+	client := subscriptionclient.From(meta).SubscriptionsClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := subscriptions.ParseAliasID(d.Id())
@@ -40,8 +41,12 @@ func resourceSubscriptionDelete(d *pluginsdk.ResourceData, meta any) error {
 
 	// Get subscription details for later
 	alias, err := aliasClient.AliasGet(ctx, *id)
-	if err != nil || alias.Model == nil || alias.Model.Properties == nil {
+	if err != nil {
 		return fmt.Errorf("could not read Alias %q for Subscription: %+v", id.AliasName, err)
+	}
+
+	if alias.Model == nil || alias.Model.Properties == nil {
+		return fmt.Errorf("could not read Alias %q for Subscription: `model` or `properties` was nil", id.AliasName)
 	}
 	subscriptionId := pointer.From(alias.Model.Properties.SubscriptionId)
 	locks.ByID(subscriptionId)
@@ -79,21 +84,21 @@ func resourceSubscriptionDelete(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	// Cancel the Subscription
-	if !meta.(*clients.Client).Features.Subscription.PreventCancellationOnDestroy {
+	if !features.From(meta).Subscription.PreventCancellationOnDestroy {
 		log.Printf("[DEBUG] Cancelling subscription %s", subscriptionId)
 
 		opts := subscriptions.DefaultSubscriptionCancelOperationOptions()
 		// TODO: support a Provider `features` flag to enable deleting a Subscription containing Resources
 		// This is a dangerous operation, and likely wants a similar default value as to that for Resource Groups
 		if _, err := aliasClient.SubscriptionCancel(ctx, subscriptionResourceId, opts); err != nil {
-			return fmt.Errorf("failed to cancel Subscription: %+v", err)
+			return fmt.Errorf("cancelling Subscription: %+v", err)
 		}
 
 		deadline, _ := ctx.Deadline()
 		deleteDeadline := time.Until(deadline)
 
 		if err := waitForSubscriptionStateToSettle(ctx, client, subscriptionResourceId, "Cancelled", deleteDeadline); err != nil {
-			return fmt.Errorf("failed to cancel Subscription %q (Alias %q): %+v", subscriptionId, id.AliasName, err)
+			return fmt.Errorf("cancelling Subscription %q (Alias %q): %+v", subscriptionId, id.AliasName, err)
 		}
 	} else {
 		log.Printf("[DEBUG] Skipping subscription %s cancellation due to feature flag.", *id)

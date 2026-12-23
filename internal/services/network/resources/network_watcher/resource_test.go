@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networkwatchers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -178,13 +179,13 @@ func testAccNetworkWatcher_disappears(t *testing.T) {
 	})
 }
 
-func (t NetworkWatcherResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t NetworkWatcherResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := networkwatchers.ParseNetworkWatcherID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Network.NetworkWatchers.Get(ctx, *id)
+	resp, err := networkclient.From(clients).NetworkWatchers.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", id, err)
 	}
@@ -192,13 +193,13 @@ func (t NetworkWatcherResource) Exists(ctx context.Context, clients *clients.Cli
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (NetworkWatcherResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (NetworkWatcherResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := networkwatchers.ParseNetworkWatcherID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	if err := client.Network.NetworkWatchers.DeleteThenPoll(ctx, *id); err != nil {
+	if err := networkclient.From(client).NetworkWatchers.DeleteThenPoll(ctx, *id); err != nil {
 		return nil, fmt.Errorf("deleting Network Watcher %q: %+v", id, err)
 	}
 

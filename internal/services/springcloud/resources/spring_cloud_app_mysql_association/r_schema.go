@@ -15,6 +15,7 @@ import (
 func springCloudAppMysqlAssociationSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Spring Cloud Application Association.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -22,6 +23,7 @@ func springCloudAppMysqlAssociationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"spring_cloud_app_id": {
+			Description:  "The ID of the Spring Cloud Application where this Association is created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -29,9 +31,10 @@ func springCloudAppMysqlAssociationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"mysql_server_id": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The ID of the MySQL Server.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.Any(
 				servers.ValidateServerID,
 				flexibleServers.ValidateFlexibleServerID,
@@ -39,18 +42,21 @@ func springCloudAppMysqlAssociationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"database_name": {
+			Description:  "The name of the MySQL Database which the Spring Cloud App should be associated with.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"username": {
+			Description:  "The username which should be used when connecting to the MySQL Database from the Spring Cloud App.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"password": {
+			Description:  "The password which should be used when connecting to the MySQL Database from the Spring Cloud App.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			Sensitive:    true,

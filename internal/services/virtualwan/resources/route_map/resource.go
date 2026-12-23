@@ -28,6 +28,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_route_map"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Route Map."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return virtualwans.ValidateRouteMapID
 }

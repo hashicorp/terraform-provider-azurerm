@@ -10,7 +10,7 @@ import (
 	"github.com/Azure/azure-sdk-for-go/services/preview/security/mgmt/v3.0/security" //nolint:staticcheck
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	securitycenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -18,8 +18,8 @@ import (
 )
 
 func resourceIotSecuritySolutionRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).SecurityCenter.IotSecuritySolutionClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := securitycenterclient.From(meta).IotSecuritySolutionClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.IotSecuritySolutionID(d.Id())
@@ -47,10 +47,10 @@ func resourceIotSecuritySolutionRead(d *pluginsdk.ResourceData, meta any) error 
 		d.Set("log_analytics_workspace_id", prop.Workspace)
 		d.Set("log_unmasked_ips_enabled", prop.UnmaskedIPLoggingStatus == security.UnmaskedIPLoggingStatusEnabled)
 		if err := d.Set("events_to_export", flattenIotSecuritySolutionExport(prop.Export)); err != nil {
-			return fmt.Errorf("setting `events_to_export`: %s", err)
+			return fmt.Errorf("setting `events_to_export`: %+v", err)
 		}
 		if err := d.Set("recommendations", flattenIotSecuritySolutionRecommendation(prop.RecommendationsConfiguration)); err != nil {
-			return fmt.Errorf("setting `recommendations`: %s", err)
+			return fmt.Errorf("setting `recommendations`: %+v", err)
 		}
 		if prop.UserDefinedResources != nil {
 			d.Set("query_for_resources", prop.UserDefinedResources.Query)
@@ -60,7 +60,7 @@ func resourceIotSecuritySolutionRead(d *pluginsdk.ResourceData, meta any) error 
 			return fmt.Errorf("setting `additional_workspace`: %+v", err)
 		}
 		if err := d.Set("disabled_data_sources", flattenIotSecuritySolutionDisabledDataSources(prop.DisabledDataSources)); err != nil {
-			return fmt.Errorf("setting `disabled_data_sources`: %s", err)
+			return fmt.Errorf("setting `disabled_data_sources`: %+v", err)
 		}
 	}
 

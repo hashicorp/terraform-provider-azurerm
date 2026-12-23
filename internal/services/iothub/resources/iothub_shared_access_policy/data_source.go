@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -77,9 +77,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceIotHubSharedAccessPolicyRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).IoTHub.ResourceClient
-	subscriptionId := meta.(*clients.Client).IoTHub.ResourceClient.SubscriptionID
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := iothubclient.From(meta).ResourceClient
+	subscriptionId := iothubclient.From(meta).ResourceClient.SubscriptionID
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := parse.NewSharedAccessPolicyID(subscriptionId, d.Get("resource_group_name").(string), d.Get("iothub_name").(string), d.Get("name").(string))
@@ -106,11 +106,11 @@ func dataSourceIotHubSharedAccessPolicyRead(d *pluginsdk.ResourceData, meta any)
 
 	d.Set("primary_key", accessPolicy.PrimaryKey)
 	if err := d.Set("primary_connection_string", getSharedAccessPolicyConnectionString(*iothub.Properties.HostName, id.IotHubKeyName, *accessPolicy.PrimaryKey)); err != nil {
-		return fmt.Errorf("setting `primary_connection_string`: %v", err)
+		return fmt.Errorf("setting `primary_connection_string`: %+v", err)
 	}
 	d.Set("secondary_key", accessPolicy.SecondaryKey)
 	if err := d.Set("secondary_connection_string", getSharedAccessPolicyConnectionString(*iothub.Properties.HostName, id.IotHubKeyName, *accessPolicy.SecondaryKey)); err != nil {
-		return fmt.Errorf("setting `secondary_connection_string`: %v", err)
+		return fmt.Errorf("setting `secondary_connection_string`: %+v", err)
 	}
 
 	return nil

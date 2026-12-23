@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/resources/storage_container/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -18,14 +17,15 @@ const StorageContainerResourceName = "azurerm_storage_container"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageContainerCreate,
-		Read:   resourceStorageContainerRead,
-		Delete: resourceStorageContainerDelete,
-		Update: resourceStorageContainerUpdate,
+		Description: "Manages a Container within an Azure Storage Account.",
+		Create:      resourceStorageContainerCreate,
+		Read:        resourceStorageContainerRead,
+		Delete:      resourceStorageContainerDelete,
+		Update:      resourceStorageContainerUpdate,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.StorageContainerId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.StorageContainerId{}),
 		},
 

@@ -11,7 +11,8 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 )
 
 // resolveStorageAccountIDForStateUpgrade determines the parent storage account ID during a state migration
@@ -27,8 +28,8 @@ func resolveStorageAccountIDForStateUpgrade(ctx context.Context, meta any, rawSt
 
 	// `resource_manager_id` was introduced in v3.39.0
 	// The find account logic is only here for edge cases where users upgrade from < v3.39.0 directly to >= 5.0.0
-	client := meta.(*clients.Client).Storage
-	subscriptionID := meta.(*clients.Client).Account.SubscriptionId
+	client := storageclient.From(meta)
+	subscriptionID := clientsaccount.From(meta).SubscriptionId
 
 	storageAccountNameRaw, ok := rawState["storage_account_name"]
 	if !ok {
@@ -47,8 +48,12 @@ func resolveStorageAccountIDForStateUpgrade(ctx context.Context, meta any, rawSt
 
 	log.Printf("[DEBUG] searching for a storage account by name (`%s`) in subscription (`%s`)", storageAccountName, subscriptionID)
 	account, err := client.FindAccount(findCtx, subscriptionID, storageAccountName)
-	if err != nil || account == nil {
+	if err != nil {
 		return nil, fmt.Errorf("locating a storage account by name (`%s`) in subscription (`%s`): %w", storageAccountName, subscriptionID, err)
+	}
+
+	if account == nil {
+		return nil, fmt.Errorf("locating a storage account by name (`%s`) in subscription (`%s`): `account` was nil", storageAccountName, subscriptionID)
 	}
 
 	return &account.StorageAccountId, nil

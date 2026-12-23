@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -218,6 +219,7 @@ func TestAccApiManagementLogger_applicationInsightsUpdateWithUserAssignedIdentit
 				check.That(data.ResourceName).Key("resource_id").Exists(),
 			),
 		},
+		data.ImportStep("application_insights.#", "application_insights.0.connection_string", "application_insights.0.instrumentation_key", "application_insights.0.identity_client_id", "application_insights.0.%"),
 		{
 			Config: r.applicationInsightsUserAssignedIdentity(data),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -281,6 +283,7 @@ func TestAccApiManagementLogger_update(t *testing.T) {
 				check.That(data.ResourceName).Key("application_insights.0.instrumentation_key").Exists(),
 			),
 		},
+		data.ImportStep("application_insights.#", "application_insights.0.connection_string", "application_insights.0.instrumentation_key", "application_insights.0.identity_client_id", "application_insights.0.%"),
 		{
 			Config: r.applicationInsightsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -292,6 +295,7 @@ func TestAccApiManagementLogger_update(t *testing.T) {
 				check.That(data.ResourceName).Key("application_insights.0.instrumentation_key").Exists(),
 			),
 		},
+		data.ImportStep("application_insights.#", "application_insights.0.connection_string", "application_insights.0.instrumentation_key", "application_insights.0.identity_client_id", "application_insights.0.%"),
 		{
 			Config: r.basicApplicationInsights(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -303,16 +307,17 @@ func TestAccApiManagementLogger_update(t *testing.T) {
 				check.That(data.ResourceName).Key("application_insights.0.instrumentation_key").Exists(),
 			),
 		},
+		data.ImportStep("application_insights.#", "application_insights.0.connection_string", "application_insights.0.instrumentation_key", "application_insights.0.identity_client_id", "application_insights.0.%"),
 	})
 }
 
-func (ApiManagementLoggerResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ApiManagementLoggerResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := logger.ParseLoggerID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ApiManagement.LoggerClient.Get(ctx, *id)
+	resp, err := apimanagementclient.From(clients).LoggerClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

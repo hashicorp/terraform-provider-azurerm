@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	chaosstudioclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/chaosstudio/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -73,13 +74,13 @@ func TestAccChaosStudioCapability_multipleCapabilities(t *testing.T) {
 	})
 }
 
-func (r ChaosStudioCapabilityResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ChaosStudioCapabilityResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseChaosStudioCapabilityID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ChaosStudio.V20231101.Capabilities.Get(ctx, *id)
+	resp, err := chaosstudioclient.From(clients).V20231101.Capabilities.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

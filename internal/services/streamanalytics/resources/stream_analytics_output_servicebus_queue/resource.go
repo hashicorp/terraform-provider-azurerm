@@ -14,10 +14,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStreamAnalyticsOutputServiceBusQueueCreateUpdate,
-		Read:   resourceStreamAnalyticsOutputServiceBusQueueRead,
-		Update: resourceStreamAnalyticsOutputServiceBusQueueCreateUpdate,
-		Delete: resourceStreamAnalyticsOutputServiceBusQueueDelete,
+		Description: "Manages a Stream Analytics Output to a ServiceBus Queue.",
+		Create:      resourceStreamAnalyticsOutputServiceBusQueueCreateUpdate,
+		Read:        resourceStreamAnalyticsOutputServiceBusQueueRead,
+		Update:      resourceStreamAnalyticsOutputServiceBusQueueCreateUpdate,
+		Delete:      resourceStreamAnalyticsOutputServiceBusQueueDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceIdThen(func(id string) error {
 			_, err := outputs.ParseOutputID(id)

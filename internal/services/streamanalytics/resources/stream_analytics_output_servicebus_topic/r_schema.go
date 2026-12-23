@@ -14,6 +14,7 @@ import (
 func streamAnalyticsOutputServicebusTopicSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Stream Output.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -21,6 +22,7 @@ func streamAnalyticsOutputServicebusTopicSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"stream_analytics_job_name": {
+			Description:  "The name of the Stream Analytics Job.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -30,18 +32,21 @@ func streamAnalyticsOutputServicebusTopicSchema() map[string]*pluginsdk.Schema {
 		"resource_group_name": commonschema.ResourceGroupName(),
 
 		"topic_name": {
+			Description:  "The name of the Service Bus Topic.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"servicebus_namespace": {
+			Description:  "The namespace that is associated with the desired Event Hub, Service Bus Topic, etc.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"shared_access_policy_key": {
+			Description:  "The shared access policy key for the specified shared access policy.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Sensitive:    true,
@@ -49,14 +54,16 @@ func streamAnalyticsOutputServicebusTopicSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"shared_access_policy_name": {
+			Description:  "The shared access policy name for the Event Hub, Service Bus Queue, Service Bus Topic, etc. Required if `authentication_mode` is `ConnectionString`.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"property_columns": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
+			Description: "A list of property columns to add to the Service Bus Topic output.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -64,8 +71,9 @@ func streamAnalyticsOutputServicebusTopicSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"system_property_columns": {
-			Type:     pluginsdk.TypeMap,
-			Optional: true,
+			Description: "A key-value pair of system property columns that will be attached to the outgoing messages for the Service Bus Topic Output.",
+			Type:        pluginsdk.TypeMap,
+			Optional:    true,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -75,9 +83,10 @@ func streamAnalyticsOutputServicebusTopicSchema() map[string]*pluginsdk.Schema {
 		"serialization": helpers.SchemaStreamAnalyticsOutputSerialization(),
 
 		"authentication_mode": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  string(outputs.AuthenticationModeConnectionString),
+			Description: "The authentication mode for the Stream Output.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     string(outputs.AuthenticationModeConnectionString),
 			ValidateFunc: validation.StringInSlice([]string{
 				string(outputs.AuthenticationModeMsi),
 				string(outputs.AuthenticationModeConnectionString),

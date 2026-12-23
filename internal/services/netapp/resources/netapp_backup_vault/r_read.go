@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/backupvaults"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/models"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -27,7 +28,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.NetApp.BackupVaultsClient
+			client := netappclient.From(metadata.Client).BackupVaultsClient
 
 			id, err := backupvaults.ParseBackupVaultID(metadata.ResourceData.Id())
 			if err != nil {
@@ -44,7 +45,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(existing.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			state.AccountName = id.NetAppAccountName
@@ -106,7 +107,7 @@ func netappBackupVaultStateRefreshFunc(ctx context.Context, vaultClient *backupv
 			if response.WasNotFound(res.HttpResponse) {
 				return res, strconv.Itoa(res.HttpResponse.StatusCode), nil
 			}
-			return nil, "", fmt.Errorf("retrieving %s: %s", id, err)
+			return nil, "", fmt.Errorf("retrieving %s: %+v", id, err)
 		}
 
 		// Handling a race condition where the backup started but the volume got deleted and it takes time for it to show up within the vault.
@@ -151,7 +152,7 @@ func deleteBackupsFromVault(ctx context.Context, id *backupvaults.BackupVaultId,
 				}
 
 				if err := retryBackupDelete(ctx, backupClient, pointer.From(backupID), 120, 30); err != nil {
-					return fmt.Errorf("failed to delete backup %s: %w", backupID.ID(), err)
+					return fmt.Errorf("deleting backup %s: %w", backupID.ID(), err)
 				}
 			} else {
 				return fmt.Errorf("cannot delete backups from backup vault due to missing DeleteBackupsOnBackupVaultDestroy feature set as true, backup vault id %s, DeleteBackupsOnBackupVaultDestroy setting is: %t", id.ID(), shouldDestroyBackups)
@@ -178,5 +179,5 @@ func retryBackupDelete(ctx context.Context, client *backups.BackupsClient, id ba
 		}
 	}
 
-	return fmt.Errorf("failed to delete backup after %d attempts: %v", retryAttempts, lastErr)
+	return fmt.Errorf("deleting backup: gave up after %d attempts: %+v", retryAttempts, lastErr)
 }

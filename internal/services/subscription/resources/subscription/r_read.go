@@ -16,15 +16,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2022-12-01/subscriptions"
 	subscriptionAlias "github.com/hashicorp/go-azure-sdk/resource-manager/subscription/2021-10-01/subscriptions"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	subscriptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSubscriptionRead(d *pluginsdk.ResourceData, meta any) error {
-	aliasClient := meta.(*clients.Client).Subscription.AliasClient
-	client := meta.(*clients.Client).Subscription.SubscriptionsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	aliasClient := subscriptionclient.From(meta).AliasClient
+	client := subscriptionclient.From(meta).SubscriptionsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := subscriptionAlias.ParseAliasID(d.Id())
@@ -34,7 +34,7 @@ func resourceSubscriptionRead(d *pluginsdk.ResourceData, meta any) error {
 	d.Set("alias", id.AliasName)
 
 	alias, err := aliasClient.AliasGet(ctx, *id)
-	if err != nil || alias.Model == nil {
+	if err != nil {
 		if response.WasNotFound(alias.HttpResponse) {
 			log.Printf("[INFO] Error reading Subscription %q - removing from state", d.Id())
 			d.SetId("")
@@ -42,6 +42,10 @@ func resourceSubscriptionRead(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		return fmt.Errorf("reading Subscription Alias %q: %+v", id.AliasName, err)
+	}
+
+	if alias.Model == nil {
+		return fmt.Errorf("reading Subscription Alias %q: `model` was nil", id.AliasName)
 	}
 
 	subscriptionId := ""

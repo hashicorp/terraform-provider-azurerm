@@ -12,53 +12,62 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	subscriptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceSubscriptionRead,
+		Description: "Use this data source to access information about an existing Subscription.",
+		Read:        dataSourceSubscriptionRead,
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 		Schema: map[string]*pluginsdk.Schema{
 			"subscription_id": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
+				Description: "The ID of the subscription. If this argument is omitted, the subscription ID of the current Azure Resource Manager provider is used.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
 				// Note: O+C because if this is not set, the provider's configured subscription ID is used
 				Computed: true,
 			},
 
 			"tenant_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The subscription tenant ID.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"display_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The subscription display name.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"state": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The subscription state.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"location_placement_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The subscription location placement ID.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"quota_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The subscription quota ID.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"spending_limit": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The subscription spending limit.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tags": commonschema.TagsDataSource(),
@@ -67,14 +76,13 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceSubscriptionRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client)
-	groupClient := client.Subscription.SubscriptionsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	groupClient := subscriptionclient.From(meta).SubscriptionsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	subscriptionId := d.Get("subscription_id").(string)
 	if subscriptionId == "" {
-		subscriptionId = client.Account.SubscriptionId
+		subscriptionId = account.From(meta).SubscriptionId
 	}
 
 	id := commonids.NewSubscriptionID(subscriptionId)

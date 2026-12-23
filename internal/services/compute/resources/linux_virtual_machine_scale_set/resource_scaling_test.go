@@ -59,20 +59,28 @@ func TestAccLinuxVirtualMachineScaleSet_scalingCapacityReservationGroupId(t *tes
 		data.ImportStep("admin_password"),
 		{
 			Config: r.scalingCapacityReservationGroupId(data, "azurerm_capacity_reservation_group.test2.id"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
 				},
 			},
 		},
+		data.ImportStep("admin_password"),
 		{
 			Config: r.scalingCapacityReservationGroupId(data, ""),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
 				},
 			},
 		},
+		data.ImportStep("admin_password"),
 	})
 }
 
@@ -107,20 +115,28 @@ func TestAccLinuxVirtualMachineScaleSet_scalingCapacityReservationGroupIdZonal(t
 		data.ImportStep("admin_password"),
 		{
 			Config: r.scalingCapacityReservationGroupIdZonal(data, "azurerm_capacity_reservation_group.test2.id"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
 				},
 			},
 		},
+		data.ImportStep("admin_password"),
 		{
 			Config: r.scalingCapacityReservationGroupIdZonal(data, ""),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
 				},
 			},
 		},
+		data.ImportStep("admin_password"),
 	})
 }
 
@@ -296,6 +312,7 @@ func TestAccLinuxVirtualMachineScaleSet_scalingUpdateSku(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("admin_password"),
 		{
 			Config:   r.scalingUpdateSku(data, "Standard_F2"),
 			PlanOnly: true,

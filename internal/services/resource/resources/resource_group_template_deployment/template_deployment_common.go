@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2022-09-01/providers"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -70,7 +70,7 @@ func deleteNestedResource(ctx context.Context, resourcesClient *resources.Client
 	return nil
 }
 
-func deleteItemsProvisionedByTemplate(ctx context.Context, client *client.Client, properties resources.DeploymentPropertiesExtended, subscriptionId string) error {
+func deleteItemsProvisionedByTemplate(ctx context.Context, client *resourceclient.Client, properties resources.DeploymentPropertiesExtended, subscriptionId string) error {
 	if properties.Providers == nil {
 		return errors.New("`properties.Providers` was nil - insufficient data to clean up this Template Deployment")
 	}

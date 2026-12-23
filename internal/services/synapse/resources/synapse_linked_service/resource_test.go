@@ -11,7 +11,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -122,18 +124,18 @@ func TestAccSynapseLinkedService_search(t *testing.T) {
 	})
 }
 
-func (t SynapseLinkedServiceResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t SynapseLinkedServiceResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.LinkedServiceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	suffix, ok := clients.Account.Environment.Synapse.DomainSuffix()
+	suffix, ok := account.From(clients).Environment.Synapse.DomainSuffix()
 	if !ok {
-		return nil, fmt.Errorf("could not determine Synapse domain suffix for environment %q", clients.Account.Environment.Name)
+		return nil, fmt.Errorf("could not determine Synapse domain suffix for environment %q", account.From(clients).Environment.Name)
 	}
 
-	client, err := clients.Synapse.LinkedServiceClient(id.WorkspaceName, *suffix)
+	client, err := synapseclient.From(clients).LinkedServiceClient(id.WorkspaceName, *suffix)
 	if err != nil {
 		return nil, err
 	}

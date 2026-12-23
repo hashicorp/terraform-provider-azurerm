@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -25,7 +26,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppService.WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 
 			var state LogicAppResourceModel
 
@@ -132,8 +133,12 @@ func (r Resource) Read() sdk.ResourceFunc {
 			}
 
 			ftpBasicAuth, err := client.GetFtpAllowed(ctx, *id)
-			if err != nil || ftpBasicAuth.Model == nil {
+			if err != nil {
 				return fmt.Errorf("retrieving FTP publish basic authentication policy for %s: %+v", id, err)
+			}
+
+			if ftpBasicAuth.Model == nil {
+				return fmt.Errorf("retrieving FTP publish basic authentication policy for %s: `model` was nil", id)
 			}
 
 			if props := ftpBasicAuth.Model.Properties; props != nil {
@@ -141,8 +146,12 @@ func (r Resource) Read() sdk.ResourceFunc {
 			}
 
 			scmBasicAuth, err := client.GetScmAllowed(ctx, *id)
-			if err != nil || scmBasicAuth.Model == nil {
+			if err != nil {
 				return fmt.Errorf("retrieving SCM publish basic authentication policy for %s: %+v", id, err)
+			}
+
+			if scmBasicAuth.Model == nil {
+				return fmt.Errorf("retrieving SCM publish basic authentication policy for %s: `model` was nil", id)
 			}
 
 			if props := scmBasicAuth.Model.Properties; props != nil {

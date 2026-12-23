@@ -7,7 +7,6 @@ import (
 	"context"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -25,7 +24,7 @@ func FindLoadBalancerFrontEndIpConfigurationByName(lb *loadbalancers.LoadBalance
 	return nil, false
 }
 
-func LoadBalancerSubResourceImporter(parser func(input string) (*loadbalancers.LoadBalancerId, error)) *schema.ResourceImporter {
+func LoadBalancerSubResourceImporter(parser func(input string) (*loadbalancers.LoadBalancerId, error)) *pluginsdk.ResourceImporter {
 	return pluginsdk.ImporterValidatingResourceIdThen(func(id string) error {
 		_, err := parser(id)
 		return err

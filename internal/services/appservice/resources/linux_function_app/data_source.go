@@ -17,7 +17,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -322,8 +324,8 @@ func (d DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 25 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppService.WebAppsClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := appserviceclient.From(metadata.Client).WebAppsClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var linuxFunctionApp LinuxFunctionAppDataSourceModel
 			if err := metadata.Decode(&linuxFunctionApp); err != nil {
@@ -449,8 +451,12 @@ func (d DataSource) Read() sdk.ResourceFunc {
 				}
 
 				configResp, err := client.GetConfiguration(ctx, id)
-				if err != nil || configResp.Model == nil {
+				if err != nil {
 					return fmt.Errorf("making Read request on AzureRM Function App Configuration %q: %+v", id.SiteName, err)
+				}
+
+				if configResp.Model == nil {
+					return fmt.Errorf("making Read request on AzureRM Function App Configuration %q: `model` was nil", id.SiteName)
 				}
 
 				siteConfig, err := helpers.FlattenSiteConfigLinuxFunctionApp(configResp.Model.Properties)

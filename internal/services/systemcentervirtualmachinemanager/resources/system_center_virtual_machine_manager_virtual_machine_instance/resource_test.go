@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	systemcentervirtualmachinemanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/systemcentervirtualmachinemanager/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/systemcentervirtualmachinemanager/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -120,13 +121,13 @@ func testAccSystemCenterVirtualMachineManagerVirtualMachineInstance_inventoryIte
 	})
 }
 
-func (r SystemCenterVirtualMachineManagerVirtualMachineInstanceResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r SystemCenterVirtualMachineManagerVirtualMachineInstanceResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.SystemCenterVirtualMachineManagerVirtualMachineInstanceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.SystemCenterVirtualMachineManager.VirtualMachineInstances.Get(ctx, commonids.NewScopeID(id.Scope))
+	resp, err := systemcentervirtualmachinemanagerclient.From(clients).VirtualMachineInstances.Get(ctx, commonids.NewScopeID(id.Scope))
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", *id, err)
 	}

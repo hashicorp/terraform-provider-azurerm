@@ -10,7 +10,8 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-06-01/tables"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	legacyTables "github.com/jackofallops/giovanni/storage/2023-11-03/table/tables"
 )
@@ -58,8 +59,8 @@ func (StorageTableEntityV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 			return rawState, nil
 		}
 
-		client := meta.(*clients.Client).Storage
-		subscriptionID := meta.(*clients.Client).Account.SubscriptionId
+		client := storageclient.From(meta)
+		subscriptionID := clientsaccount.From(meta).SubscriptionId
 
 		legacyStorageTableID, err := legacyTables.ParseTableID(rawStorageTableID, client.StorageDomainSuffix)
 		if err != nil {
@@ -73,8 +74,12 @@ func (StorageTableEntityV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 
 		log.Printf("[DEBUG] searching for a storage account by name (`%s`) in subscription (`%s`)", legacyStorageTableID.AccountId.AccountName, subscriptionID)
 		account, err := client.FindAccount(findCtx, subscriptionID, legacyStorageTableID.AccountId.AccountName)
-		if err != nil || account == nil {
+		if err != nil {
 			return rawState, fmt.Errorf("locating a storage account by name (`%s`) in subscription (`%s`): %w", legacyStorageTableID.AccountId.AccountName, subscriptionID, err)
+		}
+
+		if account == nil {
+			return rawState, fmt.Errorf("locating a storage account by name (`%s`) in subscription (`%s`): `account` was nil", legacyStorageTableID.AccountId.AccountName, subscriptionID)
 		}
 
 		rawState["storage_table_id"] = tables.NewTableID(account.StorageAccountId.SubscriptionId, account.StorageAccountId.ResourceGroupName, account.StorageAccountId.StorageAccountName, legacyStorageTableID.TableName).ID()

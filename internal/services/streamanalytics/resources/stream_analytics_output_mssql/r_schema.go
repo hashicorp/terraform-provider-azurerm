@@ -12,6 +12,7 @@ import (
 func streamAnalyticsOutputMssqlSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Stream Output.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -19,6 +20,7 @@ func streamAnalyticsOutputMssqlSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"stream_analytics_job_name": {
+			Description:  "The name of the Stream Analytics Job.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -26,6 +28,7 @@ func streamAnalyticsOutputMssqlSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"resource_group_name": {
+			Description:  "The name of the Resource Group where the Stream Analytics Job exists.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -33,6 +36,7 @@ func streamAnalyticsOutputMssqlSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"server": {
+			Description:  "The SQL server URL.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -40,6 +44,7 @@ func streamAnalyticsOutputMssqlSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"database": {
+			Description:  "The MS SQL database name where the reference table exists.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -47,6 +52,7 @@ func streamAnalyticsOutputMssqlSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"table": {
+			Description:  "Table in the database that the output points to.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -54,6 +60,7 @@ func streamAnalyticsOutputMssqlSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"user": {
+			Description:  "Username used to login to the Microsoft SQL Server.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -61,6 +68,7 @@ func streamAnalyticsOutputMssqlSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"password": {
+			Description:  "Password used together with username, to login to the Microsoft SQL Server.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Sensitive:    true,
@@ -68,6 +76,7 @@ func streamAnalyticsOutputMssqlSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"max_batch_count": {
+			Description:  "The max batch count to write to the SQL Database.",
 			Type:         pluginsdk.TypeFloat,
 			Optional:     true,
 			Default:      10000,
@@ -75,6 +84,7 @@ func streamAnalyticsOutputMssqlSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"max_writer_count": {
+			Description:  "The max writer count for the SQL Database.",
 			Type:         pluginsdk.TypeFloat,
 			Optional:     true,
 			Default:      1,
@@ -82,9 +92,10 @@ func streamAnalyticsOutputMssqlSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"authentication_mode": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  string(outputs.AuthenticationModeConnectionString),
+			Description: "The authentication mode for the Stream Output.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     string(outputs.AuthenticationModeConnectionString),
 			ValidateFunc: validation.StringInSlice([]string{
 				string(outputs.AuthenticationModeMsi),
 				string(outputs.AuthenticationModeConnectionString),

@@ -9,15 +9,15 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSpringCloudContainerDeploymentRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AppPlatform.DeploymentsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := springcloudclient.From(meta).DeploymentsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	// the ID is parsed insensitively to preserve the behaviour of the legacy parser this replaced -
@@ -49,7 +49,7 @@ func resourceSpringCloudContainerDeploymentRead(d *pluginsdk.ResourceData, meta 
 				return fmt.Errorf("setting `quota`: %+v", err)
 			}
 			if err := d.Set("addon_json", helpers.FlattenSpringCloudAppAddon(settings.AddonConfigs)); err != nil {
-				return fmt.Errorf("setting `addon_json`: %s", err)
+				return fmt.Errorf("setting `addon_json`: %+v", err)
 			}
 			apmIds, err := helpers.FlattenSpringCloudDeploymentApms(settings.Apms)
 			if err != nil {

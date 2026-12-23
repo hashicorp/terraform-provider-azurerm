@@ -14,10 +14,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStreamAnalyticsReferenceInputMsSqlCreateUpdate,
-		Read:   resourceStreamAnalyticsReferenceInputMsSqlRead,
-		Update: resourceStreamAnalyticsReferenceInputMsSqlCreateUpdate,
-		Delete: resourceStreamAnalyticsReferenceInputMsSqlDelete,
+		Description: "Manages a Stream Analytics Reference Input from MS SQL. Reference data (also known as a lookup table) is a finite data set that is static or slowly changing in nature, used to perform a lookup or to correlate with your data stream. Learn more [here](https://learn.microsoft.com/azure/stream-analytics/stream-analytics-use-reference-data#azure-sql-database).",
+		Create:      resourceStreamAnalyticsReferenceInputMsSqlCreateUpdate,
+		Read:        resourceStreamAnalyticsReferenceInputMsSqlRead,
+		Update:      resourceStreamAnalyticsReferenceInputMsSqlCreateUpdate,
+		Delete:      resourceStreamAnalyticsReferenceInputMsSqlDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceIdThen(func(id string) error {
 			_, err := inputs.ParseInputID(id)

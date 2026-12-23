@@ -12,14 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/vmware/2022-05-01/privateclouds"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	vmwareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/vmware/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceVmwarePrivateCloudRead,
+		Description: "Use this data source to access information about an existing Azure VMware Solution Private Cloud.",
+		Read:        dataSourceVmwarePrivateCloudRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -27,8 +29,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of this Azure VMware Solution Private Cloud.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
@@ -36,8 +39,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"sku_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Name of the SKU used for this Azure VMware Solution Private Cloud.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"management_cluster": {
@@ -46,34 +50,39 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"size": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The size of the management cluster.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 
 						"hosts": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "The list of the hosts in the management cluster.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The ID of the management cluster.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 					},
 				},
 			},
 
 			"network_subnet_cidr": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The subnet CIDR of the Azure VMware Solution Private Cloud.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"internet_connection_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether the Azure VMware Solution Private Cloud is connected to the internet.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"circuit": {
@@ -82,66 +91,78 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"express_route_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the ExpressRoute Circuit.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"express_route_private_peering_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the ExpressRoute Circuit private peering.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"primary_subnet_cidr": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The CIDR of the primary subnet.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"secondary_subnet_cidr": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The CIDR of the secondary subnet.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
 			},
 
 			"hcx_cloud_manager_endpoint": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The endpoint for the VMware HCX Cloud Manager.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"management_subnet_cidr": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The network used to access VMware vCenter Server and NSX Manager.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"nsxt_certificate_thumbprint": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The thumbprint of the VMware NSX Manager SSL certificate.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"nsxt_manager_endpoint": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The endpoint for the VMware NSX Manager.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"provisioning_subnet_cidr": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The network which is used for Virtual Machine cold migration, cloning, and snapshot migration.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"vcenter_certificate_thumbprint": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The thumbprint of the VMware vCenter Server SSL certificate.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"vcsa_endpoint": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The endpoint for VMware vCenter Server Appliance.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"vmotion_subnet_cidr": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The network which is used for live migration of Virtual Machines.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tags": commonschema.TagsDataSource(),
@@ -150,9 +171,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceVmwarePrivateCloudRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Vmware.PrivateCloudClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := vmwareclient.From(meta).PrivateCloudClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

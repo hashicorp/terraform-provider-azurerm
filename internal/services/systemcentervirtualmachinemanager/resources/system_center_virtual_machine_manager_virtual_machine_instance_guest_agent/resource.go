@@ -20,3 +20,7 @@ func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 func (r Resource) ResourceType() string {
 	return "azurerm_system_center_virtual_machine_manager_virtual_machine_instance_guest_agent"
 }
+
+func (r Resource) Description() string {
+	return "Manages a System Center Virtual Machine Manager Virtual Machine Instance Guest Agent."
+}

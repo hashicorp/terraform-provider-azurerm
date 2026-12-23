@@ -24,6 +24,10 @@ func (s Resource) ResourceType() string {
 	return "azurerm_spring_cloud_dev_tool_portal"
 }
 
+func (s Resource) Description() string {
+	return "Manages a Spring Cloud Dev Tool Portal."
+}
+
 func (s Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return validate.SpringCloudDevToolPortalID
 }

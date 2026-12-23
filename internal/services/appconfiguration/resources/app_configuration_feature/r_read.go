@@ -16,7 +16,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appconfiguration/2024-05-01/configurationstores"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appconfigurationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/resources/app_configuration_feature/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
@@ -32,15 +34,15 @@ func (k Resource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			domainSuffix, ok := metadata.Client.Account.Environment.AppConfiguration.DomainSuffix()
+			domainSuffix, ok := account.From(metadata.Client).Environment.AppConfiguration.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine AppConfiguration domain suffix for environment %q", metadata.Client.Account.Environment.Name)
+				return fmt.Errorf("could not determine AppConfiguration domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
 			}
 
-			subscriptionId := commonids.NewSubscriptionID(metadata.Client.Account.SubscriptionId)
-			configurationStoreIdRaw, err := metadata.Client.AppConfiguration.ConfigurationStoreIDFromEndpoint(ctx, subscriptionId, nestedItemId.ConfigurationStoreEndpoint, *domainSuffix)
+			subscriptionId := commonids.NewSubscriptionID(account.From(metadata.Client).SubscriptionId)
+			configurationStoreIdRaw, err := appconfigurationclient.From(metadata.Client).ConfigurationStoreIDFromEndpoint(ctx, subscriptionId, nestedItemId.ConfigurationStoreEndpoint, *domainSuffix)
 			if err != nil {
-				return fmt.Errorf("while retrieving the Resource ID of Configuration Store at Endpoint: %q: %s", nestedItemId.ConfigurationStoreEndpoint, err)
+				return fmt.Errorf("while retrieving the Resource ID of Configuration Store at Endpoint: %q: %+v", nestedItemId.ConfigurationStoreEndpoint, err)
 			}
 			if configurationStoreIdRaw == nil {
 				// if the AppConfiguration is gone then all the data inside it is too
@@ -53,16 +55,16 @@ func (k Resource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			exists, err := metadata.Client.AppConfiguration.Exists(ctx, *configurationStoreId)
+			exists, err := appconfigurationclient.From(metadata.Client).Exists(ctx, *configurationStoreId)
 			if err != nil {
-				return fmt.Errorf("while checking Configuration Store %q for feature %q existence: %v", *configurationStoreId, *nestedItemId, err)
+				return fmt.Errorf("while checking Configuration Store %q for feature %q existence: %+v", *configurationStoreId, *nestedItemId, err)
 			}
 			if !exists {
 				log.Printf("[DEBUG] Configuration Store %q for feature %q was not found - removing from state", *configurationStoreId, *nestedItemId)
 				return metadata.MarkAsGone(nestedItemId)
 			}
 
-			client, err := metadata.Client.AppConfiguration.DataPlaneClientWithEndpoint(nestedItemId.ConfigurationStoreEndpoint)
+			client, err := appconfigurationclient.From(metadata.Client).DataPlaneClientWithEndpoint(nestedItemId.ConfigurationStoreEndpoint)
 			if err != nil {
 				return err
 			}

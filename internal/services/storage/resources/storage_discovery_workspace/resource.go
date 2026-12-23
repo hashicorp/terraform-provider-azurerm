@@ -24,6 +24,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_storage_discovery_workspace"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Storage Discovery workspace. A workspace defines which storage resources to scan across your Microsoft Entra tenant and how to segment reporting for them."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return storagediscoveryworkspaces.ValidateProviderStorageDiscoveryWorkspaceID
 }

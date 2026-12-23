@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -44,12 +44,14 @@ type AccessPolicyModel struct {
 func (k DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Table.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.StorageTableName,
 		},
 
 		"storage_account_id": {
+			Description:  "The ID of the Storage Account where the Table exists.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: commonids.ValidateStorageAccountID,
@@ -60,8 +62,9 @@ func (k DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (k DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"acl": {
-			Type:     pluginsdk.TypeSet,
-			Computed: true,
+			Description: "A mapping of ACLs for this Table.",
+			Type:        pluginsdk.TypeSet,
+			Computed:    true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"id": {
@@ -93,13 +96,15 @@ func (k DataSource) Attributes() map[string]*pluginsdk.Schema {
 		},
 
 		"id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the Storage Table.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"resource_manager_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Resource Manager ID of this Storage Table.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
@@ -112,6 +117,10 @@ func (k DataSource) ResourceType() string {
 	return "azurerm_storage_table"
 }
 
+func (k DataSource) Description() string {
+	return "Use this data source to access information about an existing Storage Table."
+}
+
 func (k DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
@@ -122,10 +131,10 @@ func (k DataSource) Read() sdk.ResourceFunc {
 				return fmt.Errorf("decoding %+v", err)
 			}
 
-			storageClient := metadata.Client.Storage
+			storageClient := storageclient.From(metadata.Client)
 
 			var accountName string
-			var account *client.AccountDetails
+			var account *storageclient.AccountDetails
 			var err error
 
 			storageAccountId, err := commonids.ParseStorageAccountID(model.StorageAccountId)
@@ -135,7 +144,7 @@ func (k DataSource) Read() sdk.ResourceFunc {
 			accountName = storageAccountId.StorageAccountName
 			account, err = storageClient.GetAccount(ctx, *storageAccountId)
 			if err != nil {
-				return fmt.Errorf("retrieving Storage Account %q for Table %q: %v", accountName, model.Name, err)
+				return fmt.Errorf("retrieving Storage Account %q for Table %q: %+v", accountName, model.Name, err)
 			}
 
 			if account == nil {
@@ -143,9 +152,9 @@ func (k DataSource) Read() sdk.ResourceFunc {
 			}
 
 			// Determine the table endpoint, so we can build a data plane ID
-			endpoint, err := account.DataPlaneEndpoint(client.EndpointTypeTable)
+			endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeTable)
 			if err != nil {
-				return fmt.Errorf("determining Table endpoint: %v", err)
+				return fmt.Errorf("determining Table endpoint: %+v", err)
 			}
 
 			// Parse the table endpoint as a data plane account ID
@@ -158,12 +167,12 @@ func (k DataSource) Read() sdk.ResourceFunc {
 
 			aclClient, err := storageClient.TablesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 			if err != nil {
-				return fmt.Errorf("building Tables Client: %v", err)
+				return fmt.Errorf("building Tables Client: %+v", err)
 			}
 
 			acls, err := aclClient.GetACLs(ctx, model.Name)
 			if err != nil {
-				return fmt.Errorf("retrieving ACLs for %s: %v", id, err)
+				return fmt.Errorf("retrieving ACLs for %s: %+v", id, err)
 			}
 
 			model.ACL = flattenStorageTableACLsWithMetadata(acls)

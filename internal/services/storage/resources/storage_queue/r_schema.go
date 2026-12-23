@@ -13,6 +13,7 @@ import (
 func storageQueueSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Queue which should be created within the Storage Account.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +21,7 @@ func storageQueueSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_account_id": {
+			Description:  "The ID of the Storage Account where the Storage Queue should be created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -29,8 +31,9 @@ func storageQueueSchema() map[string]*pluginsdk.Schema {
 		"metadata": helpers.MetaDataSchema(),
 
 		"url": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The data plane URL of the Storage Queue in the format of `<storage queue endpoint>/<queue name>`. E.g. `https://example.queue.core.windows.net/queue1`.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }

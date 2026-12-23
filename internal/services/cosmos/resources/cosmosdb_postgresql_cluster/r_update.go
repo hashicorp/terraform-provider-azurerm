@@ -12,13 +12,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresqlhsc/2022-11-08/clusters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 3 * time.Hour,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Cosmos.ClustersClient
+			client := cosmosclient.From(metadata.Client).ClustersClient
 
 			id, err := clusters.ParseServerGroupsv2ID(metadata.ResourceData.Id())
 			if err != nil {
@@ -36,7 +37,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			if metadata.ResourceData.HasChange("administrator_login_password") {
 				if model.SourceResourceId == "" && model.AdministratorLoginPassword == "" {
-					return errors.New("`administrator_login_password` is required when `source_resource_id` isn't set")
+					return errors.New("`administrator_login_password` is required when `source_resource_id` is not set")
 				}
 
 				parameters.Properties.AdministratorLoginPassword = &model.AdministratorLoginPassword
@@ -56,7 +57,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			if metadata.ResourceData.HasChange("coordinator_storage_quota_in_mb") {
 				if model.SourceResourceId == "" && model.CoordinatorStorageQuotaInMb == 0 {
-					return errors.New("`coordinator_storage_quota_in_mb` is required when `source_resource_id` isn't set")
+					return errors.New("`coordinator_storage_quota_in_mb` is required when `source_resource_id` is not set")
 				}
 
 				parameters.Properties.CoordinatorStorageQuotaInMb = &model.CoordinatorStorageQuotaInMb
@@ -64,7 +65,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			if metadata.ResourceData.HasChange("coordinator_vcore_count") {
 				if model.SourceResourceId == "" && model.CoordinatorVCoreCount == 0 {
-					return errors.New("`coordinator_vcore_count` is required when `source_resource_id` isn't set")
+					return errors.New("`coordinator_vcore_count` is required when `source_resource_id` is not set")
 				}
 
 				parameters.Properties.CoordinatorVCores = &model.CoordinatorVCoreCount

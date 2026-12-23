@@ -16,30 +16,32 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/storageaccounts"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
-	tenantId := meta.(*clients.Client).Account.TenantId
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	storageUtils := meta.(*clients.Client).Storage
-	storageClient := meta.(*clients.Client).Storage.ResourceManager
+	tenantId := clientsaccount.From(meta).TenantId
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	storageUtils := storageclient.From(meta)
+	storageClient := storageclient.From(meta).ResourceManager
 	client := storageClient.StorageAccounts
-	keyVaultClient := meta.(*clients.Client).KeyVault
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	keyVaultClient := keyvaultclient.From(meta)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := commonids.NewStorageAccountID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
 	locks.ByName(id.StorageAccountName, storageAccountResourceName)
 	defer locks.UnlockByName(id.StorageAccountName, storageAccountResourceName)
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.GetProperties(ctx, id, storageaccounts.DefaultGetPropertiesOperationOptions())
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
@@ -118,7 +120,7 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 	if len(azureFilesAuthenticationRaw) > 0 || smbOAuthEnabled {
 		expandAADFilesAuthentication, err := expandAccountAzureFilesAuthentication(azureFilesAuthenticationRaw, smbOAuthEnabled)
 		if err != nil {
-			return fmt.Errorf("parsing `azure_files_authentication`: %v", err)
+			return fmt.Errorf("parsing `azure_files_authentication`: %+v", err)
 		}
 		payload.Properties.AzureFilesIdentityBasedAuthentication = expandAADFilesAuthentication
 	}
@@ -131,7 +133,7 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	// BlobStorage does not support ZRS
 	if accountKind == storageaccounts.KindBlobStorage && string(payload.Sku.Name) == string(storageaccounts.SkuNameStandardZRS) {
-		return errors.New("`account_replication_type` of `ZRS` isn't supported for Blob Storage accounts")
+		return errors.New("`account_replication_type` of `ZRS` is not supported for Blob Storage accounts")
 	}
 
 	accessTier, accessTierSetInConfig := d.GetOk("access_tier")
@@ -234,7 +236,7 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	if val, ok := d.GetOk("blob_properties"); ok {
 		if !supportLevel.SupportBlob {
-			return fmt.Errorf("`blob_properties` aren't supported for account kind %q in sku tier %q", accountKind, accountTier)
+			return fmt.Errorf("`blob_properties` are not supported for account kind %q in sku tier %q", accountKind, accountTier)
 		}
 
 		blobProperties, err := expandAccountBlobServiceProperties(accountKind, val.([]any))
@@ -245,13 +247,13 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 		// See: https://learn.microsoft.com/azure/storage/blobs/versioning-overview#:~:text=Storage%20accounts%20with%20a%20hierarchical%20namespace%20enabled%20for%20use%20with%20Azure%20Data%20Lake%20Storage%20Gen2%20are%20not%20currently%20supported.
 		isVersioningEnabled := pointer.From(blobProperties.Properties.IsVersioningEnabled)
 		if isVersioningEnabled && isHnsEnabled {
-			return errors.New("`versioning_enabled` can't be true when `is_hns_enabled` is true")
+			return errors.New("`versioning_enabled` cannot be true when `is_hns_enabled` is true")
 		}
 
 		if !isVersioningEnabled {
 			if blobProperties.Properties.RestorePolicy != nil && blobProperties.Properties.RestorePolicy.Enabled {
 				// Otherwise, API returns: "Conflicting feature 'restorePolicy' is enabled. Please disable it and retry."
-				return errors.New("`blob_properties.restore_policy` can't be set when `versioning_enabled` is false")
+				return errors.New("`blob_properties.restore_policy` cannot be set when `versioning_enabled` is false")
 			}
 
 			immutableStorageWithVersioningEnabled := false
@@ -265,7 +267,7 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 			if immutableStorageWithVersioningEnabled {
 				// Otherwise, API returns: "Conflicting feature 'Account level WORM' is enabled. Please disable it and retry."
 				// See: https://learn.microsoft.com/azure/storage/blobs/immutable-policy-configure-version-scope?tabs=azure-portal#prerequisites
-				return errors.New("`immutability_policy` can't be set when `versioning_enabled` is false")
+				return errors.New("`immutability_policy` cannot be set when `versioning_enabled` is false")
 			}
 		}
 
@@ -276,7 +278,7 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 				// Otherwise, API returns: "Required feature Global Dns is disabled"
 				// This is confirmed with the SRP team, where they said:
 				// > restorePolicy feature is incompatible with partitioned DNS
-				return fmt.Errorf("`blob_properties.restore_policy` can't be set when `dns_endpoint_type` is set to `%s`", storageaccounts.DnsEndpointTypeAzureDnsZone)
+				return fmt.Errorf("`blob_properties.restore_policy` cannot be set when `dns_endpoint_type` is set to `%s`", storageaccounts.DnsEndpointTypeAzureDnsZone)
 			}
 		}
 
@@ -287,7 +289,7 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	if val, ok := d.GetOk("share_properties"); ok {
 		if !supportLevel.SupportShare {
-			return fmt.Errorf("`share_properties` aren't supported for account kind %q in sku tier %q", accountKind, accountTier)
+			return fmt.Errorf("`share_properties` are not supported for account kind %q in sku tier %q", accountKind, accountTier)
 		}
 
 		sharePayload := expandAccountShareProperties(val.([]any))
@@ -298,7 +300,7 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 			smb := sharePayload.Properties.ProtocolSettings.Smb
 			if smb != nil && smb.Multichannel != nil {
 				if smb.Multichannel.Enabled != nil && *smb.Multichannel.Enabled {
-					return errors.New("`multichannel_enabled` isn't supported for Standard tier Storage accounts")
+					return errors.New("`multichannel_enabled` is not supported for Standard tier Storage accounts")
 				}
 
 				sharePayload.Properties.ProtocolSettings.Smb.Multichannel = nil

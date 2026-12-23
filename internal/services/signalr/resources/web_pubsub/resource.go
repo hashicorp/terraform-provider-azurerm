@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/webpubsub/2024-03-01/webpubsub"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/resources/web_pubsub/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -16,10 +15,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceWebPubSubCreateUpdate,
-		Read:   resourceWebPubSubRead,
-		Update: resourceWebPubSubCreateUpdate,
-		Delete: resourceWebPubSubDelete,
+		Description: "Manages an Azure Web PubSub Service.",
+		Create:      resourceWebPubSubCreateUpdate,
+		Read:        resourceWebPubSubRead,
+		Update:      resourceWebPubSubCreateUpdate,
+		Delete:      resourceWebPubSubDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
@@ -35,7 +35,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&webpubsub.WebPubSubId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&webpubsub.WebPubSubId{}),
 		},
 

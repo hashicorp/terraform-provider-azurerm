@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	elasticsanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elasticsan/client"
 )
 
 type ElasticSANVolumeSnapshotDataSource struct{}
@@ -41,7 +42,7 @@ func TestAccElasticSANVolumeSnapshotDataSource_basic(t *testing.T) {
 		{
 			Config: d.snapshotSource(data),
 			Check: acceptance.ComposeTestCheckFunc(
-				data.CheckWithClientForResource(func(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error {
+				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
 					if _, ok := ctx.Deadline(); !ok {
 						var cancel context.CancelFunc
 						ctx, cancel = context.WithTimeout(ctx, 30*time.Minute)
@@ -63,7 +64,7 @@ func TestAccElasticSANVolumeSnapshotDataSource_basic(t *testing.T) {
 						},
 					}
 
-					client := clients.ElasticSan.Snapshots
+					client := elasticsanclient.From(clients).Snapshots
 					if err = client.VolumeSnapshotsCreateThenPoll(ctx, id, snapshot); err != nil {
 						return fmt.Errorf("creating %s: %+v", id, err)
 					}
@@ -83,7 +84,7 @@ func TestAccElasticSANVolumeSnapshotDataSource_basic(t *testing.T) {
 		{
 			Config: d.snapshotSource(data),
 			Check: acceptance.ComposeTestCheckFunc(
-				data.CheckWithClientForResource(func(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error {
+				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
 					if _, ok := ctx.Deadline(); !ok {
 						var cancel context.CancelFunc
 						ctx, cancel = context.WithTimeout(ctx, 30*time.Minute)
@@ -97,7 +98,7 @@ func TestAccElasticSANVolumeSnapshotDataSource_basic(t *testing.T) {
 
 					id := snapshots.NewSnapshotID(volumeId.SubscriptionId, volumeId.ResourceGroupName, volumeId.ElasticSanName, volumeId.VolumeGroupName, data.RandomString)
 
-					client := clients.ElasticSan.Snapshots
+					client := elasticsanclient.From(clients).Snapshots
 					if err = client.VolumeSnapshotsDeleteThenPoll(ctx, id); err != nil {
 						return fmt.Errorf("creating %s: %+v", id, err)
 					}

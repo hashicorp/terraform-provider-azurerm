@@ -21,8 +21,9 @@ func SchemaStreamAnalyticsOutputSerialization() *pluginsdk.Schema {
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"type": {
-					Type:     pluginsdk.TypeString,
-					Required: true,
+					Description: "The serialization format used for outgoing data streams.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 					ValidateFunc: validation.StringInSlice([]string{
 						string(outputs.EventSerializationTypeAvro),
 						string(outputs.EventSerializationTypeCsv),
@@ -32,8 +33,9 @@ func SchemaStreamAnalyticsOutputSerialization() *pluginsdk.Schema {
 				},
 
 				"field_delimiter": {
-					Type:     pluginsdk.TypeString,
-					Optional: true,
+					Description: "The delimiter that will be used to separate comma-separated value (CSV) records.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
 					ValidateFunc: validation.StringInSlice([]string{
 						" ",
 						",",
@@ -44,12 +46,14 @@ func SchemaStreamAnalyticsOutputSerialization() *pluginsdk.Schema {
 				},
 
 				"encoding": {
+					Description:  "The encoding of the incoming data in the case of input and the encoding of outgoing data in the case of output. It currently can only be set to `UTF8`.",
 					Type:         pluginsdk.TypeString,
 					Optional:     true,
 					ValidateFunc: validation.StringInSlice(outputs.PossibleValuesForEncoding(), false),
 				},
 
 				"format": {
+					Description:  "The format of the JSON the output will be written in.",
 					Type:         pluginsdk.TypeString,
 					Optional:     true,
 					ValidateFunc: validation.StringInSlice(outputs.PossibleValuesForJsonOutputSerializationFormat(), false),

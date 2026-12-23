@@ -15,6 +15,7 @@ import (
 func springCloudAppCosmosdbAssociationSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Spring Cloud Application Association.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -22,6 +23,7 @@ func springCloudAppCosmosdbAssociationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"spring_cloud_app_id": {
+			Description:  "The ID of the Spring Cloud Application where this Association is created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -29,6 +31,7 @@ func springCloudAppCosmosdbAssociationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"cosmosdb_account_id": {
+			Description:  "The ID of the CosmosDB Account.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -36,9 +39,10 @@ func springCloudAppCosmosdbAssociationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"api_type": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The API type which should be used when connecting to the CosmosDB Account.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				springCloudAppCosmosDbAssociationAPITypeCassandra,
 				springCloudAppCosmosDbAssociationAPITypeGremlin,
@@ -49,12 +53,14 @@ func springCloudAppCosmosdbAssociationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"cosmosdb_access_key": {
+			Description:  "The CosmosDB Account access key.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"cosmosdb_cassandra_keyspace_name": {
+			Description:   "The name of the Cassandra Keyspace which the Spring Cloud App should be associated with. Should only be set when `api_type` is `cassandra`.",
 			Type:          pluginsdk.TypeString,
 			Optional:      true,
 			ValidateFunc:  cosmosValidate.CosmosEntityName,
@@ -62,6 +68,7 @@ func springCloudAppCosmosdbAssociationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"cosmosdb_gremlin_database_name": {
+			Description:   "The name of the Gremlin Database which the Spring Cloud App should be associated with. Should only be set when `api_type` is `gremlin`.",
 			Type:          pluginsdk.TypeString,
 			Optional:      true,
 			ValidateFunc:  cosmosValidate.CosmosEntityName,
@@ -70,6 +77,7 @@ func springCloudAppCosmosdbAssociationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"cosmosdb_gremlin_graph_name": {
+			Description:   "The name of the Gremlin Graph which the Spring Cloud App should be associated with. Should only be set when `api_type` is `gremlin`.",
 			Type:          pluginsdk.TypeString,
 			Optional:      true,
 			ValidateFunc:  cosmosValidate.CosmosEntityName,
@@ -78,6 +86,7 @@ func springCloudAppCosmosdbAssociationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"cosmosdb_mongo_database_name": {
+			Description:   "The name of the Mongo Database which the Spring Cloud App should be associated with. Should only be set when `api_type` is `mongo`.",
 			Type:          pluginsdk.TypeString,
 			Optional:      true,
 			ValidateFunc:  cosmosValidate.CosmosEntityName,
@@ -85,6 +94,7 @@ func springCloudAppCosmosdbAssociationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"cosmosdb_sql_database_name": {
+			Description:   "The name of the SQL Database which the Spring Cloud App should be associated with. Should only be set when `api_type` is `sql`.",
 			Type:          pluginsdk.TypeString,
 			Optional:      true,
 			ValidateFunc:  cosmosValidate.CosmosEntityName,

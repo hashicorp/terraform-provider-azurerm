@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVirtualWanCreate,
-		Read:   resourceVirtualWanRead,
-		Update: resourceVirtualWanUpdate,
-		Delete: resourceVirtualWanDelete,
+		Description: "Manages a Virtual WAN.",
+		Create:      resourceVirtualWanCreate,
+		Read:        resourceVirtualWanRead,
+		Update:      resourceVirtualWanUpdate,
+		Delete:      resourceVirtualWanDelete,
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := virtualwans.ParseVirtualWANID(id)
 			return err

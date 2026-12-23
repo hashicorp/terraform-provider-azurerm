@@ -13,15 +13,17 @@ import (
 func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name which should be used for this Spring Cloud API Portal.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				"default",
 			}, false),
 		},
 
 		"spring_cloud_service_id": {
+			Description:  "The ID of the Spring Cloud Service.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -29,13 +31,15 @@ func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"api_try_out_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
+			Description: "Whether the API try-out feature is enabled. When enabled, users can try out the API by sending requests and viewing responses in API portal.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
 		},
 
 		"gateway_ids": {
-			Type:     pluginsdk.TypeSet,
-			Optional: true,
+			Description: "A list of Spring Cloud Gateway.",
+			Type:        pluginsdk.TypeSet,
+			Optional:    true,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: appplatform.ValidateGatewayID,
@@ -43,11 +47,13 @@ func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"https_only_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
+			Description: "Whether to allow only HTTPS.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
 		},
 
 		"instance_count": {
+			Description:  "The required instance count of the Spring Cloud API Portal.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      1,
@@ -55,8 +61,9 @@ func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"public_network_access_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
+			Description: "Whether the public network access is enabled.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
 		},
 
 		"sso": {
@@ -66,23 +73,27 @@ func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"client_id": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The public identifier for the application.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 
 					"client_secret": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The secret known only to the application and the authorization server.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 
 					"issuer_uri": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The URI of Issuer Identifier.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 
 					"scope": {
-						Type:     pluginsdk.TypeSet,
-						Optional: true,
+						Description: "It defines the specific actions applications can be allowed to do on a user's behalf.",
+						Type:        pluginsdk.TypeSet,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -96,8 +107,9 @@ func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 func (s Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"url": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The URL of the API portal.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }

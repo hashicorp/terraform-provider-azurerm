@@ -28,6 +28,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_system_center_virtual_machine_manager_virtual_network"
 }
 
+func (r Resource) Description() string {
+	return "Manages a System Center Virtual Machine Manager Virtual Network."
+}
+
 func (r Resource) Identity() resourceids.ResourceId {
 	return &virtualnetworks.VirtualNetworkId{}
 }

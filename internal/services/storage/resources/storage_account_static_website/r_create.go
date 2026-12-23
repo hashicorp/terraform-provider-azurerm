@@ -12,16 +12,17 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/storageaccounts"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/blob/accounts"
 )
 
-func (a Resource) Create() sdk.ResourceFunc {
+func (a Resource) Create() sdk.ResourceFunc { // azignore:AZR024 - a setting of the storage account, which always has one
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			storageClient := metadata.Client.Storage
+			storageClient := storageclient.From(metadata.Client)
 			var model AccountStaticWebsiteResourceModel
 			if err := metadata.Decode(&model); err != nil {
 				return fmt.Errorf("decoding: %+v", err)
@@ -68,7 +69,7 @@ func (a Resource) Create() sdk.ResourceFunc {
 
 			client, err := storageClient.AccountsDataPlaneClient(ctx, *accountDetails, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 			if err != nil {
-				return fmt.Errorf("building Accounts Data Plane Client: %s", err)
+				return fmt.Errorf("building Accounts Data Plane Client: %+v", err)
 			}
 
 			properties := accounts.StorageServiceProperties{

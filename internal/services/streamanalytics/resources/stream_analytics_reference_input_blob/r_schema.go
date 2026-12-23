@@ -14,6 +14,7 @@ import (
 func streamAnalyticsReferenceInputBlobSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Reference Input Blob.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -21,6 +22,7 @@ func streamAnalyticsReferenceInputBlobSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"stream_analytics_job_name": {
+			Description:  "The name of the Stream Analytics Job.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -30,18 +32,21 @@ func streamAnalyticsReferenceInputBlobSchema() map[string]*pluginsdk.Schema {
 		"resource_group_name": commonschema.ResourceGroupName(),
 
 		"date_format": {
+			Description:  "The date format. Wherever `{date}` appears in `path_pattern`, the value of this property is used as the date format instead.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"path_pattern": {
+			Description:  "The blob path pattern. Not a regular expression. It represents a pattern against which blob names will be matched to determine whether they should be included as input or output to the job.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"storage_account_key": {
+			Description:  "The Access Key which should be used to connect to this Storage Account.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Sensitive:    true,
@@ -49,18 +54,21 @@ func streamAnalyticsReferenceInputBlobSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_account_name": {
+			Description:  "The name of the Storage Account that has the blob container with reference data.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"storage_container_name": {
+			Description:  "The name of the Container within the Storage Account.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"time_format": {
+			Description:  "The time format. Wherever `{time}` appears in `path_pattern`, the value of this property is used as the time format instead.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -69,9 +77,10 @@ func streamAnalyticsReferenceInputBlobSchema() map[string]*pluginsdk.Schema {
 		"serialization": helpers.SchemaStreamAnalyticsStreamInputSerialization(),
 
 		"authentication_mode": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  string(inputs.AuthenticationModeConnectionString),
+			Description: "The authentication mode for the Stream Analytics Reference Input.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     string(inputs.AuthenticationModeConnectionString),
 			ValidateFunc: validation.StringInSlice([]string{
 				string(inputs.AuthenticationModeConnectionString),
 				string(inputs.AuthenticationModeMsi),

@@ -149,7 +149,7 @@ func netappVolumeBackupRelationshipStateForDeletionRefreshFunc(ctx context.Conte
 		res, err := client.BackupsGetLatestStatus(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(res.HttpResponse) {
-				return nil, "", fmt.Errorf("retrieving backup relationship status information from %s: %s", id, err)
+				return nil, "", fmt.Errorf("retrieving backup relationship status information from %s: %+v", id, err)
 			}
 		}
 

@@ -13,6 +13,7 @@ import (
 func virtualWanSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Virtual WAN.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -24,18 +25,21 @@ func virtualWanSchema() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"disable_vpn_encryption": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Boolean flag to specify whether VPN encryption is disabled.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"allow_branch_to_branch_traffic": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  true,
+			Description: "Boolean flag to specify whether branch to branch traffic is allowed.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     true,
 		},
 
 		"office365_local_breakout_category": {
+			Description:  "The Office365 local breakout category.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      string(virtualwans.OfficeTrafficCategoryNone),
@@ -43,9 +47,10 @@ func virtualWanSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"type": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  "Standard",
+			Description: "The Virtual WAN type.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     "Standard",
 		},
 
 		"tags": commonschema.Tags(),

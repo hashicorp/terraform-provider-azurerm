@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,13 +16,14 @@ const virtualHubResourceName = "azurerm_virtual_hub"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create:   resourceVirtualHubCreate,
-		Read:     resourceVirtualHubRead,
-		Update:   resourceVirtualHubUpdate,
-		Delete:   resourceVirtualHubDelete,
-		Importer: pluginsdk.ImporterValidatingIdentity(&virtualwans.VirtualHubId{}),
+		Description: "Manages a Virtual Hub within a Virtual WAN.",
+		Create:      resourceVirtualHubCreate,
+		Read:        resourceVirtualHubRead,
+		Update:      resourceVirtualHubUpdate,
+		Delete:      resourceVirtualHubDelete,
+		Importer:    pluginsdk.ImporterValidatingIdentity(&virtualwans.VirtualHubId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&virtualwans.VirtualHubId{}),
 		},
 

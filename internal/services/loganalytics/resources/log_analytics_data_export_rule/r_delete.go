@@ -7,14 +7,14 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/dataexport"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	loganalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceOperationalinsightsDataExportDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).LogAnalytics.DataExportClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := loganalyticsclient.From(meta).DataExportClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := dataexport.ParseDataExportID(d.Id())

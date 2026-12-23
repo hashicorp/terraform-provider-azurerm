@@ -11,17 +11,18 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicenetworking/2025-01-01/associationsinterface"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	servicenetworkingclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicenetworking/client"
 )
 
 func (t Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ServiceNetworking.AssociationsInterface
+			client := servicenetworkingclient.From(metadata.Client).AssociationsInterface
 
 			var config AssociationResourceModel
 			if err := metadata.Decode(&config); err != nil {
-				return fmt.Errorf("decoding %v", err)
+				return fmt.Errorf("decoding %+v", err)
 			}
 
 			id, err := associationsinterface.ParseAssociationID(metadata.ResourceData.Id())
@@ -38,7 +39,7 @@ func (t Resource) Update() sdk.ResourceFunc {
 			}
 
 			if _, err = client.Update(ctx, *id, associationUpdate); err != nil {
-				return fmt.Errorf("updating %s: %v", *id, err)
+				return fmt.Errorf("updating %s: %+v", *id, err)
 			}
 
 			return nil

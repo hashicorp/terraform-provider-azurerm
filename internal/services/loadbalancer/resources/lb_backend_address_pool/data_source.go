@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	loadbalancerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -134,8 +134,8 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceArmLoadBalancerBackendAddressPoolRead(d *pluginsdk.ResourceData, meta any) error {
-	lbClient := meta.(*clients.Client).LoadBalancers.LoadBalancersClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	lbClient := loadbalancerclient.From(meta).LoadBalancersClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)
@@ -158,7 +158,7 @@ func dataSourceArmLoadBalancerBackendAddressPoolRead(d *pluginsdk.ResourceData, 
 	if model := resp.Model; model != nil {
 		if props := model.Properties; props != nil {
 			if err := d.Set("backend_address", flattenArmLoadBalancerBackendAddresses(props.LoadBalancerBackendAddresses)); err != nil {
-				return fmt.Errorf("setting `backend_address`: %v", err)
+				return fmt.Errorf("setting `backend_address`: %+v", err)
 			}
 
 			var backendIPConfigurations []any
@@ -172,7 +172,7 @@ func dataSourceArmLoadBalancerBackendAddressPoolRead(d *pluginsdk.ResourceData, 
 				}
 			}
 			if err := d.Set("backend_ip_configurations", backendIPConfigurations); err != nil {
-				return fmt.Errorf("setting `backend_ip_configurations`: %v", err)
+				return fmt.Errorf("setting `backend_ip_configurations`: %+v", err)
 			}
 
 			var loadBalancingRules []string
@@ -185,7 +185,7 @@ func dataSourceArmLoadBalancerBackendAddressPoolRead(d *pluginsdk.ResourceData, 
 				}
 			}
 			if err := d.Set("load_balancing_rules", loadBalancingRules); err != nil {
-				return fmt.Errorf("setting `load_balancing_rules`: %v", err)
+				return fmt.Errorf("setting `load_balancing_rules`: %+v", err)
 			}
 
 			var outboundRules []string
@@ -198,7 +198,7 @@ func dataSourceArmLoadBalancerBackendAddressPoolRead(d *pluginsdk.ResourceData, 
 				}
 			}
 			if err := d.Set("outbound_rules", outboundRules); err != nil {
-				return fmt.Errorf("setting `outbound_rules`: %v", err)
+				return fmt.Errorf("setting `outbound_rules`: %+v", err)
 			}
 
 			var inboundNATRules []string
@@ -211,7 +211,7 @@ func dataSourceArmLoadBalancerBackendAddressPoolRead(d *pluginsdk.ResourceData, 
 				}
 			}
 			if err := d.Set("inbound_nat_rules", inboundNATRules); err != nil {
-				return fmt.Errorf("setting `inbound_nat_rules`: %v", err)
+				return fmt.Errorf("setting `inbound_nat_rules`: %+v", err)
 			}
 		}
 	}

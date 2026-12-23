@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -122,7 +123,7 @@ func TestAccMsSqlServerSecurityAlertPolicy_error(t *testing.T) {
 	})
 }
 
-func (MsSqlServerSecurityAlertPolicyResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (MsSqlServerSecurityAlertPolicyResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.ServerSecurityAlertPolicyID(state.ID)
 	if err != nil {
 		return nil, err
@@ -130,7 +131,7 @@ func (MsSqlServerSecurityAlertPolicyResource) Exists(ctx context.Context, client
 
 	serverId := commonids.NewSqlServerID(id.SubscriptionId, id.ResourceGroup, id.ServerName)
 
-	result, err := client.MSSQL.ServerSecurityAlertPoliciesClient.Get(ctx, serverId)
+	result, err := mssqlclient.From(client).ServerSecurityAlertPoliciesClient.Get(ctx, serverId)
 	if err != nil {
 		if response.WasNotFound(result.HttpResponse) {
 			return nil, fmt.Errorf("SQL Security Alert Policy for server %q (Resource Group %q) does not exist", id.ServerName, id.ResourceGroup)

@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -24,7 +25,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppService.WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 
 			id, err := webapps.ParseSlotID(metadata.ResourceData.Id())
 			if err != nil {
@@ -38,7 +39,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.GetSlot(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("reading Linux %s: %v", id, err)
+				return fmt.Errorf("reading Linux %s: %+v", id, err)
 			}
 
 			model := *existing.Model
@@ -49,8 +50,8 @@ func (r Resource) Update() sdk.ResourceFunc {
 				if err != nil {
 					return fmt.Errorf("reading parent Windows Web App for %s: %+v", id, err)
 				}
-				if webApp.Model.Properties == nil || webApp.Model.Properties.ServerFarmId == nil {
-					return fmt.Errorf("could not determine Service Plan ID for %s: %+v", id, err)
+				if webApp.Model == nil || webApp.Model.Properties == nil || webApp.Model.Properties.ServerFarmId == nil {
+					return fmt.Errorf("could not determine Service Plan ID for %s: `properties.serverFarmId` was nil", id)
 				}
 				parentServicePlanId, err := commonids.ParseAppServicePlanIDInsensitively(*webApp.Model.Properties.ServerFarmId)
 				if err != nil {

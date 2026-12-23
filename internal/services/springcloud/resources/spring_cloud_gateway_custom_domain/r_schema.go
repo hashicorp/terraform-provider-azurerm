@@ -12,12 +12,14 @@ import (
 func springCloudGatewayCustomDomainSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name which should be used for this Spring Cloud Gateway Custom Domain.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 
 		"spring_cloud_gateway_id": {
+			Description:  "The ID of the Spring Cloud Gateway.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -25,6 +27,7 @@ func springCloudGatewayCustomDomainSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"thumbprint": {
+			Description:  "The thumbprint of the Spring Cloud Certificate that binds to the Spring Cloud Gateway Custom Domain.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,

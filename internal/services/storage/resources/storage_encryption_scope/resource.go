@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/encryptionscopes"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -15,14 +14,15 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageEncryptionScopeCreate,
-		Read:   resourceStorageEncryptionScopeRead,
-		Update: resourceStorageEncryptionScopeUpdate,
-		Delete: resourceStorageEncryptionScopeDelete,
+		Description: "Manages a Storage Encryption Scope.",
+		Create:      resourceStorageEncryptionScopeCreate,
+		Read:        resourceStorageEncryptionScopeRead,
+		Update:      resourceStorageEncryptionScopeUpdate,
+		Delete:      resourceStorageEncryptionScopeDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&encryptionscopes.EncryptionScopeId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&encryptionscopes.EncryptionScopeId{}),
 		},
 

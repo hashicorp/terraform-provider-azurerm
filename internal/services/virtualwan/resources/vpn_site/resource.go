@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVpnSiteCreate,
-		Read:   resourceVpnSiteRead,
-		Update: resourceVpnSiteUpdate,
-		Delete: resourceVpnSiteDelete,
+		Description: "Manages a VPN Site.",
+		Create:      resourceVpnSiteCreate,
+		Read:        resourceVpnSiteRead,
+		Update:      resourceVpnSiteUpdate,
+		Delete:      resourceVpnSiteDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := virtualwans.ParseVpnSiteID(id)

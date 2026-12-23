@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSynapseWorkspaceSecurityAlertPolicyCreateUpdate,
-		Read:   resourceSynapseWorkspaceSecurityAlertPolicyRead,
-		Update: resourceSynapseWorkspaceSecurityAlertPolicyCreateUpdate,
-		Delete: resourceSynapseWorkspaceSecurityAlertPolicyDelete,
+		Description: "Manages a Security Alert Policy for a Synapse Workspace.",
+		Create:      resourceSynapseWorkspaceSecurityAlertPolicyCreateUpdate,
+		Read:        resourceSynapseWorkspaceSecurityAlertPolicyRead,
+		Update:      resourceSynapseWorkspaceSecurityAlertPolicyCreateUpdate,
+		Delete:      resourceSynapseWorkspaceSecurityAlertPolicyDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

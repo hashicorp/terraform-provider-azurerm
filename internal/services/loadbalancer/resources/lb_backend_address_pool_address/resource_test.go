@@ -5,7 +5,6 @@ package lb_backend_address_pool_address_test
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"testing"
 
@@ -14,7 +13,8 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/types"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	loadbalancerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -125,14 +125,14 @@ func TestAccBackendAddressPoolAddress_globalLbRemoval(t *testing.T) {
 	})
 }
 
-func (LbBackendAddressPoolAddressResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (LbBackendAddressPoolAddressResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.BackendAddressPoolAddressID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	poolId := loadbalancers.NewLoadBalancerBackendAddressPoolID(id.SubscriptionId, id.ResourceGroup, id.LoadBalancerName, id.BackendAddressPoolName)
-	pool, err := client.LoadBalancers.LoadBalancersClient.LoadBalancerBackendAddressPoolsGet(ctx, poolId)
+	pool, err := loadbalancerclient.From(client).LoadBalancersClient.LoadBalancerBackendAddressPoolsGet(ctx, poolId)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -158,14 +158,14 @@ func (LbBackendAddressPoolAddressResource) Exists(ctx context.Context, client *c
 	return pointer.To(false), nil
 }
 
-func (LbBackendAddressPoolAddressResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (LbBackendAddressPoolAddressResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.BackendAddressPoolAddressID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	poolId := loadbalancers.NewLoadBalancerBackendAddressPoolID(id.SubscriptionId, id.ResourceGroup, id.LoadBalancerName, id.BackendAddressPoolName)
-	pool, err := client.LoadBalancers.LoadBalancersClient.LoadBalancerBackendAddressPoolsGet(ctx, poolId)
+	pool, err := loadbalancerclient.From(client).LoadBalancersClient.LoadBalancerBackendAddressPoolsGet(ctx, poolId)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -193,42 +193,11 @@ func (LbBackendAddressPoolAddressResource) Destroy(ctx context.Context, client *
 
 	pool.Model.Properties.LoadBalancerBackendAddresses = &newAddresses
 
-	if err = client.LoadBalancers.LoadBalancersClient.LoadBalancerBackendAddressPoolsCreateOrUpdateThenPoll(ctx, poolId, *pool.Model); err != nil {
+	if err = loadbalancerclient.From(client).LoadBalancersClient.LoadBalancerBackendAddressPoolsCreateOrUpdateThenPoll(ctx, poolId, *pool.Model); err != nil {
 		return nil, fmt.Errorf("updating %s: %+v", *id, err)
 	}
 
 	return pointer.To(true), nil
-}
-
-//nolint:unused // for future use
-func (LbBackendAddressPoolAddressResource) backendAddressPoolHasAddresses(expected int) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
-		id, err := loadbalancers.ParseLoadBalancerBackendAddressPoolID(state.ID)
-		if err != nil {
-			return err
-		}
-
-		pool, err := clients.LoadBalancers.LoadBalancersClient.LoadBalancerBackendAddressPoolsGet(ctx, *id)
-		if err != nil {
-			return err
-		}
-		if pool.Model == nil {
-			return errors.New("`model` is nil")
-		}
-		if pool.Model.Properties == nil {
-			return errors.New("`properties` is nil")
-		}
-		if pool.Model.Properties.LoadBalancerBackendAddresses == nil {
-			return errors.New("`properties.loadBalancerBackendAddresses` is nil")
-		}
-
-		actual := len(*pool.Model.Properties.LoadBalancerBackendAddresses)
-		if actual != expected {
-			return fmt.Errorf("expected %d but got %d addresses", expected, actual)
-		}
-
-		return nil
-	}
 }
 
 func (t LbBackendAddressPoolAddressResource) basic(data acceptance.TestData) string {

@@ -10,15 +10,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/volumes"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceNetAppVolumeUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).NetApp.VolumeClient
-	ctx, cancel := timeouts.ForCreateUpdate(meta.(*clients.Client).StopContext, d)
+	client := netappclient.From(meta).VolumeClient
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id, err := volumes.ParseVolumeID(d.Id())
@@ -169,7 +169,7 @@ func resourceNetAppVolumeUpdate(d *pluginsdk.ResourceData, meta any) error {
 		poolChangeInput := volumes.PoolChangeRequest{
 			NewPoolResourceId: poolId.ID(),
 		}
-		if _, err = client.PoolChange(ctx, *volumeId, poolChangeInput); err != nil {
+		if _, err = client.PoolChange(ctx, *volumeId, poolChangeInput); err != nil { // azignore:AZR017 - the volume moves to a new ID, which WaitForVolumeCreateOrUpdate waits on
 			return fmt.Errorf("updating `service_level` for %s: %+v", id, err)
 		}
 

@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/qumulostorage/2026-04-16/filesystems"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	qumuloclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/qumulo/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -92,13 +93,13 @@ func TestAccQumuloFileSystem_update(t *testing.T) {
 	})
 }
 
-func (r QumuloFileSystemResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r QumuloFileSystemResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := filesystems.ParseFileSystemID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Qumulo.FileSystemsClient.Get(ctx, *id)
+	resp, err := qumuloclient.From(clients).FileSystemsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

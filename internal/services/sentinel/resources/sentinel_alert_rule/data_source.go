@@ -9,7 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/securityinsights/2023-12-01-preview/alertrules"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -17,7 +17,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceSentinelAlertRuleRead,
+		Description: "Use this data source to access information about an existing Sentinel Alert Rule.",
+		Read:        dataSourceSentinelAlertRuleRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -25,12 +26,14 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name which should be used for this Sentinel Alert Rule.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"log_analytics_workspace_id": {
+				Description:  "The ID of the Log Analytics Workspace this Sentinel Alert Rule belongs to.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: alertrules.ValidateWorkspaceID,
@@ -40,8 +43,8 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceSentinelAlertRuleRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Sentinel.AlertRulesClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := sentinelclient.From(meta).AlertRulesClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	workspaceID, err := alertrules.ParseWorkspaceID(d.Get("log_analytics_workspace_id").(string))

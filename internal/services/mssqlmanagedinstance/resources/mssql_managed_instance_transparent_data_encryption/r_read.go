@@ -14,17 +14,18 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstanceencryptionprotectors"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	managedhsmclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/client"
+	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMsSqlManagedInstanceTransparentDataEncryptionRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).MSSQLManagedInstance.ManagedInstanceEncryptionProtectorClient
+	client := mssqlmanagedinstanceclient.From(meta).ManagedInstanceEncryptionProtectorClient
 
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.ManagedInstanceEncryptionProtectorID(d.Id())
@@ -40,7 +41,7 @@ func resourceMsSqlManagedInstanceTransparentDataEncryptionRead(d *pluginsdk.Reso
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("retrieving %s: %v", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	d.Set("managed_instance_id", managedInstanceId.ID())
@@ -83,7 +84,7 @@ func resourceMsSqlManagedInstanceTransparentDataEncryptionKeyVaultName(keyVaultU
 
 // If versionless KV key is used in config/state, suppress the diff with versioned key.
 // This is needed because backend API will return back a versioned key if it's given versionless one
-func diffSuppressKeyVaultVersionedKey(_, oldValue, newValue string, d *schema.ResourceData) bool {
+func diffSuppressKeyVaultVersionedKey(_, oldValue, newValue string, d *pluginsdk.ResourceData) bool {
 	if d == nil || !d.Get("auto_rotation_enabled").(bool) {
 		return false
 	}
@@ -116,7 +117,7 @@ func resourceMsSqlManagedInstanceTransparentDataEncryptionVersionedKey(ctx conte
 
 	var keyUrl string
 	if id.IsManagedHSM() {
-		resp, err := meta.(*clients.Client).ManagedHSMs.DataPlaneKeysClient.GetKey(ctx, id.KeyVaultBaseURL, id.Name, "")
+		resp, err := managedhsmclient.From(meta).DataPlaneKeysClient.GetKey(ctx, id.KeyVaultBaseURL, id.Name, "")
 		if err != nil {
 			return nil, err
 		}
@@ -125,7 +126,7 @@ func resourceMsSqlManagedInstanceTransparentDataEncryptionVersionedKey(ctx conte
 			keyUrl = pointer.From(resp.Key.Kid)
 		}
 	} else {
-		resp, err := meta.(*clients.Client).KeyVault.ManagementClient.GetKey(ctx, id.KeyVaultBaseURL, id.Name, "")
+		resp, err := keyvaultclient.From(meta).ManagementClient.GetKey(ctx, id.KeyVaultBaseURL, id.Name, "")
 		if err != nil {
 			return nil, err
 		}

@@ -14,10 +14,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageQueueCreate,
-		Read:   resourceStorageQueueRead,
-		Update: resourceStorageQueueUpdate,
-		Delete: resourceStorageQueueDelete,
+		Description: "Manages a Queue within an Azure Storage Account.",
+		Create:      resourceStorageQueueCreate,
+		Read:        resourceStorageQueueRead,
+		Update:      resourceStorageQueueUpdate,
+		Delete:      resourceStorageQueueDelete,
 
 		Importer: helpers.ImporterValidatingStorageResourceId(func(id, storageDomainSuffix string) error {
 			_, err := storagequeues.ParseQueueID(id)

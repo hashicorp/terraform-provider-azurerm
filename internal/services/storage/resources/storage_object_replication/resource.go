@@ -14,10 +14,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageObjectReplicationCreate,
-		Read:   resourceStorageObjectReplicationRead,
-		Update: resourceStorageObjectReplicationUpdate,
-		Delete: resourceStorageObjectReplicationDelete,
+		Description: "Manages a Storage Object Replication.",
+		Create:      resourceStorageObjectReplicationCreate,
+		Read:        resourceStorageObjectReplicationRead,
+		Update:      resourceStorageObjectReplicationUpdate,
+		Delete:      resourceStorageObjectReplicationDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

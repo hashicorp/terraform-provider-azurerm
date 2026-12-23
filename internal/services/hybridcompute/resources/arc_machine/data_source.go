@@ -14,8 +14,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hybridcompute/2022-11-10/machines"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	hybridcomputeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hybridcompute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -110,7 +111,7 @@ type DataSource struct{}
 
 var _ sdk.DataSource = DataSource{}
 
-func (a DataSource) Arguments() map[string]*schema.Schema {
+func (a DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name of this Azure Arc machine.",
@@ -123,7 +124,7 @@ func (a DataSource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (a DataSource) Attributes() map[string]*schema.Schema {
+func (a DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"agent": {
 			Type:     pluginsdk.TypeList,
@@ -524,8 +525,8 @@ func (a DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.HybridCompute.MachinesClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := hybridcomputeclient.From(metadata.Client).MachinesClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var arcMachineModel ArcMachineModel
 			if err := metadata.Decode(&arcMachineModel); err != nil {

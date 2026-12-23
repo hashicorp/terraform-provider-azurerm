@@ -11,13 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/managedenvironmentsstorages"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containerappsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ContainerApps.StorageClient
+			client := containerappsclient.From(metadata.Client).StorageClient
 
 			id, err := managedenvironmentsstorages.ParseStorageID(metadata.ResourceData.Id())
 			if err != nil {
@@ -34,7 +35,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("reading %s for update: %+v", *id, err)
 			}
 
-			if existing.Model.Properties == nil || existing.Model.Properties.AzureFile == nil {
+			if existing.Model == nil || existing.Model.Properties == nil || existing.Model.Properties.AzureFile == nil {
 				return fmt.Errorf("could not update %s: existing resource is missing `AzureFile` properties", *id)
 			}
 

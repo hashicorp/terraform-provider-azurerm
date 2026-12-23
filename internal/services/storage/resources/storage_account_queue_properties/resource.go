@@ -23,6 +23,10 @@ func (s Resource) ResourceType() string {
 	return "azurerm_storage_account_queue_properties"
 }
 
+func (s Resource) Description() string {
+	return "Manages the Queue Properties of an Azure Storage Account."
+}
+
 func (s Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return commonids.ValidateStorageAccountID
 }

@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,10 +16,11 @@ const virtualHubResourceName = "azurerm_virtual_hub"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVirtualHubRouteTableCreate,
-		Read:   resourceVirtualHubRouteTableRead,
-		Update: resourceVirtualHubRouteTableUpdate,
-		Delete: resourceVirtualHubRouteTableDelete,
+		Description: "Manages a Virtual Hub Route Table.",
+		Create:      resourceVirtualHubRouteTableCreate,
+		Read:        resourceVirtualHubRouteTableRead,
+		Update:      resourceVirtualHubRouteTableUpdate,
+		Delete:      resourceVirtualHubRouteTableDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
@@ -31,7 +31,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&virtualwans.HubRouteTableId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&virtualwans.HubRouteTableId{}),
 		},
 

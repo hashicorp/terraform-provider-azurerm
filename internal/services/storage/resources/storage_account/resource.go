@@ -12,7 +12,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/storageaccounts"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/resources/storage_account/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -49,10 +48,11 @@ var (
 
 func RegisterResource() *pluginsdk.Resource {
 	r := &pluginsdk.Resource{
-		Create: resourceStorageAccountCreate,
-		Read:   resourceStorageAccountRead,
-		Update: resourceStorageAccountUpdate,
-		Delete: resourceStorageAccountDelete,
+		Description: "Manages an Azure Storage Account.",
+		Create:      resourceStorageAccountCreate,
+		Read:        resourceStorageAccountRead,
+		Update:      resourceStorageAccountUpdate,
+		Delete:      resourceStorageAccountDelete,
 
 		SchemaVersion: 4,
 		StateUpgraders: pluginsdk.StateUpgrades(map[int]pluginsdk.StateUpgrade{
@@ -64,7 +64,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.StorageAccountId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.StorageAccountId{}),
 		},
 

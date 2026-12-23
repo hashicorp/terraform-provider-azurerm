@@ -12,9 +12,10 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageSyncGroupCreate,
-		Read:   resourceStorageSyncGroupRead,
-		Delete: resourceStorageSyncGroupDelete,
+		Description: "Manages a Storage Sync Group.",
+		Create:      resourceStorageSyncGroupCreate,
+		Read:        resourceStorageSyncGroupRead,
+		Delete:      resourceStorageSyncGroupDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := syncgroupresource.ParseSyncGroupID(id)

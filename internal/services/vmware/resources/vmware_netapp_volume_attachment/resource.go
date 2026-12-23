@@ -17,6 +17,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_vmware_netapp_volume_attachment"
 }
 
+func (r Resource) Description() string {
+	return "Manages an Azure VMware Solution Private Cloud Netapp File Attachment."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return datastores.ValidateDataStoreID
 }

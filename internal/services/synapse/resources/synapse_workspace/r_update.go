@@ -9,17 +9,17 @@ import (
 	"github.com/Azure/azure-sdk-for-go/services/preview/synapse/mgmt/v2.0/synapse" //nolint:staticcheck
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/synapse/2021-06-01/workspaces"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSynapseWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Synapse.WorkspaceClient
-	azureADOnlyAuthenticationsClient := meta.(*clients.Client).Synapse.WorkspaceAzureADOnlyAuthenticationsClient
-	identitySQLControlClient := meta.(*clients.Client).Synapse.WorkspaceManagedIdentitySQLControlSettingsClient
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := synapseclient.From(meta).WorkspaceClient
+	azureADOnlyAuthenticationsClient := synapseclient.From(meta).WorkspaceAzureADOnlyAuthenticationsClient
+	identitySQLControlClient := synapseclient.From(meta).WorkspaceManagedIdentitySQLControlSettingsClient
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := workspaces.ParseWorkspaceID(d.Id())
@@ -64,7 +64,7 @@ func resourceSynapseWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		if err := waitSynapseWorkspaceProvisioningState(ctx, client, id); err != nil {
-			return fmt.Errorf("failed waiting for updating %s: %+v", id, err)
+			return fmt.Errorf("waiting for %s to update: %+v", id, err)
 		}
 
 		future, err := client.Update(ctx, id.ResourceGroupName, id.WorkspaceName, workspacePatchInfo)
@@ -77,7 +77,7 @@ func resourceSynapseWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		if err := waitSynapseWorkspaceCMKState(ctx, client, id); err != nil {
-			return fmt.Errorf("failed waiting for updating %s: %+v", id, err)
+			return fmt.Errorf("waiting for %s to update: %+v", id, err)
 		}
 	}
 
@@ -99,7 +99,7 @@ func resourceSynapseWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) error {
 	if d.HasChange("sql_identity_control_enabled") {
 		sqlControlSettings := expandIdentityControlSQLSettings(d.Get("sql_identity_control_enabled").(bool))
 		if err := waitSynapseWorkspaceProvisioningState(ctx, client, id); err != nil {
-			return fmt.Errorf("failed waiting for updating %s: %+v", id, err)
+			return fmt.Errorf("waiting for %s to update: %+v", id, err)
 		}
 		future, err := identitySQLControlClient.CreateOrUpdate(ctx, id.ResourceGroupName, id.WorkspaceName, *sqlControlSettings)
 		if err != nil {
@@ -111,7 +111,7 @@ func resourceSynapseWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if err := waitSynapseWorkspaceProvisioningState(ctx, client, id); err != nil {
-		return fmt.Errorf("failed waiting for updating %s: %+v", id, err)
+		return fmt.Errorf("waiting for %s to update: %+v", id, err)
 	}
 
 	return resourceSynapseWorkspaceRead(d, meta)

@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/administratormicrosoftentras"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -63,13 +64,13 @@ func TestAccPostgresqlFlexibleServerAdministrator_disappears(t *testing.T) {
 	})
 }
 
-func (r PostgresqlFlexibleServerActiveDirectoryAdministratorResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r PostgresqlFlexibleServerActiveDirectoryAdministratorResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := administratormicrosoftentras.ParseAdministratorID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Postgres.FlexibleServerAdministratorsClient.AdministratorsMicrosoftEntraGet(ctx, *id)
+	resp, err := postgresclient.From(clients).FlexibleServerAdministratorsClient.AdministratorsMicrosoftEntraGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading Postgresql AAD Administrator (%s): %+v", id.String(), err)
 	}
@@ -77,13 +78,13 @@ func (r PostgresqlFlexibleServerActiveDirectoryAdministratorResource) Exists(ctx
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r PostgresqlFlexibleServerActiveDirectoryAdministratorResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r PostgresqlFlexibleServerActiveDirectoryAdministratorResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := administratormicrosoftentras.ParseAdministratorID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	if _, err := client.Postgres.FlexibleServerAdministratorsClient.AdministratorsMicrosoftEntraDelete(ctx, *id); err != nil {
+	if _, err := postgresclient.From(client).FlexibleServerAdministratorsClient.AdministratorsMicrosoftEntraDelete(ctx, *id); err != nil {
 		return nil, fmt.Errorf("deleting Postgresql AAD Administrator (%s): %+v", id.String(), err)
 	}
 

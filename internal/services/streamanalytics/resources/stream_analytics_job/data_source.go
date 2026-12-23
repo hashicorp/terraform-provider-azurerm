@@ -13,14 +13,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/streamanalytics/2021-10-01-preview/streamingjobs"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	streamanalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/streamanalytics/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceStreamAnalyticsJobRead,
+		Description: "Use this data source to access information about an existing Stream Analytics Job.",
+		Read:        dataSourceStreamAnalyticsJobRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -28,8 +30,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the Stream Analytics Job.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
@@ -37,79 +40,92 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"compatibility_level": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The compatibility level for this job.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"data_locale": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Data Locale of the Job.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"events_late_arrival_max_delay_in_seconds": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The maximum tolerable delay in seconds where events arriving late could be included.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"events_out_of_order_max_delay_in_seconds": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The maximum tolerable delay in seconds where out-of-order events can be adjusted to be back in order.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"events_out_of_order_policy": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The policy which should be applied to events which arrive out of order in the input event stream.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"job_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Job ID assigned by the Stream Analytics Job.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
 
 			"last_output_time": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The time at which the Stream Analytics Job last produced an output.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"output_error_policy": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The policy which should be applied to events which arrive at the output and cannot be written to the external storage due to being malformed (such as missing column values, column values of wrong type or size).",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"start_mode": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The starting mode set for this Stream Analytics Job.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"start_time": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The time at which this Stream Analytics Job was scheduled to start.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"streaming_units": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The number of streaming units that this Stream Analytics Job uses.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"transformation_query": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The query that will be run in this Stream Analytics Job, [written in Stream Analytics Query Language (SAQL)](https://msdn.microsoft.com/library/azure/dn834998).",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"sku_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The SKU Name to use for the Stream Analytics Job.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}
 }
 
 func dataSourceStreamAnalyticsJobRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).StreamAnalytics.JobsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := streamanalyticsclient.From(meta).JobsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := streamingjobs.NewStreamingJobID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
@@ -134,10 +150,10 @@ func dataSourceStreamAnalyticsJobRead(d *pluginsdk.ResourceData, meta any) error
 		d.Set("location", location.NormalizeNilable(model.Location))
 		flattenedIdentity, err := identity.FlattenSystemOrUserAssignedMap(model.Identity)
 		if err != nil {
-			return fmt.Errorf("flattening `identity`: %v", err)
+			return fmt.Errorf("flattening `identity`: %+v", err)
 		}
 		if err := d.Set("identity", flattenedIdentity); err != nil {
-			return fmt.Errorf("setting `identity`: %v", err)
+			return fmt.Errorf("setting `identity`: %+v", err)
 		}
 
 		if props := model.Properties; props != nil {

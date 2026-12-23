@@ -13,10 +13,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSynapseLinkedServiceCreateUpdate,
-		Read:   resourceSynapseLinkedServiceRead,
-		Update: resourceSynapseLinkedServiceCreateUpdate,
-		Delete: resourceSynapseLinkedServiceDelete,
+		Description: "Manages a Synapse Linked Service.",
+		Create:      resourceSynapseLinkedServiceCreateUpdate,
+		Read:        resourceSynapseLinkedServiceRead,
+		Update:      resourceSynapseLinkedServiceCreateUpdate,
+		Delete:      resourceSynapseLinkedServiceDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := parse.LinkedServiceID(id)
