@@ -173,17 +173,8 @@ resource "azurerm_cosmosdb_mongo_database" "test" {
 `, CosmosDBAccountResource{}.basicMongoDB(data, cosmosdb.DefaultConsistencyLevelStrong), data.RandomInteger)
 }
 
-func (CosmosdbMongoDatabaseResource) complete(data acceptance.TestData) string {
-	return fmt.Sprintf(`
-%[1]s
-
-resource "azurerm_cosmosdb_mongo_database" "test" {
-  name                = "acctest-%[2]d"
-  resource_group_name = azurerm_cosmosdb_account.test.resource_group_name
-  account_name        = azurerm_cosmosdb_account.test.name
-  throughput          = 700
-}
-`, CosmosDBAccountResource{}.basicMongoDB(data, cosmosdb.DefaultConsistencyLevelStrong), data.RandomInteger)
+func (r CosmosdbMongoDatabaseResource) complete(data acceptance.TestData) string {
+	return r.throughput(data, 700)
 }
 
 func (CosmosdbMongoDatabaseResource) throughput(data acceptance.TestData, throughput int) string {
