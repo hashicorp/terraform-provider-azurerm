@@ -25,6 +25,10 @@ func (r Resource) ResourceType() string {
 	return CosmosDbPostgreSQLClusterResourceName
 }
 
+func (Resource) Description() string {
+	return "Manages an Azure Cosmos DB for PostgreSQL Cluster."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return clusters.ValidateServerGroupsv2ID
 }

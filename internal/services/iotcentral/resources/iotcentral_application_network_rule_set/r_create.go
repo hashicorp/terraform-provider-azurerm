@@ -35,8 +35,12 @@ func (r Resource) Create() sdk.ResourceFunc {
 			defer locks.UnlockByID(id.ID())
 
 			app, err := client.Get(ctx, *id)
-			if err != nil || app.Model == nil {
+			if err != nil {
 				return fmt.Errorf("checking for the presence of existing %q: %+v", id, err)
+			}
+
+			if app.Model == nil {
+				return fmt.Errorf("checking for the presence of existing %q: `model` was nil", id)
 			}
 
 			model := app.Model

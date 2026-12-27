@@ -388,8 +388,12 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 					}
 
 					currentPlan, err := client.Get(ctx, *currentPlanId)
-					if err != nil || currentPlan.Model == nil {
+					if err != nil {
 						return fmt.Errorf("could not read old Service Plan to check tier %s: %+v", currentPlanId, err)
+					}
+
+					if currentPlan.Model == nil {
+						return fmt.Errorf("could not read old Service Plan to check tier %s: `model` was nil", currentPlanId)
 					}
 
 					if planSku := currentPlan.Model.Sku; planSku != nil {

@@ -89,7 +89,7 @@ func ParseKubeConfig(config string) (*KubeConfig, error) {
 	var kubeConfig KubeConfig
 
 	if err := yaml.Unmarshal([]byte(config), &kubeConfig); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal YAML config with error %+v", err)
+		return nil, fmt.Errorf("unmarshalling YAML config: %+v", err)
 	}
 	if len(kubeConfig.Clusters) == 0 || len(kubeConfig.Users) == 0 {
 		return nil, fmt.Errorf("config %+v contains no valid clusters or users", kubeConfig)
@@ -113,7 +113,7 @@ func ParseKubeConfigAAD(config string) (*KubeConfigAAD, error) {
 
 	var kubeConfig KubeConfigAAD
 	if err := yaml.Unmarshal([]byte(config), &kubeConfig); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal YAML config with error %+v", err)
+		return nil, fmt.Errorf("unmarshalling YAML config: %+v", err)
 	}
 	if len(kubeConfig.Clusters) == 0 || len(kubeConfig.Users) == 0 {
 		return nil, fmt.Errorf("config %+v contains no valid clusters or users", kubeConfig)

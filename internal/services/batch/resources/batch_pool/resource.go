@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/batch/2024-07-01/pool"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -33,7 +32,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Schema: batchPoolSchema(),
 	}
 
-	resource.Identity = &schema.ResourceIdentity{
+	resource.Identity = &pluginsdk.ResourceIdentity{
 		SchemaFunc: pluginsdk.GenerateIdentitySchema(&pool.PoolId{}),
 	}
 

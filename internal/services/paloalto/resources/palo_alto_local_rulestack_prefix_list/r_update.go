@@ -61,7 +61,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				prefixList.Properties.Description = pointer.To(model.Description)
 			}
 
-			if _, err = client.PrefixListLocalRulestackCreateOrUpdate(ctx, *id, prefixList); err != nil {
+			if err = client.PrefixListLocalRulestackCreateOrUpdateThenPoll(ctx, *id, prefixList); err != nil {
 				return fmt.Errorf("updating %s: %+v", *id, err)
 			}
 

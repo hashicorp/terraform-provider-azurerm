@@ -8,9 +8,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/api"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/schemaz"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -20,11 +18,20 @@ type ApiV0ToV1 struct{}
 
 func (ApiV0ToV1) Schema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
-		"name": schemaz.SchemaApiManagementApiName("The name of the API Management API."),
+		"name": {
+			Type:     pluginsdk.TypeString,
+			Required: true,
+		},
 
-		"api_management_name": schemaz.SchemaApiManagementName(),
+		"api_management_name": {
+			Type:     pluginsdk.TypeString,
+			Required: true,
+		},
 
-		"resource_group_name": commonschema.ResourceGroupName(),
+		"resource_group_name": {
+			Type:     pluginsdk.TypeString,
+			Required: true,
+		},
 
 		"display_name": {
 			Type:     pluginsdk.TypeString,

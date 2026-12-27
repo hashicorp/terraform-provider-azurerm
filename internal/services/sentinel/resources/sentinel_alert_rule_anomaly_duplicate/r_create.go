@@ -19,7 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/helpers"
 )
 
-func (r Resource) Create() sdk.ResourceFunc {
+func (r Resource) Create() sdk.ResourceFunc { // azignore:AZR024 - the ID is a new UUID, and an existing duplicate of the rule is reported above
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {

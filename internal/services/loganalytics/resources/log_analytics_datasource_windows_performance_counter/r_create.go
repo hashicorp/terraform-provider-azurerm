@@ -28,7 +28,7 @@ func resourceLogAnalyticsDataSourceWindowsPerformanceCounterCreateUpdate(d *plug
 			resp, err := client.Get(ctx, id)
 			if err != nil {
 				if !response.WasNotFound(resp.HttpResponse) {
-					return fmt.Errorf("failed to check for existing Windows Performance Counter %s: %+v", id, err)
+					return fmt.Errorf("checking for existing Windows Performance Counter %s: %+v", id, err)
 				}
 			}
 

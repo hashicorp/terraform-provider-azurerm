@@ -21,19 +21,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Source struct {
-	MediaLink                string `tfschema:"media_link"`
-	DefaultConfigurationLink string `tfschema:"default_configuration_link"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
 		Description: "Use this data source to access information about existing Versions of a Shared Image within a Shared Image Gallery.",

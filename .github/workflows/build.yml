@@ -40,10 +40,10 @@ jobs:
     outputs:
       go-version: ${{ steps.get-go-version.outputs.go-version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v6
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: 'go.mod'
           cache: false
@@ -67,24 +67,25 @@ jobs:
       product-prerelease-version: ${{ steps.set-product-version.outputs.prerelease-product-version }}
       product-minor-version: ${{ steps.set-product-version.outputs.minor-product-version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Set variables
         id: set-product-version
-        uses: hashicorp/actions-set-product-version@d9be602dfa87e201c79a3937c038f19391c9a430 # v2
+        uses: hashicorp/actions-set-product-version@d9be602dfa87e201c79a3937c038f19391c9a430 # v2.0.2
 
   # Creates metadata.json file containing build metadata for consumption by CRT workflows.
   #
   # Reference: https://github.com/hashicorp/actions-generate-metadata/blob/main/README.md
   generate-metadata-file:
+    name: generate-metadata-file
     needs: set-product-version
     runs-on: ubuntu-latest
     outputs:
       filepath: ${{ steps.generate-metadata-file.outputs.filepath }}
     steps:
       - name: "Checkout directory"
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Generate metadata file
@@ -105,18 +106,19 @@ jobs:
   # (example: terraform-provider-crt-example_2.3.6-alpha1_manifest.json). The file contents
   # are identical to the terraform-registry-manifest.json file in the source repository.
   upload-terraform-registry-manifest-artifact:
+    name: upload-terraform-registry-manifest-artifact
     needs: set-product-version
     runs-on: ubuntu-latest
     steps:
       - name: "Checkout directory"
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: ${{ env.PKG_NAME }}
           persist-credentials: false
       - name: "Copy manifest from checkout directory to a file with the desired name"
         id: terraform-registry-manifest
         run: |
-          name="${{ env.PKG_NAME }}"
+          name="${PKG_NAME}"
           version="${NEEDS_SET_PRODUCT_VERSION_OUTPUTS_PRODUCT_VERSION}"
 
           source="${name}/terraform-registry-manifest.json"
@@ -165,7 +167,7 @@ jobs:
 
     name: Go ${{ needs.get-go-version.outputs.go-version }} ${{ matrix.goos }} ${{ matrix.goarch }} build
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: hashicorp/actions-go-build@3f078f63a57c91c3e07285183d22e47869fe0dce # v1
@@ -201,8 +203,8 @@ jobs:
     steps:
       - name: "Write a helpful summary"
         run: |
-          github_dot_com="${{ github.server_url }}"
-          owner_with_name="${{ github.repository }}"
+          github_dot_com="${GITHUB_SERVER_URL}"
+          owner_with_name="${GITHUB_REPOSITORY}"
           ref="${GITHUB_REF}"
 
           {
@@ -213,11 +215,12 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   notify-on-failure:
+    name: notify-on-failure
     needs: [build, generate-metadata-file, upload-terraform-registry-manifest-artifact, whats-next]
     if: failure() && github.repository == 'hashicorp/terraform-provider-azurerm'
     runs-on: ubuntu-latest
     permissions:
-      issues: write
+      issues: write # opens an issue when the build fails
     steps:
       - name: Create Failure Issue
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9

@@ -80,7 +80,7 @@ var serviceTestConfigurationOverrides = mapOf(
         "cognitive" to testConfiguration(daysOfWeek = "2,4,6", locationOverride = LocationConfiguration("westeurope", "eastus", "southcentralus", true)),
 
         // Cosmos is only available in certain locations
-        "cosmos" to testConfiguration(locationOverride = LocationConfiguration("westus", "northeurope", "eastus2", true)),
+        "cosmos" to testConfiguration(locationOverride = LocationConfiguration("westus", "eastus", "eastus2", true)),
 
         // Confidential Ledger
         "confidentialledger" to testConfiguration(parallelism = 1, locationOverride = LocationConfiguration("eastus","southeastasia","westeurope", false)),

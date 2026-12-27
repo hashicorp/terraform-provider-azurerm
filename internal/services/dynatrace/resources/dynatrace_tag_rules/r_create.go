@@ -55,7 +55,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				Properties: tagRulesProps,
 			}
 
-			if _, err := client.CreateOrUpdate(ctx, id, tagRules); err != nil {
+			if err := client.CreateOrUpdateThenPoll(ctx, id, tagRules); err != nil {
 				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 

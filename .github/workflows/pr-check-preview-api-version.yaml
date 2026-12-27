@@ -16,14 +16,19 @@ on:
       - "internal/tools/preview-api-version-linter/**"
       - "vendor/**"
 
+concurrency:
+  group: 'preview-api-version-${{ github.event.pull_request.number || github.run_id }}'
+  cancel-in-progress: true
+
 jobs:
   preview-api-version-linter:
+    name: preview-api-version-linter
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v6
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: ./.go-version
       - run: go run internal/tools/preview-api-version-linter/main.go
@@ -40,15 +45,15 @@ jobs:
     if: ${{ failure() }}
     uses: $/.github/workflows/pr-comment-failure.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow adds this failure to the PR's comment
+      pull-requests: write # the called workflow adds this failure to the PR's comment
   comment-outdated-on-pass:
     needs: preview-api-version-linter
     if: ${{ success() }}
     uses: $/.github/workflows/pr-comment-failure-outdated.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow strikes this check off the PR's comment
+      pull-requests: write # the called workflow strikes this check off the PR's comment
 
   save-artifacts-on-fail:
     needs: preview-api-version-linter

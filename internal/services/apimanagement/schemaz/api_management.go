@@ -485,7 +485,7 @@ func convert2Json(rawVal any) (string, error) {
 	} else {
 		val, err := json.Marshal(rawVal)
 		if err != nil {
-			return "", fmt.Errorf("failed to marshal `representations.examples.value` to json: %+v", err)
+			return "", fmt.Errorf("marshalling `representations.examples.value` to json: %+v", err)
 		}
 		value = string(val)
 	}

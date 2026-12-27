@@ -169,7 +169,7 @@ func resourceNetAppVolumeUpdate(d *pluginsdk.ResourceData, meta any) error {
 		poolChangeInput := volumes.PoolChangeRequest{
 			NewPoolResourceId: poolId.ID(),
 		}
-		if _, err = client.PoolChange(ctx, *volumeId, poolChangeInput); err != nil {
+		if _, err = client.PoolChange(ctx, *volumeId, poolChangeInput); err != nil { // azignore:AZR017 - the volume moves to a new ID, which WaitForVolumeCreateOrUpdate waits on
 			return fmt.Errorf("updating `service_level` for %s: %+v", id, err)
 		}
 

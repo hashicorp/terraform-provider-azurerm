@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceSignalRServiceNetworkACLCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
+func resourceSignalRServiceNetworkACLCreateUpdate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - a setting of the SignalR service, which always has one
 	client := signalrclient.From(meta).SignalRClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()

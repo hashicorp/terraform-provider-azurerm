@@ -44,12 +44,12 @@ func resourceLogAnalyticsDataSourceWindowsEventRead(d *pluginsdk.ResourceData, m
 		if props := resp.Model.Properties; props != nil {
 			propStr, err := pluginsdk.FlattenJsonToString(props.(map[string]any))
 			if err != nil {
-				return fmt.Errorf("failed to flatten properties map to json: %+v", err)
+				return fmt.Errorf("flattening properties map to json: %+v", err)
 			}
 
 			prop := dataSourceWindowsEvent{}
 			if err := json.Unmarshal([]byte(propStr), &prop); err != nil {
-				return fmt.Errorf("failed to decode properties json: %+v", err)
+				return fmt.Errorf("decoding properties json: %+v", err)
 			}
 
 			d.Set("event_log_name", prop.EventLogName)

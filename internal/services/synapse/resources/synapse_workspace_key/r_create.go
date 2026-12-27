@@ -19,7 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceSynapseWorkspaceKeysCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
+func resourceSynapseWorkspaceKeysCreateUpdate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - the workspace creates its key, this turns it on
 	client := synapseclient.From(meta).KeysClient
 
 	ctx, cancel := timeouts.ForCreate(meta, d)

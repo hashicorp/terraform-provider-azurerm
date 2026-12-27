@@ -57,11 +57,15 @@ func (r SubscriptionPolicyRemediationResource) Exists(ctx context.Context, clien
 	}
 
 	resp, err := policyclient.From(client).RemediationsClient.GetAtSubscription(ctx, *id)
-	if err != nil || resp.Model == nil {
+	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil
 		}
 		return nil, fmt.Errorf("retrieving Policy Remediation %q: %+v", state.ID, err)
+	}
+
+	if resp.Model == nil {
+		return nil, fmt.Errorf("retrieving Policy Remediation %q: `model` was nil", state.ID)
 	}
 
 	return pointer.To(resp.Model.Properties != nil), nil

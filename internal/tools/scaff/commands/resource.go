@@ -176,7 +176,7 @@ func (d *resourceData) exec() error {
 
 	f, err := os.Create(outputPath)
 	if err != nil {
-		return fmt.Errorf("failed opening output resource file for writing: %+v", err.Error())
+		return fmt.Errorf("opening output resource file for writing: %+v", err.Error())
 	}
 	defer func(f *os.File) {
 		if err := f.Close(); err != nil {
@@ -186,7 +186,7 @@ func (d *resourceData) exec() error {
 	}(f)
 
 	if err := tpl.Execute(f, d); err != nil {
-		return fmt.Errorf("failed writing output resource file (%s): %s", outputPath, err.Error())
+		return fmt.Errorf("writing output resource file (%s): %s", outputPath, err.Error())
 	}
 
 	if err := templatehelpers.GoImports(outputPath); err != nil {
@@ -200,7 +200,7 @@ func (d *resourceData) exec() error {
 
 	f, err = os.Create(outputPath)
 	if err != nil {
-		return fmt.Errorf("failed opening output models file for writing: %+v", err.Error())
+		return fmt.Errorf("opening output models file for writing: %+v", err.Error())
 	}
 	defer func(f *os.File) {
 		if err := f.Close(); err != nil {
@@ -210,7 +210,7 @@ func (d *resourceData) exec() error {
 	}(f)
 
 	if err := tpl.Execute(f, d); err != nil {
-		return fmt.Errorf("failed writing output models file (%s): %s", outputPath, err.Error())
+		return fmt.Errorf("writing output models file (%s): %s", outputPath, err.Error())
 	}
 
 	if err := templatehelpers.GoImports(outputPath); err != nil {

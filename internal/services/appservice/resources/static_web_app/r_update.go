@@ -37,8 +37,12 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			existing, err := client.GetStaticSite(ctx, *id)
-			if err != nil || existing.Model == nil {
+			if err != nil {
 				return fmt.Errorf("retrieving %s for update: %+v", *id, err)
+			}
+
+			if existing.Model == nil {
+				return fmt.Errorf("retrieving %s for update: `model` was nil", *id)
 			}
 
 			model := *existing.Model

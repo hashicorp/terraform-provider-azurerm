@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 )
 
-type DataSourceMetadata struct {
+type DataSourceMetadata struct { //nolint:deadcode // kept for resources to use
 	Client ClientProvider
 
 	SubscriptionId string
@@ -23,7 +23,7 @@ type DataSourceMetadata struct {
 }
 
 // Defaults configures the Data Source Metadata for client access, Provider Features, and subscriptionId.
-func (r *DataSourceMetadata) Defaults(req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (r *DataSourceMetadata) Defaults(req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) { //nolint:deadcode // kept for resources to use
 	if req.ProviderData == nil {
 		return
 	}
@@ -48,7 +48,7 @@ func (r *DataSourceMetadata) Defaults(req datasource.ConfigureRequest, resp *dat
 }
 
 // DecodeRead is a helper function to populate the Data Source model from the user config and writes any diags back to the ReadResponse
-func (r *DataSourceMetadata) DecodeRead(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse, config any) {
+func (r *DataSourceMetadata) DecodeRead(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse, config any) { //nolint:deadcode // kept for resources to use
 	resp.Diagnostics.Append(req.Config.Get(ctx, config)...)
 }
 

@@ -125,7 +125,7 @@ func retryRoleAssignmentsClient(d *pluginsdk.ResourceData, id parse.ScopedRoleAs
 			return resp.HttpResponse, err
 		}, pollerOpts)
 		if err := poller.PollUntilDone(ctx); err != nil {
-			return pluginsdk.NonRetryableError(fmt.Errorf("failed waiting for Role Assignment %s to finish replicating: %+v", id, err))
+			return pluginsdk.NonRetryableError(fmt.Errorf("waiting for Role Assignment %s to finish replicating: %+v", id, err))
 		}
 
 		return nil

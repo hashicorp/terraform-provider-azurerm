@@ -19,13 +19,6 @@ const (
 	ResourceValidationTypeArmPartial ResourceValidationType = "ArmPartial"
 )
 
-func PossibleValuesForResourceValidationType() []string {
-	return []string{
-		string(ResourceValidationTypeArmFull),
-		string(ResourceValidationTypeArmPartial),
-	}
-}
-
 func (s *ResourceValidationType) UnmarshalJSON(bytes []byte) error {
 	var decoded string
 	if err := json.Unmarshal(bytes, &decoded); err != nil {

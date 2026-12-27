@@ -43,7 +43,7 @@ func resourceManagementGroupSubscriptionAssociationCreate(d *pluginsdk.ResourceD
 	})
 	if err != nil {
 		if !response.WasNotFound(existing.HttpResponse) {
-			return fmt.Errorf("failed checking Management Group %q: %+v", id.GroupId, err)
+			return fmt.Errorf("checking Management Group %q: %+v", id.GroupId, err)
 		}
 	}
 

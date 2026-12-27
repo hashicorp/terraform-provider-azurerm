@@ -4,7 +4,6 @@
 package workloads_sap_single_node_virtual_instance_test
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
@@ -12,7 +11,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/querycheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 )
 
 func TestAccWorkloadsSAPSingleNodeVirtualInstance_list_basic(t *testing.T) {
@@ -21,11 +19,10 @@ func TestAccWorkloadsSAPSingleNodeVirtualInstance_list_basic(t *testing.T) {
 
 	data := acceptance.BuildTestData(t, "azurerm_workloads_sap_single_node_virtual_instance", "test1")
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		ExternalProviders: map[string]resource.ExternalProvider{
 			"tls": {
 				VersionConstraint: "=4.1.0",

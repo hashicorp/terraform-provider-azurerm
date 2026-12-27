@@ -22,14 +22,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
 		Description: "Use this data source to access information about existing Images within a Resource Group.",

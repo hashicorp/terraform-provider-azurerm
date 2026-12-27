@@ -168,7 +168,7 @@ func ExpandStringSliceWithDelimiter(input []any, delimiter string) *string {
 }
 
 // ExpandIntSliceWithDelimiter converts an interface slice of ints to a delimited string pointer.
-func ExpandIntSliceWithDelimiter(input []any, delimiter string) *string {
+func ExpandIntSliceWithDelimiter(input []any, delimiter string) *string { //nolint:deadcode // kept for resources to use
 	return ExpandSliceWithDelimiter(input, strconv.Itoa, delimiter)
 }
 

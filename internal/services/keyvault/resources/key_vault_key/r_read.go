@@ -134,11 +134,11 @@ func resourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 			case keys.JsonWebKeyTypeRSA, keys.JsonWebKeyTypeRSANegativeHSM:
 				nBytes, err := base64.RawURLEncoding.DecodeString(*key.N)
 				if err != nil {
-					return fmt.Errorf("failed to decode N: %+v", err)
+					return fmt.Errorf("decoding N: %+v", err)
 				}
 				eBytes, err := base64.RawURLEncoding.DecodeString(*key.E)
 				if err != nil {
-					return fmt.Errorf("failed to decode E: %+v", err)
+					return fmt.Errorf("decoding E: %+v", err)
 				}
 				publicKey := &rsa.PublicKey{
 					N: big.NewInt(0).SetBytes(nBytes),
@@ -146,17 +146,17 @@ func resourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 				}
 				err = readPublicKey(d, publicKey)
 				if err != nil {
-					return fmt.Errorf("failed to read public key: %+v", err)
+					return fmt.Errorf("reading public key: %+v", err)
 				}
 			case keys.JsonWebKeyTypeEC, keys.JsonWebKeyTypeECNegativeHSM:
 				// do ec keys
 				xBytes, err := base64.RawURLEncoding.DecodeString(*key.X)
 				if err != nil {
-					return fmt.Errorf("failed to decode X: %+v", err)
+					return fmt.Errorf("decoding X: %+v", err)
 				}
 				yBytes, err := base64.RawURLEncoding.DecodeString(*key.Y)
 				if err != nil {
-					return fmt.Errorf("failed to decode Y: %+v", err)
+					return fmt.Errorf("decoding Y: %+v", err)
 				}
 				// X/Y are deprecated since go 1.26 in favour of ecdsa.ParseUncompressedPublicKey, which needs the curve up front
 				publicKey := &ecdsa.PublicKey{
@@ -173,7 +173,7 @@ func resourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 				}
 				if publicKey.Curve != nil {
 					if err = readPublicKey(d, publicKey); err != nil {
-						return fmt.Errorf("failed to read public key: %+v", err)
+						return fmt.Errorf("reading public key: %+v", err)
 					}
 				}
 			}
@@ -249,7 +249,7 @@ func (d deleteAndPurgeKey) NestedItemHasBeenPurged(ctx context.Context) (autores
 func readPublicKey(d *pluginsdk.ResourceData, pubKey any) error {
 	pubKeyBytes, err := x509.MarshalPKIXPublicKey(pubKey)
 	if err != nil {
-		return fmt.Errorf("failed to marshal public key error: %+v", err)
+		return fmt.Errorf("marshalling public key: %+v", err)
 	}
 	pubKeyPemBlock := &pem.Block{
 		Type:  "PUBLIC KEY",

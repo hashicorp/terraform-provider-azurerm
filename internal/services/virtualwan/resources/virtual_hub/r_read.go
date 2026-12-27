@@ -121,7 +121,7 @@ func virtualHubCreateRefreshFunc(ctx context.Context, client *virtualwans.Virtua
 
 		state := res.Model.Properties.RoutingState
 		if state != nil && *state == "Failed" {
-			return nil, "", fmt.Errorf("failed to provision routing on %s", id)
+			return nil, "", fmt.Errorf("routing state on %s is `Failed`", id)
 		}
 		return res, string(*res.Model.Properties.RoutingState), nil
 	}

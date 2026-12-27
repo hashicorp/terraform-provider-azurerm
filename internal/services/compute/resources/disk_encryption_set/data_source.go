@@ -73,11 +73,15 @@ func dataSourceDiskEncryptionSetRead(d *pluginsdk.ResourceData, meta any) error 
 
 	resp, err := client.Get(ctx, id)
 	model := resp.Model
-	if err != nil || model == nil {
+	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return fmt.Errorf("%s was not found", id)
 		}
 		return fmt.Errorf("reading %s: %+v", id, err)
+	}
+
+	if model == nil {
+		return fmt.Errorf("reading %s: `model` was nil", id)
 	}
 
 	d.SetId(id.ID())

@@ -17,7 +17,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automanage/2022-05-04/configurationprofilehciassignments"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automanage/2022-05-04/configurationprofiles"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/azurestackhci/2024-01-01/clusters"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	automanageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
@@ -56,8 +55,8 @@ type StackHCIClusterDataSourceModel struct {
 	Tags                      map[string]any                 `tfschema:"tags"`
 }
 
-func (r DataSource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name of the Azure Stack HCI Cluster.",
 			Type:         pluginsdk.TypeString,
@@ -69,8 +68,8 @@ func (r DataSource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (r DataSource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"location": commonschema.LocationComputed(),
 
 		"client_id": {

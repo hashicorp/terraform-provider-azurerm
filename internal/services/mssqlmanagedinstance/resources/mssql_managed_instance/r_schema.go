@@ -14,7 +14,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstances"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -25,7 +24,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name of the SQL Managed Instance. This needs to be globally unique within Azure.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
 			ValidateFunc: validate.ValidateMsSqlManagedInstanceServerName,
@@ -37,7 +36,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"sku_name": {
 			Description: "The SKU Name for the SQL Managed Instance.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				"BC_Gen4",
@@ -53,7 +52,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"license_type": {
 			Description: "What type of license the Managed Instance will use.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				"LicenseIncluded",
@@ -63,21 +62,21 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"storage_size_in_gb": {
 			Description:  "Maximum storage space for the SQL Managed instance. This should be a multiple of 32 (GB).",
-			Type:         schema.TypeInt,
+			Type:         pluginsdk.TypeInt,
 			Required:     true,
 			ValidateFunc: validation.IntBetween(32, 32768),
 		},
 
 		"subnet_id": {
 			Description:  "The subnet resource ID that the SQL Managed Instance will be associated with.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: commonids.ValidateSubnetID,
 		},
 
 		"vcores": {
 			Description: "Number of cores that should be assigned to the SQL Managed Instance.",
-			Type:        schema.TypeInt,
+			Type:        pluginsdk.TypeInt,
 			Required:    true,
 			ValidateFunc: validation.IntInSlice([]int{
 				4,
@@ -101,7 +100,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"administrator_login": {
 			Description: "The administrator login name for the new SQL Managed Instance.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Optional:    true,
 			// Note: O+C because Azure returns a generated value if `azure_active_directory_administrator.azuread_authentication_only_enabled` is `true`.
 			// which leads to unnecessary resource recreation on subsequent plans where Terraform tries to remove it.
@@ -114,7 +113,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"administrator_login_password": {
 			Description:  "The password associated with the `administrator_login` user. Needs to comply with Azure's [Password Policy](https://msdn.microsoft.com/library/ms161959.aspx).",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Sensitive:    true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -168,7 +167,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"collation": {
 			Description:  "How the SQL Managed Instance will be collated.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
 			Default:      "SQL_Latin1_General_CP1_CI_AS",
@@ -177,7 +176,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"database_format": {
 			Description:  "The internal format of the SQL Managed Instance databases specific to the SQL engine version.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      managedinstances.ManagedInstanceDatabaseFormatSQLServerTwoZeroTwoTwo,
 			ValidateFunc: validation.StringInSlice(managedinstances.PossibleValuesForManagedInstanceDatabaseFormat(), false),
@@ -185,14 +184,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"dns_zone_partner_id": {
 			Description:  "The ID of the SQL Managed Instance which will share the DNS zone. This is a prerequisite for creating an `azurerm_mssql_managed_instance_failover_group`. Setting this after creation forces a new resource to be created.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.AsGeneratedID(commonids.ParseSqlManagedInstanceIDInsensitively),
 		},
 
 		"hybrid_secondary_usage": {
 			Description:  "The hybrid secondary usage for disaster recovery of the SQL Managed Instance.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      managedinstances.HybridSecondaryUsageActive,
 			ValidateFunc: validation.StringInSlice(managedinstances.PossibleValuesForHybridSecondaryUsage(), false),
@@ -202,14 +201,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"general_purpose_v2_enabled": {
 			Description: "Whether the SQL Managed Instance should use the Next-gen General Purpose service tier.",
-			Type:        schema.TypeBool,
+			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     false,
 		},
 
 		"maintenance_configuration_name": {
 			Description: "The name of the Public Maintenance Configuration window to apply to the SQL Managed Instance.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Optional:    true,
 			Default:     "SQL_Default",
 			ValidateFunc: validation.Any(
@@ -222,7 +221,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"minimum_tls_version": {
 			Description: "The Minimum TLS Version.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Optional:    true,
 			Default:     "1.2",
 			ValidateFunc: validation.StringInSlice([]string{
@@ -232,7 +231,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"proxy_override": {
 			Description: "How the SQL Managed Instance will be accessed.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Optional:    true,
 			Default:     string(managedinstances.ManagedInstanceProxyOverrideRedirect),
 			ValidateFunc: validation.StringInSlice([]string{
@@ -243,7 +242,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"public_data_endpoint_enabled": {
 			Description: "Whether the public data endpoint is enabled.",
-			Type:        schema.TypeBool,
+			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     false,
 		},
@@ -272,7 +271,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"storage_iops": {
 			Description: "The storage IOPS for the SQL Managed Instance. This can only be specified when `general_purpose_v2_enabled` is `true`.",
-			Type:        schema.TypeInt,
+			Type:        pluginsdk.TypeInt,
 			Optional:    true,
 			// NOTE: O+C - Azure returns a calculated IOPS value for GPv2 instances when `storage_iops` is omitted.
 			Computed:     true,
@@ -281,7 +280,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"timezone_id": {
 			Description:  "The TimeZone ID that the SQL Managed Instance will be operating in.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
 			Default:      "UTC",
@@ -290,7 +289,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"zone_redundant_enabled": {
 			Description: "Whether the SQL Managed Instance is zone redundant.",
-			Type:        schema.TypeBool,
+			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     false,
 		},
@@ -303,12 +302,12 @@ func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"dns_zone": {
 			Description: "The DNS Zone where the SQL Managed Instance is located.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 		"fqdn": {
 			Description: "The fully qualified domain name of the Azure Managed SQL Instance.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 	}

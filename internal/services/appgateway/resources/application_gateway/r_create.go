@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/applicationgateways"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -102,7 +101,7 @@ func resourceApplicationGatewayCreate(d *pluginsdk.ResourceData, meta any) error
 			TrustedRootCertificates:       trustedRootCertificates,
 			CustomErrorConfigurations:     expandApplicationGatewayCustomErrorConfigurations(d.Get("custom_error_configuration").([]any)),
 			BackendAddressPools:           expandApplicationGatewayBackendAddressPools(d),
-			BackendHTTPSettingsCollection: expandApplicationGatewayBackendHTTPSettings(d.Get("backend_http_settings").(*schema.Set).List(), id.ID()),
+			BackendHTTPSettingsCollection: expandApplicationGatewayBackendHTTPSettings(d.Get("backend_http_settings").(*pluginsdk.Set).List(), id.ID()),
 			BackendSettingsCollection:     expandApplicationGatewayBackendSettings(d.Get("backend").([]any), id),
 			EnableHTTP2:                   pointer.To(http2Enabled),
 			FrontendIPConfigurations:      expandApplicationGatewayFrontendIPConfigurations(d, id.ID()),
@@ -110,9 +109,9 @@ func resourceApplicationGatewayCreate(d *pluginsdk.ResourceData, meta any) error
 			GatewayIPConfigurations:       gatewayIPConfigurations,
 			GlobalConfiguration:           globalConfiguration,
 			HTTPListeners:                 httpListeners,
-			Listeners:                     expandApplicationGatewayListeners(d.Get("listener").(*schema.Set).List(), id),
+			Listeners:                     expandApplicationGatewayListeners(d.Get("listener").(*pluginsdk.Set).List(), id),
 			PrivateLinkConfigurations:     expandApplicationGatewayPrivateLinkConfigurations(d),
-			Probes:                        expandApplicationGatewayProbes(d.Get("probe").(*schema.Set).List()),
+			Probes:                        expandApplicationGatewayProbes(d.Get("probe").(*pluginsdk.Set).List()),
 			RequestRoutingRules:           requestRoutingRules,
 			RoutingRules:                  expandApplicationGatewayRoutingRules(d.Get("routing_rule").(*pluginsdk.Set).List(), id),
 			RedirectConfigurations:        redirectConfigurations,
@@ -127,7 +126,7 @@ func resourceApplicationGatewayCreate(d *pluginsdk.ResourceData, meta any) error
 		},
 	}
 
-	zones := zones.ExpandUntyped(d.Get("zones").(*schema.Set).List())
+	zones := zones.ExpandUntyped(d.Get("zones").(*pluginsdk.Set).List())
 	if len(zones) > 0 {
 		gateway.Zones = &zones
 	}

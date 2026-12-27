@@ -132,7 +132,7 @@ func resourcePolicyDefinitionCreateUpdate(d *pluginsdk.ResourceData, meta any) e
 
 	id, err := parse.PolicyDefinitionID(*resp.ID)
 	if err != nil {
-		return fmt.Errorf("failed to flatten Policy Parameters %q: %+v", *resp.ID, err)
+		return fmt.Errorf("flattening Policy Parameters %q: %+v", *resp.ID, err)
 	}
 	d.SetId(id.Id)
 

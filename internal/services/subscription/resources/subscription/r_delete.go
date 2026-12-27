@@ -41,8 +41,12 @@ func resourceSubscriptionDelete(d *pluginsdk.ResourceData, meta any) error {
 
 	// Get subscription details for later
 	alias, err := aliasClient.AliasGet(ctx, *id)
-	if err != nil || alias.Model == nil || alias.Model.Properties == nil {
+	if err != nil {
 		return fmt.Errorf("could not read Alias %q for Subscription: %+v", id.AliasName, err)
+	}
+
+	if alias.Model == nil || alias.Model.Properties == nil {
+		return fmt.Errorf("could not read Alias %q for Subscription: `model` or `properties` was nil", id.AliasName)
 	}
 	subscriptionId := pointer.From(alias.Model.Properties.SubscriptionId)
 	locks.ByID(subscriptionId)
@@ -87,14 +91,14 @@ func resourceSubscriptionDelete(d *pluginsdk.ResourceData, meta any) error {
 		// TODO: support a Provider `features` flag to enable deleting a Subscription containing Resources
 		// This is a dangerous operation, and likely wants a similar default value as to that for Resource Groups
 		if _, err := aliasClient.SubscriptionCancel(ctx, subscriptionResourceId, opts); err != nil {
-			return fmt.Errorf("failed to cancel Subscription: %+v", err)
+			return fmt.Errorf("cancelling Subscription: %+v", err)
 		}
 
 		deadline, _ := ctx.Deadline()
 		deleteDeadline := time.Until(deadline)
 
 		if err := waitForSubscriptionStateToSettle(ctx, client, subscriptionResourceId, "Cancelled", deleteDeadline); err != nil {
-			return fmt.Errorf("failed to cancel Subscription %q (Alias %q): %+v", subscriptionId, id.AliasName, err)
+			return fmt.Errorf("cancelling Subscription %q (Alias %q): %+v", subscriptionId, id.AliasName, err)
 		}
 	} else {
 		log.Printf("[DEBUG] Skipping subscription %s cancellation due to feature flag.", *id)

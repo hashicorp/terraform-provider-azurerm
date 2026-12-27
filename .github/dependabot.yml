@@ -38,3 +38,20 @@ updates:
       go-tools:
         patterns:
           - "*"
+
+  # what the TeamCity config in .teamcity/pom.xml is built and tested with (kotlin, junit, the test runner). The TeamCity DSL is left alone
+  # as its version has to match the server, and kotlin only takes patch releases as the server compiles the config with its own kotlin.
+  - package-ecosystem: "maven"
+    directory: "/.teamcity"
+    schedule:
+      interval: "quarterly"
+    cooldown:
+      default-days: 7
+    groups:
+      teamcity-maven:
+        patterns:
+          - "*"
+    ignore:
+      - dependency-name: "org.jetbrains.teamcity:*"
+      - dependency-name: "org.jetbrains.kotlin:*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

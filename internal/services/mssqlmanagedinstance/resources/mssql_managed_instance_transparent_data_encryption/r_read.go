@@ -14,7 +14,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstanceencryptionprotectors"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	managedhsmclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/client"
 	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
@@ -85,7 +84,7 @@ func resourceMsSqlManagedInstanceTransparentDataEncryptionKeyVaultName(keyVaultU
 
 // If versionless KV key is used in config/state, suppress the diff with versioned key.
 // This is needed because backend API will return back a versioned key if it's given versionless one
-func diffSuppressKeyVaultVersionedKey(_, oldValue, newValue string, d *schema.ResourceData) bool {
+func diffSuppressKeyVaultVersionedKey(_, oldValue, newValue string, d *pluginsdk.ResourceData) bool {
 	if d == nil || !d.Get("auto_rotation_enabled").(bool) {
 		return false
 	}

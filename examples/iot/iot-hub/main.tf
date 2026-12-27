@@ -5,19 +5,13 @@ provider "azurerm" {
   features {}
 }
 
-module "naming" {
-  source  = "Azure/naming/azurerm"
-  version = "0.4.0"
-  prefix  = [var.prefix]
-}
-
 resource "azurerm_resource_group" "example" {
-  name     = module.naming.resource_group.name
+  name     = "example-iot-hub-rg"
   location = "westeurope"
 }
 
 resource "azurerm_iothub" "example" {
-  name                = module.naming.iothub.name
+  name                = "example-iot-hub"
   resource_group_name = azurerm_resource_group.example.name
   location            = azurerm_resource_group.example.location
   sku {

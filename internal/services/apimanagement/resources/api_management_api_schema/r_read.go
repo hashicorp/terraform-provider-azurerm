@@ -77,7 +77,7 @@ func convert2Str(rawVal any) (string, error) {
 	} else {
 		val, err := json.Marshal(rawVal)
 		if err != nil {
-			return "", fmt.Errorf("failed to marshal to json: %+v", err)
+			return "", fmt.Errorf("marshalling to json: %+v", err)
 		}
 		value = string(val)
 	}

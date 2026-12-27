@@ -53,7 +53,7 @@ func dataSourceManagedApplicationDefinitionRead(d *pluginsdk.ResourceData, meta 
 		if response.WasNotFound(resp.HttpResponse) {
 			return fmt.Errorf("%s was not found", id)
 		}
-		return fmt.Errorf("failed to read %s: %+v", id, err)
+		return fmt.Errorf("reading %s: %+v", id, err)
 	}
 	d.SetId(id.ID())
 

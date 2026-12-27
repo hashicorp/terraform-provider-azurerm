@@ -16,7 +16,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/batch/2024-07-01/pool"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	batchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -307,7 +306,7 @@ func validateBatchPoolCrossFieldRules(pool *pool.PoolProperties) error {
 	return nil
 }
 
-func containerRegistry() map[string]*schema.Schema {
+func containerRegistry() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"registry_server": {
 			Description:  "The container registry URL.",

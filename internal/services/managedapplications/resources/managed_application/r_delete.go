@@ -23,7 +23,7 @@ func resourceManagedApplicationDelete(d *pluginsdk.ResourceData, meta any) error
 	}
 
 	if err = client.DeleteThenPoll(ctx, *id); err != nil {
-		return fmt.Errorf("failed to delete %s: %+v", *id, err)
+		return fmt.Errorf("deleting %s: %+v", *id, err)
 	}
 
 	return nil

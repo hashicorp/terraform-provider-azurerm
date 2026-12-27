@@ -1,3 +1,28 @@
+## 5.16.0 (December 3, 2026)
+
+FEATURES:
+
+* **New Data Source**: `azurerm_machine_learning_registry` ([#32613](https://github.com/hashicorp/terraform-provider-azurerm/issues/32613))
+* **New List Resource**: `azurerm_machine_learning_registry` ([#32613](https://github.com/hashicorp/terraform-provider-azurerm/issues/32613))
+* **New Resource**: `azurerm_machine_learning_registry` ([#32613](https://github.com/hashicorp/terraform-provider-azurerm/issues/32613))
+
+ENHANCEMENTS:
+
+* dependencies: `go-azure-sdk` - update to `v0.20261120.1084759` ([#33927](https://github.com/hashicorp/terraform-provider-azurerm/issues/33927))
+* dependencies: `hashicorp/go-azure-helpers` - update to `v0.83.0` ([#33936](https://github.com/hashicorp/terraform-provider-azurerm/issues/33936))
+* dependencies: `hashicorp/terraform-plugin-sdk/v2` - update to `v2.41.1` ([#33936](https://github.com/hashicorp/terraform-provider-azurerm/issues/33936))
+* Data Source: `azurerm_data_factory` - export the `github_configuration.last_commit_id` property ([#33950](https://github.com/hashicorp/terraform-provider-azurerm/issues/33950))
+* `azurerm_data_factory` - add support for the `github_configuration.last_commit_id` property ([#33950](https://github.com/hashicorp/terraform-provider-azurerm/issues/33950))
+* `azurerm_public_ip_prefix` - add support for the `edge_zone` property ([#33272](https://github.com/hashicorp/terraform-provider-azurerm/issues/33272))
+* `azurerm_log_analytics_saved_search` - add support for updating the resource without recreating it ([#33981](https://github.com/hashicorp/terraform-provider-azurerm/issues/33981))
+* `azurerm_postgresql_flexible_server` - support the Dsv5, Dasv5, Dsv6, Dasv6, Esv5, Easv5, Esv6 and Easv6 SKUs, `E20ads_v5` and the isolated `E104is_v5`, `E112ias_v5`, `E192is_v6` and `E192ids_v6` SKUs for the `sku_name` property ([#33979](https://github.com/hashicorp/terraform-provider-azurerm/issues/33979))
+* `clients` - decouple collected clients from individual resources - build-time improvement only ([#34019](https://github.com/hashicorp/terraform-provider-azurerm/issues/34019))
+
+BUG FIXES:
+
+* Data Source: `azurerm_kubernetes_automatic_cluster` - fix parsing error when the API returns `private_cluster.private_dns_zone_id` as lowercase `system` or `none` ([#33907](https://github.com/hashicorp/terraform-provider-azurerm/issues/33907))
+* `azurerm_kubernetes_automatic_cluster` - fix parsing error when the API returns `private_cluster.private_dns_zone_id` as lowercase `system` or `none` ([#33907](https://github.com/hashicorp/terraform-provider-azurerm/issues/33907))
+
 ## 5.15.0 (November 23, 2026)
 
 FEATURES:

@@ -31,13 +31,8 @@ func resourceMachineLearningWorkspaceDelete(d *pluginsdk.ResourceData, meta any)
 		}
 	}
 
-	future, err := client.Delete(ctx, *id, options)
-	if err != nil {
-		return fmt.Errorf("deleting Machine Learning Workspace %q (Resource Group %q): %+v", id.WorkspaceName, id.ResourceGroupName, err)
-	}
-
-	if err := future.Poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("waiting for deletion of Machine Learning Workspace %q (Resource Group %q): %+v", id.WorkspaceName, id.ResourceGroupName, err)
+	if err := client.DeleteThenPoll(ctx, *id, options); err != nil {
+		return fmt.Errorf("deleting %s: %+v", *id, err)
 	}
 
 	return nil

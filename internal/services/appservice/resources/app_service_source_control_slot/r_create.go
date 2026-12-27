@@ -42,8 +42,12 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.GetConfigurationSlot(ctx, *id)
-				if err != nil || existing.Model == nil || existing.Model.Properties == nil {
+				if err != nil {
 					return fmt.Errorf("checking for existing Source Control configuration on %s: %+v", id, err)
+				}
+
+				if existing.Model == nil || existing.Model.Properties == nil {
+					return fmt.Errorf("checking for existing Source Control configuration on %s: `model` or `properties` was nil", id)
 				}
 				if pointer.From(existing.Model.Properties.ScmType) != webapps.ScmTypeNone {
 					return metadata.ResourceRequiresImport(r.ResourceType(), id)
@@ -64,8 +68,12 @@ func (r Resource) Create() sdk.ResourceFunc {
 				}
 			} else {
 				app, err := client.GetSlot(ctx, *id)
-				if err != nil || app.Model == nil || app.Model.Kind == nil {
+				if err != nil {
 					return fmt.Errorf("reading slot to determine O/S type for %s: %+v", id, err)
+				}
+
+				if app.Model == nil || app.Model.Kind == nil {
+					return fmt.Errorf("reading slot to determine O/S type for %s: `model` or `kind` was nil", id)
 				}
 
 				usesLinux := false

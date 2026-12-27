@@ -54,7 +54,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				},
 			}
 
-			if _, err := client.CreateOrUpdate(ctx, id, catalogProperties); err != nil {
+			if err := client.CreateOrUpdateThenPoll(ctx, id, catalogProperties); err != nil {
 				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 

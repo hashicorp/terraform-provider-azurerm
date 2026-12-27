@@ -18,7 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceVirtualNetworkDnsServersCreate(d *pluginsdk.ResourceData, meta any) error {
+func resourceVirtualNetworkDnsServersCreate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - a setting of the virtual network, with nothing of its own
 	client := networkclient.From(meta).VirtualNetworks
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()

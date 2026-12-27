@@ -17,7 +17,7 @@ import (
 	devices "github.com/jackofallops/kermit/sdk/iothub/2022-04-30-preview/iothub" // azignore:AZG010 - package name does not match its path
 )
 
-func resourceIotHubFallbackRouteCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
+func resourceIotHubFallbackRouteCreateUpdate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - every IoT Hub has a fallback route, this sets it
 	client := iothubclient.From(meta).ResourceClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)

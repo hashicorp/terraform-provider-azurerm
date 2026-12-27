@@ -22,16 +22,10 @@ func resourceAksInferenceClusterDelete(d *pluginsdk.ResourceData, meta any) erro
 		return err
 	}
 
-	future, err := client.ComputeDelete(ctx, *id, machinelearningcomputes.ComputeDeleteOperationOptions{
+	if err := client.ComputeDeleteThenPoll(ctx, *id, machinelearningcomputes.ComputeDeleteOperationOptions{
 		UnderlyingResourceAction: pointer.To(machinelearningcomputes.UnderlyingResourceActionDetach),
-	})
-	if err != nil {
-		return fmt.Errorf("deleting Inference Cluster %q in workspace %q (Resource Group %q): %+v",
-			id.ComputeName, id.WorkspaceName, id.ResourceGroupName, err)
-	}
-	if err := future.Poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("waiting for deletion of Inference Cluster %q in workspace %q (Resource Group %q): %+v",
-			id.ComputeName, id.WorkspaceName, id.ResourceGroupName, err)
+	}); err != nil {
+		return fmt.Errorf("deleting %s: %+v", *id, err)
 	}
 	return nil
 }

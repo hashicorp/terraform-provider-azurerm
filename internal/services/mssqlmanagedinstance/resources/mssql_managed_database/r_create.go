@@ -44,8 +44,12 @@ func (r Resource) Create() sdk.ResourceFunc {
 				managedInstanceId.ResourceGroupName, managedInstanceId.ManagedInstanceName, model.Name)
 
 			managedInstance, err := instancesClient.Get(ctx, *managedInstanceId, managedinstances.GetOperationOptions{})
-			if err != nil || managedInstance.Model == nil || managedInstance.Model.Location == "" {
+			if err != nil {
 				return fmt.Errorf("checking for existence and region of Managed Instance for %s: %+v", id, err)
+			}
+
+			if managedInstance.Model == nil || managedInstance.Model.Location == "" {
+				return fmt.Errorf("checking for existence and region of Managed Instance for %s: `model` was nil or `location` was empty", id)
 			}
 
 			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {

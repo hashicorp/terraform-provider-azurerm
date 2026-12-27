@@ -40,7 +40,7 @@ func SetIDAndIdentityCallback(client any, id resourceids.ResourceId, d *pluginsd
 	return setIDCallback(client, id, d, true, pluginsdk.ResourceTypeForIdentityDefault)
 }
 
-func SetIDAndIdentityWithTypeCallback(client any, id resourceids.ResourceId, d *pluginsdk.ResourceData, identityType pluginsdk.ResourceTypeForIdentity) func() error {
+func SetIDAndIdentityWithTypeCallback(client any, id resourceids.ResourceId, d *pluginsdk.ResourceData, identityType pluginsdk.ResourceTypeForIdentity) func() error { //nolint:deadcode // kept for resources to use
 	return setIDCallback(client, id, d, true, identityType)
 }
 

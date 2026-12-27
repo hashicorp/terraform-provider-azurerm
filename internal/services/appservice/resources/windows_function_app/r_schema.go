@@ -357,8 +357,12 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 				var currentTierIsDynamic, newTierIsDynamic, newTierIsBasic bool
 
 				newPlan, err := client.Get(ctx, *newPlanId)
-				if err != nil || newPlan.Model == nil {
+				if err != nil {
 					return fmt.Errorf("could not read new Service Plan to check tier %s: %+v", newPlanId, err)
+				}
+
+				if newPlan.Model == nil {
+					return fmt.Errorf("could not read new Service Plan to check tier %s: `model` was nil", newPlanId)
 				}
 				if planSku := newPlan.Model.Sku; planSku != nil {
 					if tier := planSku.Tier; tier != nil {
@@ -387,8 +391,12 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 					}
 
 					currentPlan, err := client.Get(ctx, *currentPlanId)
-					if err != nil || currentPlan.Model == nil {
+					if err != nil {
 						return fmt.Errorf("could not read current Service Plan to check tier %s: %+v", currentPlanId, err)
+					}
+
+					if currentPlan.Model == nil {
+						return fmt.Errorf("could not read current Service Plan to check tier %s: `model` was nil", currentPlanId)
 					}
 
 					if planSku := currentPlan.Model.Sku; planSku != nil {

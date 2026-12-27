@@ -23,7 +23,7 @@ func resourceLogAnalyticsDataSourceWindowsPerformanceCounterDelete(d *pluginsdk.
 	}
 
 	if _, err := client.Delete(ctx, *id); err != nil {
-		return fmt.Errorf("failed to delete Windows Performance Counter %s: %+v", *id, err)
+		return fmt.Errorf("deleting Windows Performance Counter %s: %+v", *id, err)
 	}
 
 	return nil

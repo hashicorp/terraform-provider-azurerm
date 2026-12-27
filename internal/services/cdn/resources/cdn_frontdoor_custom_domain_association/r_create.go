@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceCdnFrontDoorCustomDomainAssociationCreate(d *pluginsdk.ResourceData, meta any) error {
+func resourceCdnFrontDoorCustomDomainAssociationCreate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - links existing routes to a custom domain, with nothing of its own
 	client := cdnclient.From(meta).AFDCustomDomainsClient
 
 	ctx, cancel := timeouts.ForCreate(meta, d)

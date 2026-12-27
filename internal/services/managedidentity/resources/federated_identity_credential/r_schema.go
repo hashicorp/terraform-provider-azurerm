@@ -11,12 +11,14 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name of this Federated Identity Credential.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 
 		"user_assigned_identity_id": {
+			Description:  "The ID of the User Assigned Identity for this Federated Identity Credential.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -24,22 +26,25 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"audience": {
-			Type:     pluginsdk.TypeList,
-			Required: true,
-			MaxItems: 1,
+			Description: "The audience for this Federated Identity Credential.",
+			Type:        pluginsdk.TypeList,
+			Required:    true,
+			MaxItems:    1,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},
 
 		"issuer": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The issuer of this Federated Identity Credential.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 		},
 
 		"subject": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The subject for this Federated Identity Credential.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 		},
 	}
 }

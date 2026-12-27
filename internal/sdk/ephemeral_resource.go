@@ -19,20 +19,20 @@ type EphemeralResource interface {
 }
 
 // EphemeralResourceWithClose extends the base interface for resources that have/need a Close() method
-type EphemeralResourceWithClose interface {
+type EphemeralResourceWithClose interface { //nolint:deadcode // kept for resources to implement
 	EphemeralResource
 
 	ephemeral.EphemeralResourceWithClose
 }
 
 // EphemeralResourceWithRenew extends the base interface for resources that have/need a Renew() method
-type EphemeralResourceWithRenew interface {
+type EphemeralResourceWithRenew interface { //nolint:deadcode // kept for resources to implement
 	EphemeralResource
 
 	ephemeral.EphemeralResourceWithRenew
 }
 
-type EphemeralResourceWithConfigurationValidation interface {
+type EphemeralResourceWithConfigurationValidation interface { //nolint:deadcode // kept for resources to implement
 	EphemeralResource
 
 	ephemeral.EphemeralResourceWithConfigValidators

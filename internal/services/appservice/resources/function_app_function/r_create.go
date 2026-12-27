@@ -53,7 +53,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			var confJSON any
 			if err = json.Unmarshal([]byte(appFunction.ConfigJSON), &confJSON); err != nil {
-				return fmt.Errorf("error preparing config data to send: %+v", err)
+				return fmt.Errorf("preparing config data to send: %+v", err)
 			}
 
 			fnEnvelope := webapps.FunctionEnvelope{

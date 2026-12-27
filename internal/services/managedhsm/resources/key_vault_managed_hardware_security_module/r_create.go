@@ -88,8 +88,12 @@ func resourceArmKeyVaultManagedHardwareSecurityModuleCreate(d *pluginsdk.Resourc
 	if ok := d.HasChange("security_domain_key_vault_certificate_ids"); ok {
 		// get hsm uri
 		resp, err := client.ManagedHsmClient.Get(ctx, id)
-		if err != nil || resp.Model == nil || resp.Model.Properties == nil || resp.Model.Properties.HsmUri == nil {
+		if err != nil {
 			return fmt.Errorf("got nil HSMUri for %s: %+v", id, err)
+		}
+
+		if resp.Model == nil || resp.Model.Properties == nil || resp.Model.Properties.HsmUri == nil {
+			return fmt.Errorf("got nil HSMUri for %s: `model`, `properties` or `hsmUri` was nil", id)
 		}
 
 		keyVaultClient := keyvaultclient.From(meta).ManagementClient

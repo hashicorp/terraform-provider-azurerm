@@ -12,16 +12,6 @@ import (
 
 //go:generate go run ../../../../tools/generator-tests resourceidentity -resource-name data_protection_backup_instance_data_lake_storage -service-package-name dataprotection -properties "name" -compare-values "subscription_id:data_protection_backup_vault_id,resource_group_name:data_protection_backup_vault_id,backup_vault_name:data_protection_backup_vault_id"
 
-type BackupDatasourceParameters struct {
-	IncludedNamespaces          []string `tfschema:"included_namespaces"`
-	IncludedResourceTypes       []string `tfschema:"included_resource_types"`
-	ExcludedNamespaces          []string `tfschema:"excluded_namespaces"`
-	ExcludedResourceTypes       []string `tfschema:"excluded_resource_types"`
-	LabelSelectors              []string `tfschema:"label_selectors"`
-	VolumeSnapshotEnabled       bool     `tfschema:"volume_snapshot_enabled"`
-	ClusterScopeResourceEnabled bool     `tfschema:"cluster_scoped_resources_enabled"`
-}
-
 type Resource struct{}
 
 var (

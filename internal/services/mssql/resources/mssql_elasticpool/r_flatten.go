@@ -8,6 +8,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/maintenance/2023-04-01/publicmaintenanceconfigurations"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/elasticpools"
@@ -18,7 +19,7 @@ func resourceMssqlElasticPoolSetFlatten(d *pluginsdk.ResourceData, id *commonids
 	if model != nil {
 		d.Set("name", model.Name)
 		d.Set("resource_group_name", id.ResourceGroupName)
-		d.Set("location", model.Location)
+		d.Set("location", location.Normalize(model.Location))
 		d.Set("server_name", id.ServerName)
 
 		if err := d.Set("sku", flattenMsSqlElasticPoolSku(model.Sku)); err != nil {
