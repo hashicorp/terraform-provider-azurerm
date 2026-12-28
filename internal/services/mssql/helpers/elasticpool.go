@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"math"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -390,7 +391,7 @@ func GetVCoreCapacityErrorMsg(s Sku) string {
 
 func GetDTUNotValidSizeErrorMsg(s Sku) string {
 	m := SupportedDTUMaxGBValues
-	stub := fmt.Sprintf("'max_size_gb'(%d) is not a valid value for service tier '%s', 'max_size_gb' must have a value of ", int(s.MaxSizeGb), s.Tier)
+	stub := fmt.Sprintf("'max_size_gb'(%s) is not a valid value for service tier '%s', 'max_size_gb' must have a value of ", strconv.FormatFloat(s.MaxSizeGb, 'f', -1, 64), s.Tier)
 	return BuildErrorString(stub, m) + " GB"
 }
 
@@ -437,7 +438,7 @@ func DoDTUSKUValidation(s Sku) error {
 	} else {
 		// All other DTU based SKUs
 		if s.MaxSizeGb != math.Trunc(s.MaxSizeGb) {
-			return fmt.Errorf("service tier '%s' must have a whole number 'max_size_gb', got %g GB", s.Tier, s.MaxSizeGb)
+			return errors.New(GetDTUNotValidSizeErrorMsg(s))
 		}
 
 		if s.MaxSizeGb > s.MaxAllowedGB {
