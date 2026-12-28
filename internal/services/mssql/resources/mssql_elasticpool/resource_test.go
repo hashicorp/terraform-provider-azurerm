@@ -86,6 +86,18 @@ func TestAccMsSqlElasticPool_standardDTU(t *testing.T) {
 	})
 }
 
+func TestAccMsSqlElasticPool_standardDTUFractionalMaxSizeGBError(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_mssql_elasticpool", "test")
+	r := MssqlElasticpoolResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config:      r.templateDTU(data, "StandardPool", "Standard", 50, 50.5, 0, 50, false, ""),
+			ExpectError: regexp.MustCompile(`service tier 'Standard' must have a whole number 'max_size_gb', got 50.5 GB`),
+		},
+	})
+}
+
 func TestAccMsSqlElasticPool_premiumDTUZoneRedundant(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_mssql_elasticpool", "test")
 	r := MssqlElasticpoolResource{}

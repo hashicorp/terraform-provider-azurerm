@@ -436,6 +436,10 @@ func DoDTUSKUValidation(s Sku) error {
 		}
 	} else {
 		// All other DTU based SKUs
+		if s.MaxSizeGb != math.Trunc(s.MaxSizeGb) {
+			return fmt.Errorf("service tier '%s' must have a whole number 'max_size_gb', got %g GB", s.Tier, s.MaxSizeGb)
+		}
+
 		if s.MaxSizeGb > s.MaxAllowedGB {
 			return fmt.Errorf("service tier '%s' with a 'capacity' of %d must have a 'max_size_gb' no greater than %d GB, got %d GB", s.Tier, s.Capacity, int(s.MaxAllowedGB), int(s.MaxSizeGb))
 		}
