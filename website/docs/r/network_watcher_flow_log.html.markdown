@@ -21,8 +21,9 @@ resource "azurerm_resource_group" "example" {
   location = "West Europe"
 }
 
-resource "azurerm_network_security_group" "test" {
-  name                = "acctestnsg"
+resource "azurerm_virtual_network" "test" {
+  name                = "example-network"
+  address_space       = ["10.0.0.0/16"]
   location            = azurerm_resource_group.example.location
   resource_group_name = azurerm_resource_group.example.name
 }
@@ -56,9 +57,11 @@ resource "azurerm_network_watcher_flow_log" "test" {
   resource_group_name  = azurerm_resource_group.example.name
   name                 = "example-log"
 
-  target_resource_id = azurerm_network_security_group.test.id
+  target_resource_id = azurerm_virtual_network.test.id
   storage_account_id = azurerm_storage_account.test.id
   enabled            = true
+  filtering_criteria = "Protocol=TCP && DstPort=443"
+  record_types       = ["B", "E"]
 
   retention_policy {
     enabled = true
@@ -97,7 +100,13 @@ The following arguments are supported:
 
 ---
 
+* `filtering_criteria` - (Optional) An expression specifying which traffic to record in the flow log, for example `Protocol=TCP && DstPort=443`. The maximum length is 1000 characters. If omitted or set to an empty string, traffic is not filtered by an expression.
+
+~> **Note:** Filtering expressions support `Direction`, `SrcIP`, `DstIP`, `SrcPort`, `DstPort`, `Protocol`, `Encryption` and `Action` (`Allow` or `Deny`), with `=` and `!=` comparisons and `&&` and `||` logical operators. Fields and values are case-insensitive and support comma-separated values. `&&` is evaluated before `||`. Parentheses are not supported. See the [Azure filtering documentation](https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-filtering) for syntax and the [Azure API reference](https://learn.microsoft.com/dotnet/api/azure.resourcemanager.network.flowlogdata.enabledfilteringcriteria) for supported fields.
+
 * `location` - (Optional) The location where the Network Watcher Flow Log resides. Changing this forces a new resource to be created. Defaults to the `location` of the Network Watcher.
+
+* `record_types` - (Optional) A set of flow record types to capture. Possible values are `B` (Begin), `C` (Continuing), `E` (End) and `D` (Deny). If omitted or set to an empty set, record types are not filtered. This can be configured independently of `filtering_criteria`.
 
 * `traffic_analytics` - (Optional) A `traffic_analytics` block as defined below.
 

@@ -5,6 +5,7 @@ package network_watcher_flow_log
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
@@ -29,6 +30,20 @@ func resourceNetworkWatcherFlowLogFlatten(d *pluginsdk.ResourceData, id *flowlog
 			}
 
 			d.Set("enabled", props.Enabled)
+
+			if err := d.Set("filtering_criteria", pointer.From(props.EnabledFilteringCriteria)); err != nil {
+				return fmt.Errorf("setting `filtering_criteria`: %+v", err)
+			}
+
+			recordTypes := make([]string, 0)
+			if value := pointer.From(props.RecordTypes); value != "" {
+				for recordType := range strings.SplitSeq(value, ",") {
+					recordTypes = append(recordTypes, strings.TrimSpace(recordType))
+				}
+			}
+			if err := d.Set("record_types", recordTypes); err != nil {
+				return fmt.Errorf("setting `record_types`: %+v", err)
+			}
 
 			version := 0
 			if format := props.Format; format != nil {
