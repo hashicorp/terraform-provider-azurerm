@@ -316,6 +316,17 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 		}
 	}
 
+	if d.HasChange("key_vault_key_id") {
+		updateParameters := cosmosdb.DatabaseAccountUpdateParameters{
+			Properties: &cosmosdb.DatabaseAccountUpdateProperties{
+				KeyVaultKeyUri: pointer.To(d.Get("key_vault_key_id").(string)),
+			},
+		}
+		if err := resourceCosmosDbAccountApiUpdate(client, ctx, *id, updateParameters); err != nil {
+			return fmt.Errorf("updating `key_vault_key_id` for %s: %+v", id, err)
+		}
+	}
+
 	if existing.Model.Properties.Capabilities != nil {
 		if d.HasChange("capabilities") {
 			updateParameters := cosmosdb.DatabaseAccountUpdateParameters{

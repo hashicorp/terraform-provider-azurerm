@@ -165,7 +165,6 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 			Description:  "A versionless Key Vault Key ID for CMK encryption.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
-			ForceNew:     true,
 			ValidateFunc: keyvault.ValidateNestedItemID(keyvault.VersionTypeVersionless, keyvault.NestedItemTypeKey),
 		},
 
