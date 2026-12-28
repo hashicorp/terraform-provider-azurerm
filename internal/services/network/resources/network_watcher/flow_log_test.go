@@ -29,9 +29,222 @@ func testAccNetworkWatcherFlowLog_basic(t *testing.T) {
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("filtering_criteria").HasValue(""),
+				check.That(data.ResourceName).Key("record_types.#").HasValue("0"),
 			),
 		},
 		data.ImportStep(),
+	})
+}
+
+func testAccNetworkWatcherFlowLog_filtering(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_network_watcher_flow_log", "test")
+	r := NetworkWatcherFlowLogResource{}
+
+	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.filtering(data, `filtering_criteria = "SrcIP!=158.255.7.153 || DstPort=56891"`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("filtering_criteria").HasValue("SrcIP!=158.255.7.153 || DstPort=56891"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.filtering(data, `filtering_criteria = "action=deny || protocol=UDP && dstPort=80,90-200"`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("filtering_criteria").HasValue("action=deny || protocol=UDP && dstPort=80,90-200"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.basic(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("filtering_criteria").HasValue(""),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.filtering(data, `filtering_criteria = "Protocol=TCP && DstPort=443"`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("filtering_criteria").HasValue("Protocol=TCP && DstPort=443"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.filtering(data, `filtering_criteria = ""`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("filtering_criteria").HasValue(""),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config:   r.basic(data),
+			PlanOnly: true,
+		},
+	})
+}
+
+func testAccNetworkWatcherFlowLog_recordTypes(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_network_watcher_flow_log", "test")
+	r := NetworkWatcherFlowLogResource{}
+
+	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.filtering(data, `record_types = ["B", "E"]`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("record_types.#").HasValue("2"),
+				check.That(data.ResourceName).Key(fmt.Sprintf("record_types.%d", pluginsdk.HashString("B"))).HasValue("B"),
+				check.That(data.ResourceName).Key(fmt.Sprintf("record_types.%d", pluginsdk.HashString("E"))).HasValue("E"),
+				check.That(data.ResourceName).Key("filtering_criteria").HasValue(""),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config:   r.filtering(data, `record_types = ["E", "B"]`),
+			PlanOnly: true,
+		},
+		{
+			Config: r.filtering(data, `record_types = ["D"]`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("record_types.#").HasValue("1"),
+				check.That(data.ResourceName).Key(fmt.Sprintf("record_types.%d", pluginsdk.HashString("D"))).HasValue("D"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.basic(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("record_types.#").HasValue("0"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.filtering(data, `record_types = ["B", "C", "E", "D"]`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("record_types.#").HasValue("4"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.filtering(data, `record_types = []`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("record_types.#").HasValue("0"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config:   r.basic(data),
+			PlanOnly: true,
+		},
+	})
+}
+
+func testAccNetworkWatcherFlowLog_filteringCombined(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_network_watcher_flow_log", "test")
+	r := NetworkWatcherFlowLogResource{}
+
+	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.filtering(data, `
+  filtering_criteria = "Protocol=TCP && DstPort=443"
+  record_types       = ["B", "E"]
+`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("filtering_criteria").HasValue("Protocol=TCP && DstPort=443"),
+				check.That(data.ResourceName).Key("record_types.#").HasValue("2"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.filtering(data, `
+  filtering_criteria = "Protocol=UDP && DstPort=53"
+  record_types       = ["B", "E"]
+`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("filtering_criteria").HasValue("Protocol=UDP && DstPort=53"),
+				check.That(data.ResourceName).Key("record_types.#").HasValue("2"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.filtering(data, `
+  filtering_criteria = "Protocol=UDP && DstPort=53"
+  record_types       = ["C"]
+`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("filtering_criteria").HasValue("Protocol=UDP && DstPort=53"),
+				check.That(data.ResourceName).Key("record_types.#").HasValue("1"),
+				check.That(data.ResourceName).Key(fmt.Sprintf("record_types.%d", pluginsdk.HashString("C"))).HasValue("C"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.filtering(data, `record_types = ["C"]`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("filtering_criteria").HasValue(""),
+				check.That(data.ResourceName).Key("record_types.#").HasValue("1"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.basic(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("filtering_criteria").HasValue(""),
+				check.That(data.ResourceName).Key("record_types.#").HasValue("0"),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
+func testAccNetworkWatcherFlowLog_filteringEmpty(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_network_watcher_flow_log", "test")
+	r := NetworkWatcherFlowLogResource{}
+	emptyConfig := r.filtering(data, `
+  filtering_criteria = ""
+  record_types       = []
+`)
+
+	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
+		{
+			Config: emptyConfig,
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("filtering_criteria").HasValue(""),
+				check.That(data.ResourceName).Key("record_types.#").HasValue("0"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config:   r.basic(data),
+			PlanOnly: true,
+		},
+		{
+			Config:   emptyConfig,
+			PlanOnly: true,
+		},
+		{
+			Config: r.filtering(data, `
+  filtering_criteria = null
+  record_types       = null
+`),
+			PlanOnly: true,
+		},
 	})
 }
 
@@ -432,6 +645,32 @@ resource "azurerm_network_watcher_flow_log" "test" {
   }
 }
 `, r.template(data), data.RandomInteger)
+}
+
+func (r NetworkWatcherFlowLogResource) filtering(data acceptance.TestData, filteringConfig string) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+%s
+
+resource "azurerm_network_watcher_flow_log" "test" {
+  network_watcher_name = azurerm_network_watcher.test.name
+  resource_group_name  = azurerm_resource_group.test.name
+  name                 = "flowlog-%d"
+
+  target_resource_id = azurerm_virtual_network.test.id
+  storage_account_id = azurerm_storage_account.test.id
+  enabled            = true
+  %s
+
+  retention_policy {
+    enabled = false
+    days    = 0
+  }
+}
+`, r.template(data), data.RandomInteger, filteringConfig)
 }
 
 func (r NetworkWatcherFlowLogResource) basicIgnoreUnmanaged(data acceptance.TestData) string {

@@ -60,6 +60,29 @@ func networkWatcherFlowLogSchema() map[string]*pluginsdk.Schema {
 			Required:    true,
 		},
 
+		"filtering_criteria": {
+			Description:  "An expression specifying which traffic to record in the flow log.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ValidateFunc: validation.StringLenBetween(0, 1000),
+		},
+
+		"record_types": {
+			Description: "The flow record types to capture.",
+			Type:        pluginsdk.TypeSet,
+			Optional:    true,
+			MaxItems:    4,
+			Elem: &pluginsdk.Schema{
+				Type: pluginsdk.TypeString,
+				ValidateFunc: validation.StringInSlice([]string{
+					"B",
+					"C",
+					"E",
+					"D",
+				}, false),
+			},
+		},
+
 		"retention_policy": {
 			Type:     pluginsdk.TypeList,
 			Required: true,

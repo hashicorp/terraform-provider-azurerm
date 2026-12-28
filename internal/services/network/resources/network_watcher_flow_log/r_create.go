@@ -5,6 +5,8 @@ package network_watcher_flow_log
 
 import (
 	"fmt"
+	"slices"
+	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
@@ -73,6 +75,14 @@ func resourceNetworkWatcherFlowLogCreate(d *pluginsdk.ResourceData, meta any) er
 		Tags: tags.Expand(d.Get("tags").(map[string]any)),
 	}
 
+	if criteria, ok := d.GetOk("filtering_criteria"); ok {
+		parameters.Properties.EnabledFilteringCriteria = pointer.To(criteria.(string))
+	}
+
+	if recordTypes, ok := d.GetOk("record_types"); ok {
+		parameters.Properties.RecordTypes = pointer.To(expandNetworkWatcherFlowLogRecordTypes(recordTypes.(*pluginsdk.Set)))
+	}
+
 	if _, ok := d.GetOk("traffic_analytics"); ok {
 		parameters.Properties.FlowAnalyticsConfiguration = expandNetworkWatcherFlowLogTrafficAnalytics(d)
 	}
@@ -93,6 +103,13 @@ func resourceNetworkWatcherFlowLogCreate(d *pluginsdk.ResourceData, meta any) er
 	}
 
 	return resourceNetworkWatcherFlowLogRead(d, meta)
+}
+
+func expandNetworkWatcherFlowLogRecordTypes(input *pluginsdk.Set) string {
+	recordTypes := *pluginsdk.ExpandStringSlice(input.List())
+	slices.Sort(recordTypes)
+
+	return strings.Join(recordTypes, ",")
 }
 
 func expandNetworkWatcherFlowLogRetentionPolicy(input []any) *flowlogs.RetentionPolicyParameters {
