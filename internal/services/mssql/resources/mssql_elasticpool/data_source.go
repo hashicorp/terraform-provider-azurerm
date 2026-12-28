@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
@@ -160,8 +161,9 @@ func dataSourceMsSqlElasticpoolRead(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		if props := model.Properties; props != nil {
-			d.Set("max_size_gb", float64(*props.MaxSizeBytes/int64(1073741824)))
-			d.Set("max_size_bytes", props.MaxSizeBytes)
+			maxSizeBytes := pointer.From(props.MaxSizeBytes)
+			d.Set("max_size_gb", float64(maxSizeBytes)/1073741824)
+			d.Set("max_size_bytes", maxSizeBytes)
 			d.Set("zone_redundant", props.ZoneRedundant)
 
 			licenseType := ""

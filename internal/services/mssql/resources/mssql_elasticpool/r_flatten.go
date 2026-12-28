@@ -32,8 +32,10 @@ func resourceMssqlElasticPoolSetFlatten(d *pluginsdk.ResourceData, id *commonids
 				enclaveType = pointer.FromEnum(v)
 			}
 			d.Set("enclave_type", enclaveType)
-			d.Set("max_size_gb", pointer.To(float64(*props.MaxSizeBytes)/1073741824))
-			d.Set("max_size_bytes", pointer.To(props.MaxSizeBytes))
+
+			maxSizeBytes := pointer.From(props.MaxSizeBytes)
+			d.Set("max_size_gb", float64(maxSizeBytes)/1073741824)
+			d.Set("max_size_bytes", maxSizeBytes)
 			d.Set("zone_redundant", pointer.From(props.ZoneRedundant))
 
 			licenseType := string(elasticpools.ElasticPoolLicenseTypeLicenseIncluded)
@@ -47,11 +49,15 @@ func resourceMssqlElasticPoolSetFlatten(d *pluginsdk.ResourceData, id *commonids
 				return fmt.Errorf("setting `per_database_settings`: %+v", err)
 			}
 
-			maintenanceConfigId, err := publicmaintenanceconfigurations.ParsePublicMaintenanceConfigurationIDInsensitively(*props.MaintenanceConfigurationId)
-			if err != nil {
-				return err
+			maintenanceConfigurationName := ""
+			if props.MaintenanceConfigurationId != nil {
+				maintenanceConfigId, err := publicmaintenanceconfigurations.ParsePublicMaintenanceConfigurationIDInsensitively(*props.MaintenanceConfigurationId)
+				if err != nil {
+					return err
+				}
+				maintenanceConfigurationName = maintenanceConfigId.PublicMaintenanceConfigurationName
 			}
-			d.Set("maintenance_configuration_name", maintenanceConfigId.PublicMaintenanceConfigurationName)
+			d.Set("maintenance_configuration_name", maintenanceConfigurationName)
 		}
 
 		if err := tags.FlattenAndSet(d, model.Tags); err != nil {
@@ -89,6 +95,10 @@ func flattenMsSqlElasticPoolSku(input *elasticpools.Sku) []any {
 }
 
 func flattenMsSqlElasticPoolPerDatabaseSettings(resp *elasticpools.ElasticPoolPerDatabaseSettings) []any {
+	if resp == nil {
+		return []any{}
+	}
+
 	perDatabaseSettings := map[string]any{}
 
 	if minCapacity := resp.MinCapacity; minCapacity != nil {
