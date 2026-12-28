@@ -4,7 +4,6 @@
 package data_protection_backup_vault_resource_guard_association_test
 
 import (
-	"context"
 	"regexp"
 	"strconv"
 	"testing"
@@ -14,7 +13,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/querycheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 )
 
 func TestAccDataProtectionBackupVaultResourceGuardAssociation_listByBackupVaultID(t *testing.T) {
@@ -22,11 +20,10 @@ func TestAccDataProtectionBackupVaultResourceGuardAssociation_listByBackupVaultI
 	r := DataProtectionBackupVaultResourceGuardAssociationResource{}
 	listResourceAddress := "azurerm_data_protection_backup_vault_resource_guard_association.list"
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		Steps: []resource.TestStep{
 			{
 				Config: r.basic(data),

@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dns/2018-05-01/recordsets"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func TestResourceDnsRecordImporter_DifferentRecordTypes(t *testing.T) {
@@ -81,7 +81,7 @@ func TestResourceDnsRecordImporter_DifferentRecordTypes(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			d := schema.TestResourceDataRaw(t, map[string]*schema.Schema{}, map[string]any{})
+			d := (&pluginsdk.Resource{Schema: map[string]*pluginsdk.Schema{}}).TestResourceData()
 			d.SetId(tt.idPath)
 
 			result, err := ResourceDnsRecordImporter(tt.recordType)(nil, d, nil)

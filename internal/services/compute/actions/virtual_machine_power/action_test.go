@@ -4,14 +4,12 @@
 package virtual_machine_power_test
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 )
 
 type VirtualMachinePowerAction struct{}
@@ -20,8 +18,7 @@ func TestAccVirtualMachinePowerAction_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_virtual_machine_power", "test")
 	a := VirtualMachinePowerAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
@@ -38,8 +35,7 @@ func TestAccVirtualMachinePowerAction_tryTurningItOffAndOnAgain(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_virtual_machine_power", "test")
 	a := VirtualMachinePowerAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},

@@ -87,7 +87,7 @@ func (td TestData) CheckWithClientForResource(check ClientCheckFunc, resourceNam
 			if err != nil {
 				return fmt.Errorf("building client: %+v", err)
 			}
-			return check(client.StopContext, client, rs.Primary)
+			return check(client.ClientStopContext(), client, rs.Primary)
 		},
 	)
 }
@@ -101,7 +101,7 @@ func (td TestData) CheckWithClientWithoutResource(check ClientCheckFunc) resourc
 			if err != nil {
 				return fmt.Errorf("building client: %+v", err)
 			}
-			return check(client.StopContext, client, nil)
+			return check(client.ClientStopContext(), client, nil)
 		},
 	)
 }

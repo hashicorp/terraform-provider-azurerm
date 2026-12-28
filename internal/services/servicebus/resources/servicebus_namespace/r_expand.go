@@ -12,7 +12,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/namespaces"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -59,7 +58,7 @@ func expandSystemAndUserAssignedMap(input []any) (*identity.SystemAndUserAssigne
 			identityType = identity.TypeUserAssigned
 		}
 
-		identityIdsRaw := raw["identity_ids"].(*schema.Set).List()
+		identityIdsRaw := raw["identity_ids"].(*pluginsdk.Set).List()
 		for _, v := range identityIdsRaw {
 			identityIds[v.(string)] = identity.UserAssignedIdentityDetails{
 				// intentionally empty since the expand shouldn't send these values

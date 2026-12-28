@@ -5,19 +5,13 @@ provider "azurerm" {
   features {}
 }
 
-module "naming" {
-  source  = "Azure/naming/azurerm"
-  version = "0.4.0"
-  prefix  = [var.prefix]
-}
-
 resource "azurerm_resource_group" "example" {
-  name     = module.naming.resource_group.name
+  name     = "example-iot-hub-dps-rg"
   location = "westeurope"
 }
 
 resource "azurerm_iothub_dps" "example" {
-  name                          = module.naming.iothub_dps.name
+  name                          = "example-iot-hub-dps"
   resource_group_name           = azurerm_resource_group.example.name
   location                      = azurerm_resource_group.example.location
   allocation_policy             = "Hashed"

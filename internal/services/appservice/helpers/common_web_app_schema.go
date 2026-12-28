@@ -10,7 +10,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -648,7 +647,7 @@ func ApplicationLogSchema() *pluginsdk.Schema {
 		Type:     pluginsdk.TypeList,
 		Optional: true,
 		MaxItems: 1,
-		DiffSuppressFunc: func(k, _, _ string, d *schema.ResourceData) bool {
+		DiffSuppressFunc: func(k, _, _ string, d *pluginsdk.ResourceData) bool {
 			stateLogs, planLogs := d.GetChange("logs.0.application_logs")
 			if stateLogs == nil || planLogs == nil {
 				return false

@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/edgezones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationrecoveryplans"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
@@ -74,7 +73,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 // we do not split action into three different schema because all actions should keep the order from user.
 func replicationRecoveryPlanActionSchema() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Schema: map[string]*schema.Schema{
+		Schema: map[string]*pluginsdk.Schema{
 			"name": {
 				Description:  "Name of the Action.",
 				Type:         pluginsdk.TypeString,
@@ -157,7 +156,7 @@ func replicationRecoveryPlanA2ASchema() *pluginsdk.Schema {
 			Schema: map[string]*pluginsdk.Schema{
 				"primary_zone": {
 					Description:  "The Availability Zone in which the VM is located.",
-					Type:         schema.TypeString,
+					Type:         pluginsdk.TypeString,
 					Optional:     true,
 					ForceNew:     true,
 					ValidateFunc: validation.StringIsNotEmpty,
@@ -166,7 +165,7 @@ func replicationRecoveryPlanA2ASchema() *pluginsdk.Schema {
 
 				"recovery_zone": {
 					Description:  "The Availability Zone in which the VM is recovered.",
-					Type:         schema.TypeString,
+					Type:         pluginsdk.TypeString,
 					Optional:     true,
 					ForceNew:     true,
 					ValidateFunc: validation.StringIsNotEmpty,
@@ -175,7 +174,7 @@ func replicationRecoveryPlanA2ASchema() *pluginsdk.Schema {
 
 				"primary_edge_zone": {
 					Description:      "The Edge Zone within the Azure Region where the VM exists.",
-					Type:             schema.TypeString,
+					Type:             pluginsdk.TypeString,
 					Optional:         true,
 					ForceNew:         true,
 					ValidateFunc:     validation.StringIsNotEmpty,
@@ -186,7 +185,7 @@ func replicationRecoveryPlanA2ASchema() *pluginsdk.Schema {
 
 				"recovery_edge_zone": {
 					Description:      "The Edge Zone within the Azure Region where the VM is recovered.",
-					Type:             schema.TypeString,
+					Type:             pluginsdk.TypeString,
 					Optional:         true,
 					ForceNew:         true,
 					ValidateFunc:     validation.StringIsNotEmpty,

@@ -14,6 +14,7 @@ permissions: {}
 
 jobs:
   save-event:
+    name: save-event
     runs-on: ubuntu-latest
     steps:
       - name: "Set Artifacts"

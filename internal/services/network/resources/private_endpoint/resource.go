@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/privateendpoints"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -25,7 +24,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Delete:      resourcePrivateEndpointDelete,
 		Importer:    pluginsdk.ImporterValidatingIdentity(&privateendpoints.PrivateEndpointId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&privateendpoints.PrivateEndpointId{}),
 		},
 
@@ -37,7 +36,7 @@ func RegisterResource() *pluginsdk.Resource {
 		},
 
 		Schema: privateEndpointSchema(),
-		CustomizeDiff: func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+		CustomizeDiff: func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
 			rawConfig := d.GetRawConfig()
 			if d.Id() != "" && d.HasChange("ip_version_type") && rawConfig.IsKnown() && !rawConfig.IsNull() && rawConfig.GetAttr("ip_version_type").IsKnown() {
 				old, new := d.GetChange("ip_version_type")

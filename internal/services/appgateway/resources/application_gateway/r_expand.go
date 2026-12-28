@@ -9,7 +9,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/applicationgateways"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/base64"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -48,7 +47,7 @@ func expandApplicationGatewayTrustedRootCertificates(certs []any) (*[]applicatio
 }
 
 func expandApplicationGatewayBackendAddressPools(d *pluginsdk.ResourceData) *[]applicationgateways.ApplicationGatewayBackendAddressPool {
-	vs := d.Get("backend_address_pool").(*schema.Set).List()
+	vs := d.Get("backend_address_pool").(*pluginsdk.Set).List()
 	results := make([]applicationgateways.ApplicationGatewayBackendAddressPool, 0)
 
 	for _, raw := range vs {
@@ -56,7 +55,7 @@ func expandApplicationGatewayBackendAddressPools(d *pluginsdk.ResourceData) *[]a
 		backendAddresses := make([]applicationgateways.ApplicationGatewayBackendAddress, 0)
 
 		if fqdnsConfig, ok := v["fqdns"]; ok {
-			fqdns := fqdnsConfig.(*schema.Set).List()
+			fqdns := fqdnsConfig.(*pluginsdk.Set).List()
 			for _, ip := range fqdns {
 				backendAddresses = append(backendAddresses, applicationgateways.ApplicationGatewayBackendAddress{
 					Fqdn: pointer.To(ip.(string)),
@@ -65,7 +64,7 @@ func expandApplicationGatewayBackendAddressPools(d *pluginsdk.ResourceData) *[]a
 		}
 
 		if ipAddressesConfig, ok := v["ip_addresses"]; ok {
-			ipAddresses := ipAddressesConfig.(*schema.Set).List()
+			ipAddresses := ipAddressesConfig.(*pluginsdk.Set).List()
 
 			for _, ip := range ipAddresses {
 				backendAddresses = append(backendAddresses, applicationgateways.ApplicationGatewayBackendAddress{
@@ -265,7 +264,7 @@ func expandApplicationGatewaySslPolicy(vs []any) *applicationgateways.Applicatio
 }
 
 func expandApplicationGatewayHTTPListeners(d *pluginsdk.ResourceData, gatewayID string) (*[]applicationgateways.ApplicationGatewayHTTPListener, error) {
-	vs := d.Get("http_listener").(*schema.Set).List()
+	vs := d.Get("http_listener").(*pluginsdk.Set).List()
 
 	results := make([]applicationgateways.ApplicationGatewayHTTPListener, 0)
 
@@ -925,7 +924,7 @@ func expandApplicationGatewaySku(d *pluginsdk.ResourceData) *applicationgateways
 }
 
 func expandApplicationGatewaySslCertificates(d *pluginsdk.ResourceData) (*[]applicationgateways.ApplicationGatewaySslCertificate, error) {
-	vs := d.Get("ssl_certificate").(*schema.Set).List()
+	vs := d.Get("ssl_certificate").(*pluginsdk.Set).List()
 	results := make([]applicationgateways.ApplicationGatewaySslCertificate, 0)
 
 	for _, raw := range vs {

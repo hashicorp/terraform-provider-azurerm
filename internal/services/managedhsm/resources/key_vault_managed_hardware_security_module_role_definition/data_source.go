@@ -39,12 +39,14 @@ var _ sdk.DataSource = DataSource{}
 func (k DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name in UUID notation of this Key Vault Managed Hardware Security Module Role Definition.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.IsUUID,
 		},
 
 		"managed_hsm_id": {
+			Description:  "The ID of the Key Vault Managed Hardware Security Module.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: managedhsms.ValidateManagedHSMID,
@@ -55,28 +57,33 @@ func (k DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (k DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"role_type": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The type of the Key Vault Managed Hardware Security Module Role Definition.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"role_name": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The display name of the Key Vault Managed Hardware Security Module Role Definition.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"resource_manager_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the Key Vault Managed Hardware Security Module Role Definition resource without base URL.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"description": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "A text description of the Key Vault Managed Hardware Security Module Role Definition.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"assignable_scopes": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "A list of assignable role scopes.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -88,32 +95,36 @@ func (k DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"actions": {
-						Type:     pluginsdk.TypeList,
-						Computed: true,
+						Description: "A list of action permission granted.",
+						Type:        pluginsdk.TypeList,
+						Computed:    true,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
 					},
 
 					"not_actions": {
-						Type:     pluginsdk.TypeList,
-						Computed: true,
+						Description: "A list of action permission excluded (but not denied).",
+						Type:        pluginsdk.TypeList,
+						Computed:    true,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
 					},
 
 					"data_actions": {
-						Type:     pluginsdk.TypeList,
-						Computed: true,
+						Description: "A list of data action permission granted.",
+						Type:        pluginsdk.TypeList,
+						Computed:    true,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
 					},
 
 					"not_data_actions": {
-						Type:     pluginsdk.TypeList,
-						Computed: true,
+						Description: "A list of data action permission granted.",
+						Type:        pluginsdk.TypeList,
+						Computed:    true,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -130,6 +141,10 @@ func (k DataSource) ModelObject() any {
 
 func (k DataSource) ResourceType() string {
 	return "azurerm_key_vault_managed_hardware_security_module_role_definition"
+}
+
+func (k DataSource) Description() string {
+	return "Use this data source to access information about an existing Key Vault Managed Hardware Security Module Role Definition."
 }
 
 func (k DataSource) Read() sdk.ResourceFunc {

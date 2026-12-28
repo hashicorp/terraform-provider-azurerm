@@ -21,4 +21,8 @@ func (r Resource) ResourceType() string {
 	return "azurerm_key_vault_managed_hardware_security_module_key"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Key Vault Managed Hardware Security Module Key."
+}
+
 var _ deleteAndPurgeNestedItem = deleteAndPurgeKey{}

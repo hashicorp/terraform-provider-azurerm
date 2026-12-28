@@ -10,7 +10,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-cty/cty"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -19,32 +18,32 @@ import (
 func (Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"resource_group_name": commonschema.ResourceGroupName(),
-		"default_maximum_expiration_time_in_days": &schema.Schema{
+		"default_maximum_expiration_time_in_days": {
 			Description:  "Time used to validate the authorization expiration time for each authorized partner.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      7,
 			ValidateFunc: validation.IntBetween(1, 365),
 		},
-		"partner_authorization": &schema.Schema{
+		"partner_authorization": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			MinItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
-					"partner_registration_id": &schema.Schema{
+					"partner_registration_id": {
 						Description:  "The immutable ID of the corresponding partner registration.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.IsUUID,
 					},
-					"partner_name": &schema.Schema{
+					"partner_name": {
 						Description:  "The name of a verified partner.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
-					"authorization_expiration_time_in_utc": &schema.Schema{
+					"authorization_expiration_time_in_utc": {
 						Description:  "Expiration time of the partner authorization.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,

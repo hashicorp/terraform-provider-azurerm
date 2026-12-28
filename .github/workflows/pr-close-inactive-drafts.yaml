@@ -8,18 +8,21 @@ on:
   schedule:
     - cron: '0 6 * * MON'
 
-permissions:
-  issues: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   stale-draft-prs:
+    name: stale-draft-prs
     runs-on: ubuntu-latest
+    permissions:
+      issues: write # comments on and closes inactive draft PRs
+      pull-requests: write # comments on and closes inactive draft PRs
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Process stale draft PRs
-        run: ./scripts/automation/pr-close-inactive-drafts.sh -o "${{ github.repository_owner }}" -r "${GITHUB_EVENT_REPOSITORY_NAME}" -t "${{ secrets.GITHUB_TOKEN }}"
+        run: ./scripts/automation/pr-close-inactive-drafts.sh -o "${GITHUB_REPOSITORY_OWNER}" -r "${GITHUB_EVENT_REPOSITORY_NAME}" -t "${GITHUB_TOKEN}"
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_EVENT_REPOSITORY_NAME: ${{ github.event.repository.name }}

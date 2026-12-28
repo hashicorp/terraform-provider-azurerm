@@ -14,7 +14,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/applicationgateways"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	appgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/base64"
@@ -153,7 +152,7 @@ func applicationGatewayCustomizeDiff(ctx context.Context, d *pluginsdk.ResourceD
 		}
 	}
 
-	backendHttpSettings := d.Get("backend_http_settings").(*schema.Set).List()
+	backendHttpSettings := d.Get("backend_http_settings").(*pluginsdk.Set).List()
 	for _, rawSettings := range backendHttpSettings {
 		settings := rawSettings.(map[string]any)
 
@@ -198,7 +197,7 @@ func applicationGatewayCustomizeDiff(ctx context.Context, d *pluginsdk.ResourceD
 		}
 	}
 
-	for _, raw := range d.Get("probe").(*schema.Set).List() {
+	for _, raw := range d.Get("probe").(*pluginsdk.Set).List() {
 		v := raw.(map[string]any)
 		protocol := v["protocol"].(string)
 		isHTTPProtocol := strings.EqualFold(protocol, string(applicationgateways.ApplicationGatewayProtocolHTTP)) || strings.EqualFold(protocol, string(applicationgateways.ApplicationGatewayProtocolHTTPS))

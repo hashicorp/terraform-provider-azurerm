@@ -12,7 +12,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redhatopenshift/2025-07-25/openshiftclusters"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -86,12 +85,12 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 					"ip_address": {
 						Description: "The IP Address the API Server Profile is associated with.",
-						Type:        schema.TypeString,
+						Type:        pluginsdk.TypeString,
 						Computed:    true,
 					},
 					"url": {
 						Description: "The URL the API Server Profile is associated with.",
-						Type:        schema.TypeString,
+						Type:        pluginsdk.TypeString,
 						Computed:    true,
 					},
 				},
@@ -173,12 +172,12 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 					"ip_address": {
 						Description: "The IP Address the Ingress Profile is associated with.",
-						Type:        schema.TypeString,
+						Type:        pluginsdk.TypeString,
 						Computed:    true,
 					},
 					"name": {
 						Description: "The name of the Ingress Profile.",
-						Type:        schema.TypeString,
+						Type:        pluginsdk.TypeString,
 						Computed:    true,
 					},
 				},

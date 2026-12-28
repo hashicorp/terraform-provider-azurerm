@@ -6,13 +6,12 @@ package sentinel_alert_rule_anomaly_duplicate
 import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2023-09-01/workspaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/securityinsights/2022-10-01-preview/securitymlanalyticssettings"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (r Resource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (r Resource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"display_name": {
 			Description:  "The Display Name of the built-in Anomaly Alert Rule.",
 			Type:         pluginsdk.TypeString,
@@ -53,8 +52,8 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true, // azignore:AZS007 - pre-existing violation
-			Elem: &schema.Resource{
-				Schema: map[string]*schema.Schema{
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
 					"name": {
 						Description:  "The name of the multi select observation.",
 						Type:         pluginsdk.TypeString,
@@ -66,7 +65,7 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 						Description: "A list of values of the multi select observation.",
 						Type:        pluginsdk.TypeList,
 						Required:    true,
-						Elem: &schema.Schema{
+						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
 						},
@@ -82,7 +81,7 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 						Description: "A list of supported values of the multi select observation.",
 						Type:        pluginsdk.TypeList,
 						Computed:    true,
-						Elem: &schema.Schema{
+						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
 					},
@@ -94,8 +93,8 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true, // azignore:AZS007 - pre-existing violation
-			Elem: &schema.Resource{
-				Schema: map[string]*schema.Schema{
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
 					"name": {
 						Description:  "The name of the single select observation.",
 						Type:         pluginsdk.TypeString,
@@ -113,7 +112,7 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 						Description: "A list of supported values of the single select observation.",
 						Type:        pluginsdk.TypeList,
 						Computed:    true,
-						Elem: &schema.Schema{
+						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
 					},
@@ -132,8 +131,8 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true, // azignore:AZS007 - pre-existing violation
-			Elem: &schema.Resource{
-				Schema: map[string]*schema.Schema{
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
 					"name": {
 						Description: "The name of the prioritized exclude observation.",
 						Type:        pluginsdk.TypeString,
@@ -167,8 +166,8 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true, // azignore:AZS007 - pre-existing violation
-			Elem: &schema.Resource{
-				Schema: map[string]*schema.Schema{
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
 					"name": {
 						Description:  "The name of the threshold observation.",
 						Type:         pluginsdk.TypeString,
@@ -205,8 +204,8 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (r Resource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (r Resource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Computed: true,
@@ -245,8 +244,8 @@ func (r Resource) Attributes() map[string]*schema.Schema {
 		"required_data_connector": {
 			Type:     pluginsdk.TypeList,
 			Computed: true,
-			Elem: &schema.Resource{
-				Schema: map[string]*schema.Schema{
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
 					"connector_id": {
 						Description: "The ID of the required Data Connector.",
 						Type:        pluginsdk.TypeString,
@@ -257,7 +256,7 @@ func (r Resource) Attributes() map[string]*schema.Schema {
 						Description: "A list of data types of the required Data Connector.",
 						Type:        pluginsdk.TypeList,
 						Computed:    true,
-						Elem: &schema.Schema{
+						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
 					},
@@ -275,7 +274,7 @@ func (r Resource) Attributes() map[string]*schema.Schema {
 			Description: "A list of categories of attacks by which to classify the rule.",
 			Type:        pluginsdk.TypeList,
 			Computed:    true,
-			Elem: &schema.Schema{
+			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},
@@ -284,7 +283,7 @@ func (r Resource) Attributes() map[string]*schema.Schema {
 			Description: "A list of techniques of attacks by which to classify the rule.",
 			Type:        pluginsdk.TypeList,
 			Computed:    true,
-			Elem: &schema.Schema{
+			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},

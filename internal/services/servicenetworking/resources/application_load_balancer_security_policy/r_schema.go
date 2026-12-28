@@ -9,13 +9,12 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/webapplicationfirewallpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicenetworking/2025-01-01/securitypoliciesinterface"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (f Resource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (f Resource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description: "The name which should be used for this Application Load Balancer Security Policy.",
 			Type:        pluginsdk.TypeString,
@@ -37,6 +36,6 @@ func (f Resource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (f Resource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{}
+func (f Resource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{}
 }
