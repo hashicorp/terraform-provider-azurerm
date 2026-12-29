@@ -14,7 +14,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2022-03-03/galleryapplicationversions"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2023-04-02/disks"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -140,7 +139,7 @@ func VirtualMachineOSDiskSchema() *pluginsdk.Schema {
 						string(virtualmachines.StorageAccountTypesStandardSSDZRS),
 						string(virtualmachines.StorageAccountTypesPremiumZRS),
 					}, false),
-					DiffSuppressFunc: func(_, oldVal, newVal string, d *schema.ResourceData) bool {
+					DiffSuppressFunc: func(_, oldVal, newVal string, d *pluginsdk.ResourceData) bool {
 						// When specifying an existing disk to use as the O/S disk, this value cannot be specified
 						// so we must suppress the Diff/ForceNew
 						existingDiskId, _ := pluginsdk.GoValueFromTerraformValue[string](d.GetRawConfig().AsValueMap()["os_managed_disk_id"])

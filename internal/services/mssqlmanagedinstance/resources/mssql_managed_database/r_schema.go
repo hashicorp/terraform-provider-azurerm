@@ -6,7 +6,6 @@ package mssql_managed_database
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
@@ -95,7 +94,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"point_in_time_restore": {
-			Type:          schema.TypeList,
+			Type:          pluginsdk.TypeList,
 			Optional:      true,
 			ForceNew:      true,
 			MaxItems:      1,
@@ -112,7 +111,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 					"source_database_id": {
 						Description:  "The source database ID that will be used to restore from.",
-						Type:         schema.TypeString,
+						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ForceNew:     true,
 						ValidateFunc: validation.Any(validation.AsGeneratedID(commonids.ParseSqlManagedInstanceDatabaseIDInsensitively), validate.RestorableDatabaseID),

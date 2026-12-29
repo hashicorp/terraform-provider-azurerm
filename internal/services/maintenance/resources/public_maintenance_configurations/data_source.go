@@ -27,7 +27,8 @@ const (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourcePublicMaintenanceConfigurationsRead,
+		Description: "Use this data source to access information about existing Public Maintenance Configurations.",
+		Read:        dataSourcePublicMaintenanceConfigurationsRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -35,14 +36,16 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"location": {
-				Type:      pluginsdk.TypeString,
-				Optional:  true,
-				StateFunc: location.StateFunc,
+				Description: "The Azure location to filter the list of Public Maintenance Configurations against.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
+				StateFunc:   location.StateFunc,
 			},
 
 			"scope": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
+				Description: "The scope to filter the list of Public Maintenance Configurations against.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
 				ValidateFunc: validation.StringInSlice([]string{
 					string(publicmaintenanceconfigurations.MaintenanceScopeExtension),
 					string(publicmaintenanceconfigurations.MaintenanceScopeHost),
@@ -54,8 +57,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"recur_every": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
+				Description: "The recurring window to filter the list of Public Maintenance Configurations against.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
 				ValidateFunc: validation.StringInSlice([]string{
 					recurMondayToThursday,
 					recurFridayToSunday,
@@ -68,43 +72,51 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the Public Maintenance Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Public Maintenance Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"location": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Azure location of the Public Maintenance Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"description": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "A description of the Public Maintenance Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"duration": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The duration of the Public Maintenance Configuration window.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"maintenance_scope": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The scope of the Public Maintenance Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"time_zone": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The time zone for the maintenance window.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"recur_every": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The rate at which a maintenance window is expected to recur.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},

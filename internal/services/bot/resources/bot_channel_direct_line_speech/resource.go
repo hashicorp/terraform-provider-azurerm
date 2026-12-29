@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/resources/bot_channel_direct_line_speech/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -42,7 +41,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Schema: botChannelDirectLineSpeechSchema(),
 
-		CustomizeDiff: pluginsdk.ForceNewIf("cognitive_account_id", func(ctx context.Context, d *schema.ResourceDiff, _ any) bool {
+		CustomizeDiff: pluginsdk.ForceNewIf("cognitive_account_id", func(ctx context.Context, d *pluginsdk.ResourceDiff, _ any) bool {
 			if d == nil {
 				return false
 			}

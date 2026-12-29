@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -37,7 +36,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Schema: lbSchema(),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
-			pluginsdk.ForceNewIf("frontend_ip_configuration", func(ctx context.Context, d *schema.ResourceDiff, meta any) bool {
+			pluginsdk.ForceNewIf("frontend_ip_configuration", func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) bool {
 				old, new := d.GetChange("frontend_ip_configuration")
 				switch {
 				case len(old.([]any)) == 0 && len(new.([]any)) > 0:

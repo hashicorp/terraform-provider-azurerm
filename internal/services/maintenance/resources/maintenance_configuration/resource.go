@@ -13,10 +13,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceMaintenanceConfigurationCreate,
-		Read:   resourceMaintenanceConfigurationRead,
-		Update: resourceMaintenanceConfigurationUpdate,
-		Delete: resourceMaintenanceConfigurationDelete,
+		Description: "Manages a maintenance configuration.",
+		Create:      resourceMaintenanceConfigurationCreate,
+		Read:        resourceMaintenanceConfigurationRead,
+		Update:      resourceMaintenanceConfigurationUpdate,
+		Delete:      resourceMaintenanceConfigurationDelete,
 
 		SchemaVersion: 1,
 		StateUpgraders: pluginsdk.StateUpgrades(map[int]pluginsdk.StateUpgrade{

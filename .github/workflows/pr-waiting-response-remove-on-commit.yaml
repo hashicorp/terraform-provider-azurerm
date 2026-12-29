@@ -19,16 +19,16 @@ jobs:
   event:
     uses: $/.github/workflows/pr-read-artifacts.yaml
     permissions:
-      actions: read
-      pull-requests: read
+      actions: read # the called workflow downloads the artifact from the run that started this one
+      pull-requests: read # the called workflow checks the PR the artifact names
 
   remove-waiting-response:
     needs: event
     if: needs.event.outputs.action == 'synchronize'
     uses: $/.github/workflows/issue-remove-label.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow removes the label
+      pull-requests: write # the called workflow removes the label
     with:
       label-name: "waiting-response"
       issue-number: ${{ needs.event.outputs.prnumber }}

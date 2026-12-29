@@ -6,7 +6,6 @@ package nat_gateway
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/natgateways"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -45,15 +44,15 @@ func resourceNatGatewaySchema() map[string]*pluginsdk.Schema {
 
 		"zones": {
 			Description: "A list of Availability Zones in which this NAT Gateway should be located.",
-			Type:        schema.TypeSet,
+			Type:        pluginsdk.TypeSet,
 			Optional:    true,
 			ForceNew:    true,
-			DiffSuppressFunc: func(_, _, _ string, d *schema.ResourceData) bool {
+			DiffSuppressFunc: func(_, _, _ string, d *pluginsdk.ResourceData) bool {
 				return d.Get("sku_name").(string) == string(natgateways.NatGatewaySkuNameStandardVTwo)
 			},
 			DiffSuppressOnRefresh: true,
-			Elem: &schema.Schema{
-				Type:         schema.TypeString,
+			Elem: &pluginsdk.Schema{
+				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 		},

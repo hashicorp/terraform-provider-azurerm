@@ -13,7 +13,7 @@ echo "==> Checking that new resources include a list implementation..."
 # Only look at files newly added in this PR (not modified/renamed)
 new_files=$(git diff --diff-filter=A origin/main --name-only --merge-base 2>/dev/null || true)
 
-if [ -z "$new_files" ]; then
+if [[ -z "$new_files" ]]; then
   echo "    No new files detected. ✓"
   exit 0
 fi
@@ -29,20 +29,21 @@ while IFS= read -r f; do
 
   # Skip test files, list files
   case "$f" in
-    *_test.go)          continue ;;
+    *_test.go) continue ;;
     *_resource_list.go) continue ;;
+    *) ;;
   esac
 
   # Derive the expected list file: foo_resource.go -> foo_resource_list.go
   expected_list="${f%_resource.go}_resource_list.go"
 
   # Check if the list file exists in the repo (already present or added in this PR)
-  if [ ! -f "$expected_list" ]; then
+  if [[ ! -f "$expected_list" ]]; then
     missing+=("$f")
   fi
-done <<< "$new_files"
+done <<<"$new_files"
 
-if [ ${#missing[@]} -eq 0 ]; then
+if [[ ${#missing[@]} -eq 0 ]]; then
   echo "    All new resources have a corresponding list implementation. ✓"
   exit 0
 fi

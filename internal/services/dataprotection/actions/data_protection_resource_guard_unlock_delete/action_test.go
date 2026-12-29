@@ -4,7 +4,6 @@
 package data_protection_resource_guard_unlock_delete_test
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
@@ -12,7 +11,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 )
 
 // before_destroy, caller, and on_failure require Terraform 1.16.
@@ -25,9 +23,8 @@ func TestAccDataProtectionResourceGuardUnlockDeleteAction_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_protection_resource_guard_unlock_delete", "test")
 	a := DataProtectionResourceGuardUnlockDeleteAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
-		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+	acceptance.ParallelTest(t, resource.TestCase{
+		PreCheck: func() { acceptance.PreCheck(t) },
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(terraformVersion1_16_0),
 		},
@@ -47,9 +44,8 @@ func TestAccDataProtectionResourceGuardUnlockDeleteAction_withoutGuard(t *testin
 	data := acceptance.BuildTestData(t, "azurerm_data_protection_resource_guard_unlock_delete", "test")
 	a := DataProtectionResourceGuardUnlockDeleteAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
-		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+	acceptance.ParallelTest(t, resource.TestCase{
+		PreCheck: func() { acceptance.PreCheck(t) },
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(terraformVersion1_16_0),
 		},

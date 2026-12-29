@@ -15,6 +15,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"managed_hsm_id": {
+			Description:  "The ID of a Managed Hardware Security Module resource.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -22,6 +23,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"name": {
+			Description:  "The name in GUID notation which should be used for this Managed Hardware Security Module Role Assignment.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -29,6 +31,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"scope": {
+			Description:  "The scope to create the Role Assignment.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -36,6 +39,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"role_definition_id": {
+			Description:  "The resource ID of the Role Definition to assign.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -43,6 +47,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"principal_id": {
+			Description:  "The principal ID to be assigned to this role. It can point to a user, Service Principal, or security group.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -54,8 +59,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"resource_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The resource ID of created assignment resource.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }

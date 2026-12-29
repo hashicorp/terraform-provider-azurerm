@@ -37,7 +37,8 @@ else
   echo "::warning::Could not resolve base branch '${base_ref}'; skipping pr-guide-suggestions diff."
   exit 0
 fi
-echo "    base = ${base} ($(git rev-parse "${base}"))"
+base_sha="$(git rev-parse "${base}")"
+echo "    base = ${base} (${base_sha})"
 
 # mktemp -d is used (rather than a fixed path) so concurrent runs do not collide.
 bin_dir="$(mktemp -d)"
