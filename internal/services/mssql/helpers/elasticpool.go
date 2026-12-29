@@ -231,6 +231,8 @@ var GetvCoreMaxGB = map[string]map[string]map[int]float64{
 			64:  128000,
 			80:  128000,
 			128: 128000,
+			160: 128000,
+			192: 128000,
 		},
 		"moprms": {
 			4:  128000,
