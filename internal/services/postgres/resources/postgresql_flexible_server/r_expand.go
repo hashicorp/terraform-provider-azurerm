@@ -309,3 +309,11 @@ func expandFlexibleServerCluster(input []any) *servers.Cluster {
 
 	return &cluster
 }
+
+func expandFlexibleServerFipsMode(enabled bool) *servers.FipsMode {
+	if enabled {
+		return pointer.To(servers.FipsModeEnabled)
+	}
+
+	return pointer.To(servers.FipsModeDisabled)
+}
