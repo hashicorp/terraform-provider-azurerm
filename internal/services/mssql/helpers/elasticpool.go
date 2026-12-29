@@ -390,7 +390,7 @@ func GetVCoreCapacityErrorMsg(s Sku) string {
 
 func GetDTUNotValidSizeErrorMsg(s Sku) string {
 	m := SupportedDTUMaxGBValues
-	stub := fmt.Sprintf("'max_size_gb'(%d) is not a valid value for service tier '%s', 'max_size_gb' must have a value of ", int(s.MaxSizeGb), s.Tier)
+	stub := fmt.Sprintf("'max_size_gb'(%g) is not a valid value for service tier '%s', 'max_size_gb' must have a value of ", s.MaxSizeGb, s.Tier)
 	return BuildErrorString(stub, m) + " GB"
 }
 
@@ -436,6 +436,10 @@ func DoDTUSKUValidation(s Sku) error {
 		}
 	} else {
 		// All other DTU based SKUs
+		if s.MaxSizeGb != math.Trunc(s.MaxSizeGb) {
+			return errors.New(GetDTUNotValidSizeErrorMsg(s))
+		}
+
 		if s.MaxSizeGb > s.MaxAllowedGB {
 			return fmt.Errorf("service tier '%s' with a 'capacity' of %d must have a 'max_size_gb' no greater than %d GB, got %d GB", s.Tier, s.Capacity, int(s.MaxAllowedGB), int(s.MaxSizeGb))
 		}
