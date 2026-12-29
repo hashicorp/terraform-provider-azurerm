@@ -139,6 +139,7 @@ func resourcePostgresqlFlexibleServerCreate(d *pluginsdk.ResourceData, meta any)
 			Backup:           expandArmServerBackup(d),
 			DataEncryption:   expandFlexibleServerDataEncryption(d.Get("customer_managed_key").([]any)),
 			Cluster:          expandFlexibleServerCluster(d.Get("cluster").([]any)),
+			FipsMode:         expandFlexibleServerFipsMode(d.Get("fips_enabled").(bool)),
 		},
 		Sku:  sku,
 		Tags: tags.Expand(d.Get("tags").(map[string]any)),

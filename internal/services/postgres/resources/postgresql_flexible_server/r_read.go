@@ -51,6 +51,8 @@ func resourcePostgresqlFlexibleServerRead(d *pluginsdk.ResourceData, meta any) e
 			d.Set("version", pointer.From(props.Version))
 			d.Set("fqdn", props.FullyQualifiedDomainName)
 
+			d.Set("fips_enabled", flattenFlexibleServerFipsMode(props.FipsMode))
+
 			// According to the API spec, `sourceServerResourceId`(`source_server_id`) is only returned by the Azure REST API
 			// when `create_mode` is 'Replica'. For other create modes, this field is not returned, which is intended behaviour of the API.
 			// Therefore, we populate this field from the API response if present; otherwise, we read the value from the configuration.

@@ -209,6 +209,10 @@ func resourcePostgresqlFlexibleServerUpdate(d *pluginsdk.ResourceData, meta any)
 		parameters.Properties.Version = pointer.To(d.Get("version").(string))
 	}
 
+	if d.HasChange("fips_enabled") {
+		parameters.Properties.FipsMode = expandFlexibleServerFipsMode(d.Get("fips_enabled").(bool))
+	}
+
 	if requireUpdateOnLogin {
 		// Login password can be set using `administrator_password` or `administrator_password_wo`
 		loginPassword := d.Get("administrator_password").(string)

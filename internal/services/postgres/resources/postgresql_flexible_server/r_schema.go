@@ -201,6 +201,12 @@ func postgresqlFlexibleServerSchema() map[string]*pluginsdk.Schema {
 			}, false),
 		},
 
+		"fips_enabled": {
+			Description: "Whether FIPS is enabled on the PostgreSQL Flexible Server.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+		},
+
 		"zone": commonschema.ZoneSingleOptional(),
 
 		"create_mode": {
