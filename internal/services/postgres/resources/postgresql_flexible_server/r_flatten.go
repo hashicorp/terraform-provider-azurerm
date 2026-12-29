@@ -136,3 +136,12 @@ func flattenFlexibleServerCluster(cluster *servers.Cluster) []any {
 
 	return []any{item}
 }
+
+func flattenFlexibleServerFipsMode(mode *servers.FipsMode) bool {
+	fipsMode := pointer.From(mode)
+	if fipsMode == servers.FipsModeEnabled {
+		return true
+	} else {
+		return false
+	}
+}
