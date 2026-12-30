@@ -10,14 +10,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 	kv "github.com/jackofallops/kermit/sdk/keyvault/7.4/keyvault"
 )
 
-func resourceKeyVaultCertificateUpdate(d *schema.ResourceData, meta any) error {
+func resourceKeyVaultCertificateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := keyvaultclient.From(meta).ManagementClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()

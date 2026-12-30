@@ -18,7 +18,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2022-06-01/policyassignments"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
@@ -51,7 +50,7 @@ type NonComplianceMessage struct {
 	PolicyDefinitionReferenceId string `tfschema:"policy_definition_reference_id"`
 }
 
-func (DataSource) Arguments() map[string]*schema.Schema {
+func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name of this Policy Assignment.",
@@ -75,8 +74,8 @@ func (DataSource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (DataSource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (DataSource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"description": {
 			Description: "The description of this Policy Assignment.",
 			Type:        pluginsdk.TypeString,

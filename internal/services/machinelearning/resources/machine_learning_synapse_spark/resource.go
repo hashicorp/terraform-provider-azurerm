@@ -12,9 +12,10 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSynapseSparkCreate,
-		Read:   resourceSynapseSparkRead,
-		Delete: resourceSynapseSparkDelete,
+		Description: "Manages the linked service to link an Azure Machine Learning Workspace to an Azure Synapse Workspace.",
+		Create:      resourceSynapseSparkCreate,
+		Read:        resourceSynapseSparkRead,
+		Delete:      resourceSynapseSparkDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := machinelearningcomputes.ParseComputeID(id)

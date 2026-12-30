@@ -60,15 +60,17 @@ func replicationRegionSchema() map[string]*pluginsdk.Schema {
 		"location": commonschema.LocationWithoutForceNew(),
 
 		"system_created_storage_account_hierarchical_namespace_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether to enable the hierarchical namespace feature for the system-created Storage Account in this region.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"system_created_storage_account_type": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  systemCreatedStorageAccountTypeDefault,
+			Description: "The Storage Account type for the system-created Storage Account in this region.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     systemCreatedStorageAccountTypeDefault,
 			ValidateFunc: validation.StringInSlice([]string{
 				"Standard_LRS",
 				"Standard_GRS",

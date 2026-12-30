@@ -4,7 +4,6 @@
 package storage_sync_server_endpoint_test
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
@@ -12,7 +11,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/querycheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 )
 
 func testAccStorageSyncServerEndpoint_list_basic(t *testing.T) {
@@ -20,7 +18,7 @@ func testAccStorageSyncServerEndpoint_list_basic(t *testing.T) {
 	listResourceAddress := "azurerm_storage_sync_server_endpoint.list"
 	data := acceptance.BuildTestData(t, "azurerm_storage_sync_server_endpoint", "test")
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		PreCheck: func() { acceptance.PreCheck(t) },
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
@@ -31,7 +29,6 @@ func testAccStorageSyncServerEndpoint_list_basic(t *testing.T) {
 				Source:            "registry.terraform.io/hashicorp/local",
 			},
 		},
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInitWithTestName(context.Background(), t.Name(), "azurerm"),
 		Steps: []resource.TestStep{
 			{
 				Config: r.basic(data),

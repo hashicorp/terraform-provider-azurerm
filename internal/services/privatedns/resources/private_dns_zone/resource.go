@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/privatedns/2024-06-01/privatezones"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -24,7 +23,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Delete:      resourcePrivateDnsZoneDelete,
 		Importer:    pluginsdk.ImporterValidatingIdentity(&privatezones.PrivateDnsZoneId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&privatezones.PrivateDnsZoneId{}),
 		},
 

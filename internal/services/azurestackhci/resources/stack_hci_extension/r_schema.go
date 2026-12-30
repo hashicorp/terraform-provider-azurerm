@@ -10,14 +10,13 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/azurestackhci/2024-01-01/extensions"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (r Resource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (r Resource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description: "The name which should be used for this Azure Stack HCI Extension.",
 			Type:        pluginsdk.TypeString,
@@ -94,8 +93,8 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (r Resource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{}
+func (r Resource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{}
 }
 
 func (r Resource) CustomizeDiff() sdk.ResourceFunc {

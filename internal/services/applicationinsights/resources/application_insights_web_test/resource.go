@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2022-06-15/webtestsapis"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/resources/application_insights_web_test/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -23,7 +22,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Delete:      resourceApplicationInsightsWebTestsDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&webtestsapis.WebTestId{}),
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&webtestsapis.WebTestId{}),
 		},
 

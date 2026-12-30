@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/devboxdefinitions"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	devcenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
@@ -52,7 +51,7 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"image_reference_id": {
 			Description: "The ID of the image for the Dev Center Dev Box Definition.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 

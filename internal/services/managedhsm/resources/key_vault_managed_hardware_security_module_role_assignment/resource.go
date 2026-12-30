@@ -27,6 +27,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_key_vault_managed_hardware_security_module_role_assignment"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Managed Hardware Security Module Role Assignment."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return validate.ManagedHSMDataPlaneRoleAssignmentID
 }

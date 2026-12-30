@@ -46,9 +46,10 @@ type ManagedDevOpsPoolDataSourceModel struct {
 func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name of this Managed DevOps Pool.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
 				regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9-.]{1,42}[a-zA-Z0-9-]$`),
 				"`name` can only include alphanumeric characters, periods (.) and hyphens (-). It must also start with alphanumeric characters and cannot end with periods (.) and length between 3 and 44.",
@@ -74,21 +75,24 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"parallelism": {
-									Type:     pluginsdk.TypeInt,
-									Computed: true,
+									Description: "Maximum number of machines in this organization out of the `maximum_concurrency` of the pool.",
+									Type:        pluginsdk.TypeInt,
+									Computed:    true,
 								},
 
 								"projects": {
-									Type:     pluginsdk.TypeList,
-									Computed: true,
+									Description: "A list of projects in which the pool should be created.",
+									Type:        pluginsdk.TypeList,
+									Computed:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
 								},
 
 								"url": {
-									Type:     pluginsdk.TypeString,
-									Computed: true,
+									Description: "The URL of the Azure DevOps organization.",
+									Type:        pluginsdk.TypeString,
+									Computed:    true,
 								},
 							},
 						},
@@ -100,8 +104,9 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"kind": {
-									Type:     pluginsdk.TypeString,
-									Computed: true,
+									Description: "The type of Azure DevOps pool permission.",
+									Type:        pluginsdk.TypeString,
+									Computed:    true,
 								},
 
 								"administrator_account": {
@@ -110,16 +115,18 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"groups": {
-												Type:     pluginsdk.TypeList,
-												Computed: true,
+												Description: "A list of group email addresses.",
+												Type:        pluginsdk.TypeList,
+												Computed:    true,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
 											},
 
 											"users": {
-												Type:     pluginsdk.TypeList,
-												Computed: true,
+												Description: "A list of user email addresses.",
+												Type:        pluginsdk.TypeList,
+												Computed:    true,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -135,15 +142,17 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 		},
 
 		"dev_center_project_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the Dev Center Project.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"identity": commonschema.UserAssignedIdentityComputed(),
 
 		"maximum_concurrency": {
-			Type:     pluginsdk.TypeInt,
-			Computed: true,
+			Description: "The maximum number of agents that can be created.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"stateful_agent": {
@@ -152,13 +161,15 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"grace_period_time_span": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The amount of time an agent in a `stateful` pool waits for new jobs before shutting down after all current and queued jobs are complete.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"maximum_agent_lifetime": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The maximum duration an agent in a `stateful` pool can run before it is shut down and discarded.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"manual_resource_prediction": manualResourcePredictionSchemaComputed(),
@@ -191,26 +202,30 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"aliases": {
-									Type:     pluginsdk.TypeList,
-									Computed: true,
+									Description: "A list of image aliases.",
+									Type:        pluginsdk.TypeList,
+									Computed:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
 								},
 
 								"buffer": {
-									Type:     pluginsdk.TypeString,
-									Computed: true,
+									Description: "The percentage of the buffer allocated to this image.",
+									Type:        pluginsdk.TypeString,
+									Computed:    true,
 								},
 
 								"id": {
-									Type:     pluginsdk.TypeString,
-									Computed: true,
+									Description: "The resource ID of the image.",
+									Type:        pluginsdk.TypeString,
+									Computed:    true,
 								},
 
 								"well_known_image_name": {
-									Type:     pluginsdk.TypeString,
-									Computed: true,
+									Description: "The image name from a well-known set of images made available to customers.",
+									Type:        pluginsdk.TypeString,
+									Computed:    true,
 								},
 							},
 						},
@@ -222,8 +237,9 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"interactive_logon_enabled": {
-									Type:     pluginsdk.TypeBool,
-									Computed: true,
+									Description: "Whether the agent runs in interactive mode.",
+									Type:        pluginsdk.TypeBool,
+									Computed:    true,
 								},
 
 								"key_vault_management": {
@@ -232,23 +248,27 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"certificate_store_location": {
-												Type:     pluginsdk.TypeString,
-												Computed: true,
+												Description: "The location where the certificates are stored.",
+												Type:        pluginsdk.TypeString,
+												Computed:    true,
 											},
 
 											"certificate_store_name": {
-												Type:     pluginsdk.TypeString,
-												Computed: true,
+												Description: "The certificate store name.",
+												Type:        pluginsdk.TypeString,
+												Computed:    true,
 											},
 
 											"key_export_enabled": {
-												Type:     pluginsdk.TypeBool,
-												Computed: true,
+												Description: "Whether the keys of the certificates are exportable.",
+												Type:        pluginsdk.TypeBool,
+												Computed:    true,
 											},
 
 											"key_vault_certificate_ids": {
-												Type:     pluginsdk.TypeList,
-												Computed: true,
+												Description: "A list of certificates installed on the machines in the Managed DevOps Pool.",
+												Type:        pluginsdk.TypeList,
+												Computed:    true,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -261,13 +281,15 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 					},
 
 					"sku_name": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The Azure SKU of the machines in the pool.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"os_disk_storage_account_type": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The Storage Account type for the OS disk.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"storage": {
@@ -276,39 +298,45 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"caching": {
-									Type:     pluginsdk.TypeString,
-									Computed: true,
+									Description: "The type of caching for the data disk.",
+									Type:        pluginsdk.TypeString,
+									Computed:    true,
 								},
 
 								"disk_size_in_gb": {
-									Type:     pluginsdk.TypeInt,
-									Computed: true,
+									Description: "The initial disk size in gigabytes.",
+									Type:        pluginsdk.TypeInt,
+									Computed:    true,
 								},
 
 								"drive_letter": {
-									Type:     pluginsdk.TypeString,
-									Computed: true,
+									Description: "The drive letter for the data disk.",
+									Type:        pluginsdk.TypeString,
+									Computed:    true,
 								},
 
 								"storage_account_type": {
-									Type:     pluginsdk.TypeString,
-									Computed: true,
+									Description: "The Storage Account type of the data disk.",
+									Type:        pluginsdk.TypeString,
+									Computed:    true,
 								},
 							},
 						},
 					},
 
 					"subnet_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the subnet associated with the Managed DevOps Pool.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
 		},
 
 		"work_folder": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The work folder for every agent in the pool.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"tags": commonschema.TagsDataSource(),
@@ -321,6 +349,10 @@ func (DataSource) ModelObject() any {
 
 func (DataSource) ResourceType() string {
 	return "azurerm_managed_devops_pool"
+}
+
+func (DataSource) Description() string {
+	return "Use this data source to access information about an existing Managed DevOps Pool."
 }
 
 func (DataSource) Read() sdk.ResourceFunc {

@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceMachineLearningWorkspaceCreate,
-		Read:   resourceMachineLearningWorkspaceRead,
-		Update: resourceMachineLearningWorkspaceUpdate,
-		Delete: resourceMachineLearningWorkspaceDelete,
+		Description: "Manages an Azure Machine Learning Workspace.",
+		Create:      resourceMachineLearningWorkspaceCreate,
+		Read:        resourceMachineLearningWorkspaceRead,
+		Update:      resourceMachineLearningWorkspaceUpdate,
+		Delete:      resourceMachineLearningWorkspaceDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := workspaces.ParseWorkspaceID(id)

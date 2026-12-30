@@ -14,6 +14,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Azure Cosmos DB for PostgreSQL Cluster.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -25,8 +26,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"node_count": {
-			Type:     pluginsdk.TypeInt,
-			Required: true,
+			Description: "The worker node count of the Azure Cosmos DB for PostgreSQL Cluster.",
+			Type:        pluginsdk.TypeInt,
+			Required:    true,
 			ValidateFunc: validation.All(
 				validation.IntBetween(0, 20),
 				validation.IntNotInSlice([]int{1}),
@@ -34,6 +36,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"administrator_login_password": {
+			Description:  "The password of the administrator login. This is required when `source_resource_id` is not set.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Sensitive:    true,
@@ -41,9 +44,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"citus_version": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Computed: true, // azignore:AZS007 - pre-existing violation
+			Description: "The citus extension version on the Azure Cosmos DB for PostgreSQL Cluster.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Computed:    true, // azignore:AZS007 - pre-existing violation
 			ValidateFunc: validation.StringInSlice([]string{
 				"8.3",
 				"9.0",
@@ -64,16 +68,18 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"coordinator_public_ip_access_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  true,
+			Description: "Whether to enable public IP access on the coordinator.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     true,
 		},
 
 		// Once the issue https://github.com/Azure/azure-rest-api-specs/issues/23317 is fixed, we would submit PR to improve the validation
 		"coordinator_server_edition": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  "GeneralPurpose",
+			Description: "The edition of the coordinator server.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     "GeneralPurpose",
 			ValidateFunc: validation.StringInSlice([]string{
 				"BurstableGeneralPurpose",
 				"BurstableMemoryOptimized",
@@ -83,8 +89,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"coordinator_storage_quota_in_mb": {
-			Type:     pluginsdk.TypeInt,
-			Optional: true,
+			Description: "The coordinator storage allowed for the Azure Cosmos DB for PostgreSQL Cluster.",
+			Type:        pluginsdk.TypeInt,
+			Optional:    true,
 			ValidateFunc: validation.All(
 				validation.IntBetween(32768, 16777216),
 				validation.IntDivisibleBy(1024),
@@ -92,8 +99,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"coordinator_vcore_count": {
-			Type:     pluginsdk.TypeInt,
-			Optional: true,
+			Description: "The coordinator vCore count for the Azure Cosmos DB for PostgreSQL Cluster.",
+			Type:        pluginsdk.TypeInt,
+			Optional:    true,
 			ValidateFunc: validation.IntInSlice([]int{
 				1,
 				2,
@@ -107,9 +115,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"ha_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether to enable high-availability.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"maintenance_window": {
@@ -119,6 +128,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"day_of_week": {
+						Description:  "The day of week for the maintenance window, where the week starts on a Sunday, i.e. Sunday = `0`, Monday = `1`.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      0,
@@ -126,6 +136,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"start_hour": {
+						Description:  "The start hour for the maintenance window.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      0,
@@ -133,6 +144,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"start_minute": {
+						Description:  "The start minute for the maintenance window.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      0,
@@ -143,16 +155,18 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"node_public_ip_access_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether to enable public IP access on worker nodes.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		// Once the issue https://github.com/Azure/azure-rest-api-specs/issues/23317 is fixed, we would submit PR to improve the validation
 		"node_server_edition": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  "MemoryOptimized",
+			Description: "The edition of the node server.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     "MemoryOptimized",
 			ValidateFunc: validation.StringInSlice([]string{
 				"BurstableGeneralPurpose",
 				"BurstableMemoryOptimized",
@@ -162,9 +176,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"node_storage_quota_in_mb": {
-			Type:     pluginsdk.TypeInt,
-			Optional: true,
-			Computed: true, // azignore:AZS007 - pre-existing violation
+			Description: "The storage quota in MB on each worker node.",
+			Type:        pluginsdk.TypeInt,
+			Optional:    true,
+			Computed:    true, // azignore:AZS007 - pre-existing violation
 			ValidateFunc: validation.All(
 				validation.IntBetween(32768, 16777216),
 				validation.IntDivisibleBy(1024),
@@ -172,9 +187,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"node_vcores": {
-			Type:     pluginsdk.TypeInt,
-			Optional: true,
-			Computed: true, // azignore:AZS007 - pre-existing violation
+			Description: "The vCores count on each worker node.",
+			Type:        pluginsdk.TypeInt,
+			Optional:    true,
+			Computed:    true, // azignore:AZS007 - pre-existing violation
 			ValidateFunc: validation.IntInSlice([]int{
 				1,
 				2,
@@ -189,6 +205,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"point_in_time_in_utc": {
+			Description:  "The date and time in UTC (ISO8601 format) for the Azure Cosmos DB for PostgreSQL cluster restore.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -199,12 +216,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"preferred_primary_zone": commonschema.ZoneSingleOptional(),
 
 		"shards_on_coordinator_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Computed: true, // azignore:AZS007 - pre-existing violation
+			Description: "Whether to enable shards on the coordinator.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Computed:    true, // azignore:AZS007 - pre-existing violation
 		},
 
 		"source_location": {
+			Description:      "The Azure region of the source Azure Cosmos DB for PostgreSQL cluster for read replica clusters.",
 			Type:             pluginsdk.TypeString,
 			Optional:         true,
 			ForceNew:         true,
@@ -214,6 +233,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"source_resource_id": {
+			Description:  "The resource ID of the source Azure Cosmos DB for PostgreSQL cluster for read replica clusters.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -222,9 +242,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"sql_version": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Computed: true, // azignore:AZS007 - pre-existing violation
+			Description: "The major PostgreSQL version on the Azure Cosmos DB for PostgreSQL cluster.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Computed:    true, // azignore:AZS007 - pre-existing violation
 			ValidateFunc: validation.StringInSlice([]string{
 				"11",
 				"12",
@@ -242,8 +263,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"earliest_restore_time": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The earliest restore point time (ISO8601 format) for the Azure Cosmos DB for PostgreSQL Cluster.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 		"servers": {
 			Type:     pluginsdk.TypeList,
@@ -251,12 +273,14 @@ func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"fqdn": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The Fully Qualified Domain Name of the server.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The name of the server.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},

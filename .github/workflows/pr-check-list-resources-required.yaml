@@ -22,10 +22,11 @@ concurrency:
 
 jobs:
   check:
+    name: check
     runs-on: ubuntu-latest
     if: ${{ !contains(github.event.pull_request.labels.*.name, 'allow-without-list') && !contains(github.event.pull_request.labels.*.name, 'list-not-supported') }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -53,12 +54,12 @@ jobs:
     if: ${{ failure() }}
     uses: $/.github/workflows/pr-comment-failure.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow adds this failure to the PR's comment
+      pull-requests: write # the called workflow adds this failure to the PR's comment
   comment-outdated-on-pass:
     needs: check
     if: ${{ success() }}
     uses: $/.github/workflows/pr-comment-failure-outdated.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow strikes this check off the PR's comment
+      pull-requests: write # the called workflow strikes this check off the PR's comment

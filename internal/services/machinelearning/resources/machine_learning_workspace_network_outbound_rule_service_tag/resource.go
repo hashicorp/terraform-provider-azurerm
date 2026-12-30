@@ -19,6 +19,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_machine_learning_workspace_network_outbound_rule_service_tag"
 }
 
+func (r Resource) Description() string {
+	return "Manages an Azure Machine Learning Workspace Network Outbound Rule Service Tag."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return managednetwork.ValidateOutboundRuleID
 }

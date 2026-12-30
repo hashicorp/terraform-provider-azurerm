@@ -6,7 +6,6 @@ package spring_cloud_new_relic_application_performance_monitoring
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -80,10 +79,10 @@ func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"labels": {
 			Description: "A mapping of labels to be added to the New Relic application.",
-			Type:        schema.TypeMap,
+			Type:        pluginsdk.TypeMap,
 			Optional:    true,
-			Elem: &schema.Schema{
-				Type: schema.TypeString,
+			Elem: &pluginsdk.Schema{
+				Type: pluginsdk.TypeString,
 			},
 		},
 
