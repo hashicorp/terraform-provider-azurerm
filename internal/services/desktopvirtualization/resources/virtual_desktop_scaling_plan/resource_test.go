@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -141,6 +142,9 @@ func (VirtualDesktopScalingPlanResource) Exists(ctx context.Context, clients sdk
 
 // lowerCaseHostPoolId re-attaches the Host Pool using lower-cased ID segments, as happens when it's attached outside of Terraform
 func (VirtualDesktopScalingPlanResource) lowerCaseHostPoolId(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Minute)
+	defer cancel()
+
 	id, err := scalingplan.ParseScalingPlanID(state.ID)
 	if err != nil {
 		return err
