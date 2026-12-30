@@ -10,7 +10,9 @@ description: |-
 
 Manages which version is the default version of a Front Door (standard/premium) Edge Action. The default version runs for all requests, unless an execution filter selects another version.
 
--> **Note:** The first version created for an Edge Action automatically becomes its default version. Only a version with successfully deployed code can be made the default version. Deleting this resource doesn't change the default version: it only stops Terraform from managing it, since an Edge Action with versions always has a default version.
+~> **Note:** The first version created for an Edge Action automatically becomes its default version. Only a version with successfully deployed code can be made the default version. Deleting this resource doesn't change the default version: it only stops Terraform from managing it, since an Edge Action with versions always has a default version.
+
+~> **Note:** The default version can't be deleted while the Edge Action has other versions. Before destroying an Edge Action and its versions, set `cdn_frontdoor_edge_action_version_id` to the version which is destroyed last (`v1` in the example below) and apply that change, otherwise the destroy will fail.
 
 ## Example Usage
 

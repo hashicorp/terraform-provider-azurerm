@@ -58,7 +58,7 @@ The following arguments are supported:
 
 -> **Note:** `code_content_base64` and `code_file_name` must be specified together. Deploying the code can take more than 10 minutes, and the code is validated by the service when it is deployed. The deployed code can't be read back from the API in a form which matches the configuration, so these fields aren't populated when a version is imported and changes made to the code outside of Terraform aren't detected.
 
-~> **Note:** The code of a version which isn't the default can be changed in-place. Changing the deployed code of the default version, or removing the code from any version, forces a new resource to be created - however the default version can't be deleted while the Edge Action has other versions, so this plan will fail to apply once other versions exist. To roll out new code, deploy it to a version which isn't the default and then make that version the default (which currently needs to be done outside of Terraform, for example in the Azure Portal).
+~> **Note:** The code of a version which isn't the default can be changed in-place. Changing the deployed code of the default version, or removing the code from any version, forces a new resource to be created - however the default version can't be deleted while the Edge Action has other versions, so this plan will fail to apply once other versions exist. To roll out new code, deploy it to a version which isn't the default and then make that version the default using the `azurerm_cdn_frontdoor_edge_action_default_version` resource.
 
 * `tags` - (Optional) A mapping of tags which should be assigned to the Edge Action Version.
 

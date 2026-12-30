@@ -51,6 +51,8 @@ func TestAccCdnFrontdoorEdgeActionDefaultVersion_update(t *testing.T) {
 		},
 		data.ImportStep(),
 		{
+			// this also allows the test to clean up: the second version is destroyed first, which the API rejects
+			// while it is the default version
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),

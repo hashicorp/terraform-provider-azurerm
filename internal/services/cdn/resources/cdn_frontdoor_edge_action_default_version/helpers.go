@@ -45,15 +45,14 @@ func setDefaultVersion(ctx context.Context, client *edgeactionversions.EdgeActio
 	}
 
 	// calling `swapDefault` on the version which is already the default is rejected by the API
-	if current != nil && current.VersionName == versionId.VersionName {
-		return nil
+	if current == nil || current.VersionName != versionId.VersionName {
+		if err := client.SwapDefaultThenPoll(ctx, versionId); err != nil {
+			return fmt.Errorf("making %s the default version: %+v", versionId, err)
+		}
 	}
 
-	if err := client.SwapDefaultThenPoll(ctx, versionId); err != nil {
-		return fmt.Errorf("making %s the default version: %+v", versionId, err)
-	}
-
-	// the swap continues after the `swapDefault` operation has completed, so wait until the version is the default
+	// the swap continues after the `swapDefault` operation has completed, so wait until the version is the default. This
+	// also applies when the version already was the default, since an earlier swap could still be in progress
 	pollerType := custompollers.NewFrontDoorEdgeActionDefaultVersionPoller(client, versionId)
 	poller := pollers.NewPoller(pollerType, 30*time.Second, pollers.DefaultNumberOfDroppedConnectionsToAllow)
 	if err := poller.PollUntilDone(ctx); err != nil {
