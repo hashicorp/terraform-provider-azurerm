@@ -178,6 +178,20 @@ An `actions` block supports the following:
 
 * `modify_response_header` - (Optional) One or more `modify_response_header` block as defined below.
 
+* `edge_action` - (Optional) An `edge_action` block as defined below.
+
+~> **Note:** `edge_action` can't be combined with any other action.
+
+---
+
+An `edge_action` block supports the following:
+
+* `cdn_frontdoor_edge_action_id` - (Required) The ID of the Front Door Edge Action to invoke.
+
+* `invocation_point` - (Required) The point in the request flow at which to invoke the Edge Action. The only possible value is `ClientRequest`.
+
+~> **Note:** The Edge Action must have a default version with successfully deployed code before a rule can invoke it. If that version is managed in the same configuration, the rule must include a `depends_on` meta-argument which references the `azurerm_cdn_frontdoor_edge_action_version`.
+
 ---
 
 A `url_redirect` block supports the following:

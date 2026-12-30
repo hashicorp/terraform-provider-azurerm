@@ -4,11 +4,13 @@
 package cdn_frontdoor_rule
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/afdorigins"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/edgeactions"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/rules"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/validate"
@@ -17,6 +19,8 @@ import (
 )
 
 // Schema
+
+var errEdgeActionWithOtherAction = errors.New("`edge_action` cannot be combined with any other action in the `actions` block")
 
 func cdnFrontDoorRuleActionModifyHeaderSchema() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
@@ -63,14 +67,35 @@ func cdnFrontDoorRuleTransformsSchema() *pluginsdk.Schema {
 
 // Expand / Flatten functions
 
-func expandCdnFrontDoorRuleActions(input []helpers.CdnFrontDoorRuleActionsModel) ([]rules.DeliveryRuleAction, error) {
+func expandCdnFrontDoorRuleActions(input []CdnFrontDoorRuleActionsModel) ([]rules.DeliveryRuleAction, error) {
 	results := make([]rules.DeliveryRuleAction, 0)
 	if len(input) == 0 {
 		return results, nil
 	}
 
 	actions := input[0]
-	if err := helpers.ValidateCdnFrontDoorRuleActionCounts(helpers.CountCdnFrontDoorBatchRuleActions(input)); err != nil {
+	sharedActions := []helpers.CdnFrontDoorRuleActionsModel{actions.shared()}
+
+	// the API only allows a single Edge Action per rule, which can't be combined with any other action
+	if len(actions.EdgeAction) > 0 {
+		if _, _, _, otherActions := helpers.CountCdnFrontDoorBatchRuleActions(sharedActions); otherActions > 0 {
+			return nil, errEdgeActionWithOtherAction
+		}
+
+		item := actions.EdgeAction[0]
+		return append(results, rules.EdgeAction{
+			Name: rules.DeliveryRuleActionNameEdgeAction,
+			Parameters: rules.DeliveryRuleEdgeActionParameters{
+				TypeName: rules.DeliveryRuleActionParametersTypeDeliveryRuleEdgeActionParameters,
+				EdgeActionReference: rules.ResourceReference{
+					Id: pointer.To(item.CdnFrontDoorEdgeActionId),
+				},
+				InvocationPoint: rules.InvocationPoint(item.InvocationPoint),
+			},
+		}), nil
+	}
+
+	if err := helpers.ValidateCdnFrontDoorRuleActionCounts(helpers.CountCdnFrontDoorBatchRuleActions(sharedActions)); err != nil {
 		return nil, err
 	}
 
@@ -150,13 +175,13 @@ func expandCdnFrontDoorRuleActions(input []helpers.CdnFrontDoorRuleActionsModel)
 	return results, nil
 }
 
-func flattenCdnFrontDoorRuleActions(input *[]rules.DeliveryRuleAction) ([]helpers.CdnFrontDoorRuleActionsModel, error) {
+func flattenCdnFrontDoorRuleActions(input *[]rules.DeliveryRuleAction) ([]CdnFrontDoorRuleActionsModel, error) {
 	if input == nil {
-		return []helpers.CdnFrontDoorRuleActionsModel{}, nil
+		return []CdnFrontDoorRuleActionsModel{}, nil
 	}
 
-	results := make([]helpers.CdnFrontDoorRuleActionsModel, 0, len(*input))
-	actions := helpers.CdnFrontDoorRuleActionsModel{}
+	results := make([]CdnFrontDoorRuleActionsModel, 0, len(*input))
+	actions := CdnFrontDoorRuleActionsModel{}
 
 	for _, action := range *input {
 		switch a := action.(type) {
@@ -193,6 +218,19 @@ func flattenCdnFrontDoorRuleActions(input *[]rules.DeliveryRuleAction) ([]helper
 				return results, err
 			}
 			actions.RouteConfigurationOverride = append(actions.RouteConfigurationOverride, flattened)
+		case rules.EdgeAction:
+			edgeActionId := ""
+			if a.Parameters.EdgeActionReference.Id != nil {
+				parsed, err := edgeactions.ParseEdgeActionIDInsensitively(*a.Parameters.EdgeActionReference.Id)
+				if err != nil {
+					return results, fmt.Errorf("parsing `edge_action.0.cdn_frontdoor_edge_action_id`: %+v", err)
+				}
+				edgeActionId = parsed.ID()
+			}
+			actions.EdgeAction = append(actions.EdgeAction, CdnFrontDoorRuleEdgeActionModel{
+				CdnFrontDoorEdgeActionId: edgeActionId,
+				InvocationPoint:          string(a.Parameters.InvocationPoint),
+			})
 		default:
 			return results, fmt.Errorf("unsupported action (`%s`) encountered", a.DeliveryRuleAction().Name)
 		}

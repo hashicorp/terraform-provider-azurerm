@@ -4,8 +4,13 @@
 package cdn_frontdoor_rule
 
 import (
+	"context"
+	"time"
+
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/afdorigingroups"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/edgeactions"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/rules"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -136,6 +141,31 @@ func (c Resource) Arguments() map[string]*pluginsdk.Schema {
 									Type:        pluginsdk.TypeBool,
 									Optional:    true,
 									Default:     false,
+								},
+							},
+						},
+					},
+
+					"edge_action": {
+						Type:     pluginsdk.TypeList,
+						Optional: true,
+						MaxItems: 1,
+						Elem: &pluginsdk.Resource{
+							Schema: map[string]*pluginsdk.Schema{
+								"cdn_frontdoor_edge_action_id": {
+									Type:         pluginsdk.TypeString,
+									Required:     true,
+									ValidateFunc: edgeactions.ValidateEdgeActionID,
+								},
+
+								// `ClientResponse` and `OriginRequest` are also defined in the API specification, but the service
+								// currently rejects them
+								"invocation_point": {
+									Type:     pluginsdk.TypeString,
+									Required: true,
+									ValidateFunc: validation.StringInSlice([]string{
+										string(rules.InvocationPointClientRequest),
+									}, false),
 								},
 							},
 						},
@@ -615,6 +645,35 @@ func (c Resource) Attributes() map[string]*pluginsdk.Schema {
 			Description: "The name of the Front Door Rule Set containing this Front Door Rule.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
+		},
+	}
+}
+
+func (c Resource) CustomizeDiff() sdk.ResourceFunc {
+	return sdk.ResourceFunc{
+		Timeout: 5 * time.Minute,
+		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
+			rd := metadata.ResourceDiff
+
+			// `ConflictsWith` isn't evaluated while any value within `actions` is unknown, which is the case for the ID of
+			// an Edge Action created in the same configuration, so this is checked here instead
+			if len(rd.Get("actions.0.edge_action").([]interface{})) == 0 {
+				return nil
+			}
+
+			for _, action := range []string{
+				"modify_request_header",
+				"modify_response_header",
+				"route_configuration_override",
+				"url_redirect",
+				"url_rewrite",
+			} {
+				if len(rd.Get("actions.0."+action).([]interface{})) > 0 {
+					return errEdgeActionWithOtherAction
+				}
+			}
+
+			return nil
 		},
 	}
 }

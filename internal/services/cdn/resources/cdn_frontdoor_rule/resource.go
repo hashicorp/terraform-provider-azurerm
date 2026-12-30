@@ -18,6 +18,7 @@ import (
 var (
 	_ sdk.ResourceWithUpdate         = Resource{}
 	_ sdk.ResourceWithCustomImporter = Resource{}
+	_ sdk.ResourceWithCustomizeDiff  = Resource{}
 )
 
 type Resource struct{}
