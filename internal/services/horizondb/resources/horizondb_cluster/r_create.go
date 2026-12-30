@@ -66,6 +66,15 @@ func (r Resource) Create() sdk.ResourceFunc {
 				},
 			}
 
+			if len(state.CustomerManagedKey) > 0 {
+				key := state.CustomerManagedKey[0]
+				payload.Properties.DataEncryption = &clusters.HorizonDbClusterDataEncryption{
+					Type:                          pointer.To(clusters.HorizonDbClusterDataEncryptionTypeAzureKeyVault),
+					PrimaryKeyUri:                 pointer.To(key.KeyVaultKeyId),
+					PrimaryUserAssignedIdentityId: pointer.To(key.UserAssignedIdentityId),
+				}
+			}
+
 			if len(state.Identity) > 0 {
 				expanded, err := identity.ExpandUserAssignedMapFromModel(state.Identity)
 				if err != nil {

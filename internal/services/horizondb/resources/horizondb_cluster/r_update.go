@@ -37,7 +37,7 @@ func (Resource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			if metadata.ResourceData.HasChanges("identity", "tags", "backup_retention_in_days", "public_network_access") {
+			if metadata.ResourceData.HasChanges("customer_managed_key", "identity", "tags", "backup_retention_in_days", "public_network_access") {
 				client := horizondbclient.From(metadata.Client).ClustersClient
 				existing, err := client.Get(ctx, *id)
 				if err != nil {
@@ -60,9 +60,17 @@ func (Resource) Update() sdk.ResourceFunc {
 						PostgreSqlVersion: props.PostgreSqlVersion,
 						Backup:            props.Backup,
 						Network:           props.Network,
-						DataEncryption:    props.DataEncryption,
 						AiModelManagement: props.AiModelManagement,
 					},
+				}
+
+				// Preserve encryption across PUTs without sending the read-only key status and current version.
+				if encryption := props.DataEncryption; encryption != nil {
+					payload.Properties.DataEncryption = &clusters.HorizonDbClusterDataEncryption{
+						Type:                          encryption.Type,
+						PrimaryKeyUri:                 encryption.PrimaryKeyUri,
+						PrimaryUserAssignedIdentityId: encryption.PrimaryUserAssignedIdentityId,
+					}
 				}
 
 				// Backup retention is in a separate change group and must be updated independently from other property change groups.
@@ -87,14 +95,15 @@ func (Resource) Update() sdk.ResourceFunc {
 					}
 				}
 
-				// Tags is in a separate change group and must be updated independently from other property change groups.
-				if metadata.ResourceData.HasChange("tags") {
-					payload.Tags = pointer.To(state.Tags)
+				if metadata.ResourceData.HasChange("customer_managed_key") {
+					key := state.CustomerManagedKey[0]
+					payload.Properties.DataEncryption = &clusters.HorizonDbClusterDataEncryption{
+						Type:                          pointer.To(clusters.HorizonDbClusterDataEncryptionTypeAzureKeyVault),
+						PrimaryKeyUri:                 pointer.To(key.KeyVaultKeyId),
+						PrimaryUserAssignedIdentityId: pointer.To(key.UserAssignedIdentityId),
+					}
 				}
 
-				// Aggregate other changes into a single update for the cluster.
-				// All other changes that are not part of separate change groups are aggregated here.
-				// Service team will fix the mutually exclusive update handling in the future, we can clean this up later.
 				if metadata.ResourceData.HasChange("identity") {
 					expandedIdentity, err := identity.ExpandUserAssignedMapFromModel(state.Identity)
 					if err != nil {
@@ -103,8 +112,14 @@ func (Resource) Update() sdk.ResourceFunc {
 					payload.Identity = expandedIdentity
 				}
 
-				if err := client.CreateOrReplaceThenPoll(ctx, *id, payload); err != nil {
-					return fmt.Errorf("updating cluster for %s: %+v", id, err)
+				if metadata.ResourceData.HasChange("tags") {
+					payload.Tags = pointer.To(state.Tags)
+				}
+
+				if metadata.ResourceData.HasChanges("customer_managed_key", "identity", "tags") {
+					if err := client.CreateOrReplaceThenPoll(ctx, *id, payload); err != nil {
+						return fmt.Errorf("updating cluster for %s: %+v", id, err)
+					}
 				}
 			}
 

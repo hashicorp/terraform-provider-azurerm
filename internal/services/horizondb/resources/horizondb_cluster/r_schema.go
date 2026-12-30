@@ -8,7 +8,9 @@ import (
 	"regexp"
 	"time"
 
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/horizondb/2026-10-01-preview/clusters"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/horizondb/2026-10-01-preview/pools"
@@ -150,6 +152,30 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			ValidateFunc: validation.IntBetween(1, 35),
 		},
 
+		"customer_managed_key": {
+			Type:     pluginsdk.TypeList,
+			Optional: true,
+			MaxItems: 1,
+			ForceNew: true,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"key_vault_key_id": {
+						Type:     pluginsdk.TypeString,
+						Required: true,
+						ValidateFunc: validation.All(
+							keyvault.ValidateNestedItemID(keyvault.VersionTypeVersionless, keyvault.NestedItemTypeKey),
+							validation.StringMatch(
+								regexp.MustCompile(`^https://[A-Za-z0-9.-]+/keys/[A-Za-z0-9-]{1,127}$`),
+								"must be a versionless HTTPS Key Vault key URI without a trailing slash",
+							),
+						),
+					},
+
+					"user_assigned_identity_id": commonschema.ResourceIDReferenceRequired(&commonids.UserAssignedIdentityId{}, "User Assigned Identity"),
+				},
+			},
+		},
+
 		"geo_redundant_backup_enabled": {
 			Description: "Whether `geo redundant backup` is enabled.",
 			Type:        pluginsdk.TypeBool,
@@ -222,10 +248,11 @@ func (Resource) CustomizeDiff() sdk.ResourceFunc {
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			diff := metadata.ResourceDiff
-			if err := validateHorizondbClusterPoolConfig(diff.GetRawConfig()); err != nil {
+			config := diff.GetRawConfig()
+			if err := validateHorizondbClusterPoolConfig(config); err != nil {
 				return err
 			}
-			return nil
+			return validateHorizondbClusterCustomerManagedKey(diff)
 		},
 	}
 }

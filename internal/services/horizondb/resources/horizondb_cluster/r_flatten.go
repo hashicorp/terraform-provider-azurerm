@@ -8,7 +8,9 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/horizondb/2026-10-01-preview/clusters"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/horizondb/2026-10-01-preview/pools"
@@ -46,6 +48,23 @@ func (Resource) flatten(metadata sdk.ResourceMetaData, id *clusters.ClusterId, m
 	if props.Backup != nil {
 		state.BackupRetentionInDays = pointer.From(props.Backup.RetentionDays)
 		state.GeoRedundantBackupEnabled = props.Backup.GeoRedundancy == clusters.GeoRedundancyStateEnabled
+	}
+
+	if encryption := props.DataEncryption; encryption != nil && pointer.From(encryption.Type) == clusters.HorizonDbClusterDataEncryptionTypeAzureKeyVault {
+		identityId, err := commonids.ParseUserAssignedIdentityIDInsensitively(pointer.From(encryption.PrimaryUserAssignedIdentityId))
+		if err != nil {
+			return err
+		}
+
+		keyId, err := keyvault.ParseNestedItemID(pointer.From(encryption.PrimaryKeyUri), keyvault.VersionTypeVersionless, keyvault.NestedItemTypeKey)
+		if err != nil {
+			return err
+		}
+
+		state.CustomerManagedKey = []HorizondbClusterCustomerManagedKey{{
+			KeyVaultKeyId:          keyId.VersionlessID(),
+			UserAssignedIdentityId: identityId.ID(),
+		}}
 	}
 
 	flattenedIdentity, err := identity.FlattenUserAssignedMapToModel(model.Identity)
