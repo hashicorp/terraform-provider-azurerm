@@ -377,7 +377,7 @@ resource "azurerm_linux_virtual_machine" "source" {
   location                        = azurerm_resource_group.test.location
   resource_group_name             = azurerm_resource_group.test.name
   network_interface_ids           = [azurerm_network_interface.source.id]
-  size                            = "Standard_F2"
+  size                            = "Standard_D2s_v5"
   computer_name                   = "mdimagetestsource"
   admin_username                  = "mradministrator"
   admin_password                  = "P@ssword1234!"
@@ -451,7 +451,7 @@ resource "azurerm_linux_virtual_machine_scale_set" "test" {
   name                = "acctestvmss-%d"
   resource_group_name = azurerm_resource_group.test.name
   location            = azurerm_resource_group.test.location
-  sku                 = "Standard_F2"
+  sku                 = "Standard_D2s_v5"
   instances           = 1
   admin_username      = "mradministrator"
   admin_password      = "P@ssword1234!"
