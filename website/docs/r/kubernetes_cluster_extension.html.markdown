@@ -66,6 +66,8 @@ The following arguments are supported:
 
 * `version` - (Optional) User-specified version that the extension should pin to. If it is not set, Azure will use the latest version and auto upgrade it. Changing this forces a new Kubernetes Cluster Extension to be created.
 
+~> **Note:** `version` and `release_train` cannot be set together.
+
 ---
 
 A `plan` block supports the following:
