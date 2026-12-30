@@ -20,6 +20,8 @@ import (
 
 // Schema
 
+var errEdgeActionWithOtherAction = errors.New("`edge_action` cannot be combined with any other action in the `actions` block")
+
 func cdnFrontDoorRuleActionModifyHeaderSchema() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
@@ -73,7 +75,7 @@ func expandCdnFrontDoorRuleActions(input []CdnFrontDoorRuleActionsModel) ([]rule
 	// the API only allows a single Edge Action per rule, which can't be combined with any other action
 	if len(actions.EdgeAction) > 0 {
 		if _, _, _, otherActions := helpers.CountCdnFrontDoorBatchRuleActions(sharedActions); otherActions > 0 {
-			return nil, errors.New("`edge_action` cannot be combined with any other action in the `actions` block")
+			return nil, errEdgeActionWithOtherAction
 		}
 
 		item := actions.EdgeAction[0]

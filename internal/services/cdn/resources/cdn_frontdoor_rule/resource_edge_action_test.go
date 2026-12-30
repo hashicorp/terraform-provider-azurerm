@@ -29,6 +29,35 @@ func TestAccCdnFrontDoorRule_edgeAction(t *testing.T) {
 	})
 }
 
+func TestAccCdnFrontDoorRule_edgeActionUpdate(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_cdn_frontdoor_rule", "test")
+	r := CdnFrontDoorRuleResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.edgeActionReplacedByOtherAction(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.edgeAction(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.edgeActionReplacedByOtherAction(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
 func TestAccCdnFrontDoorRule_edgeActionWithOtherAction(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cdn_frontdoor_rule", "test")
 	r := CdnFrontDoorRuleResource{}
@@ -36,6 +65,7 @@ func TestAccCdnFrontDoorRule_edgeActionWithOtherAction(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.edgeActionWithOtherAction(data),
+			PlanOnly:    true,
 			ExpectError: regexp.MustCompile("`edge_action` cannot be combined with any other action in the `actions` block"),
 		},
 	})
@@ -87,6 +117,28 @@ resource "azurerm_cdn_frontdoor_rule" "test" {
   }
 
   # the Edge Action can only be invoked once its version has code
+  depends_on = [azurerm_cdn_frontdoor_edge_action_version.test]
+}
+`, r.edgeActionTemplate(data), data.RandomInteger)
+}
+
+func (r CdnFrontDoorRuleResource) edgeActionReplacedByOtherAction(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%[1]s
+
+resource "azurerm_cdn_frontdoor_rule" "test" {
+  name                      = "accTestRule%[2]d"
+  cdn_frontdoor_rule_set_id = azurerm_cdn_frontdoor_rule_set.test.id
+  order                     = 1
+
+  actions {
+    modify_response_header {
+      operator     = "Append"
+      header_name  = "x-acctest"
+      header_value = "true"
+    }
+  }
+
   depends_on = [azurerm_cdn_frontdoor_edge_action_version.test]
 }
 `, r.edgeActionTemplate(data), data.RandomInteger)
