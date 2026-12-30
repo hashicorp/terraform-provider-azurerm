@@ -266,6 +266,7 @@ func resourceKubernetesClusterNodePoolUpdate(d *pluginsdk.ResourceData, meta any
 		"ultra_ssd_enabled",
 		"vm_size",
 		"vnet_subnet_id",
+		"workload_runtime",
 		"zones",
 	}
 
