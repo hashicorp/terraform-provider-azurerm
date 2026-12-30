@@ -20,28 +20,28 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"maintenance_window": {
-			Description: "A `maintenance_window` block as defined below.",
+			Description: "The weekly window during which maintenance can be performed on the Container App Environment.",
 			Type:        pluginsdk.TypeList,
 			Required:    true,
 			MaxItems:    1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"day_of_week": {
-						Description:  "The day of the week for the maintenance window. Possible values are `Friday`, `Monday`, `Saturday`, `Sunday`, `Thursday`, `Tuesday`, and `Wednesday`.",
+						Description:  "The day of the week for the maintenance window.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(maintenanceconfigurations.PossibleValuesForWeekDay(), false),
 					},
 
 					"duration_in_hours": {
-						Description:  "The duration of the maintenance window in hours. Possible values range between `8` and `24`.",
+						Description:  "The duration of the maintenance window in hours.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IntBetween(8, 24),
 					},
 
 					"start_hour_in_utc": {
-						Description:  "The start hour of the maintenance window in UTC. Possible values range between `0` and `23`.",
+						Description:  "The start hour of the maintenance window in UTC.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IntBetween(0, 23),
