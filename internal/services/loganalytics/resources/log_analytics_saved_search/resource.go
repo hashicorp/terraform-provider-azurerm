@@ -13,9 +13,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceLogAnalyticsSavedSearchCreate,
-		Read:   resourceLogAnalyticsSavedSearchRead,
-		Delete: resourceLogAnalyticsSavedSearchDelete,
+		Description: "Manages a Log Analytics (formally Operational Insights) Saved Search.",
+		Create:      resourceLogAnalyticsSavedSearchCreate,
+		Read:        resourceLogAnalyticsSavedSearchRead,
+		Update:      resourceLogAnalyticsSavedSearchUpdate,
+		Delete:      resourceLogAnalyticsSavedSearchDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := savedsearches.ParseSavedSearchID(id)
@@ -30,6 +32,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
 			Read:   pluginsdk.DefaultTimeout(5 * time.Minute),
+			Update: pluginsdk.DefaultTimeout(30 * time.Minute),
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 

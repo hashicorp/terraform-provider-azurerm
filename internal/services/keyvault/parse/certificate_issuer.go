@@ -37,7 +37,7 @@ func IssuerID(id string) (*IssuerId, error) {
 	// example: https://example-keyvault.vault.azure.net/certificates/issuers/ExampleIssuer
 	idURL, err := url.ParseRequestURI(id)
 	if err != nil {
-		return nil, fmt.Errorf("cannot parse key vault certificate issuer ID: %s", err)
+		return nil, fmt.Errorf("cannot parse key vault certificate issuer ID: %+v", err)
 	}
 
 	path := idURL.Path

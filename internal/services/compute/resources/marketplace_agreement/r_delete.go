@@ -7,14 +7,14 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/marketplaceordering/2015-06-01/agreements"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMarketplaceAgreementDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.MarketplaceAgreementsClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := computeclient.From(meta).MarketplaceAgreementsClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := agreements.ParsePlanID(d.Id())
@@ -23,7 +23,7 @@ func resourceMarketplaceAgreementDelete(d *pluginsdk.ResourceData, meta any) err
 	}
 
 	if _, err = client.MarketplaceAgreementsCancel(ctx, *id); err != nil {
-		return fmt.Errorf("cancelling agreement for %s: %s", *id, err)
+		return fmt.Errorf("cancelling agreement for %s: %+v", *id, err)
 	}
 
 	return nil

@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/cognitiveservicesprojects"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -104,13 +105,13 @@ func TestAccCognitiveAccountProject_update(t *testing.T) {
 	})
 }
 
-func (r CognitiveAccountProjectResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r CognitiveAccountProjectResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := cognitiveservicesprojects.ParseProjectID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Cognitive.ProjectsClient.ProjectsGet(ctx, *id)
+	resp, err := cognitiveclient.From(clients).ProjectsClient.ProjectsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

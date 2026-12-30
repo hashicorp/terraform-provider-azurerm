@@ -1,0 +1,30 @@
+// Copyright IBM Corp. 2014, 2026
+// SPDX-License-Identifier: MPL-2.0
+
+package vmware_cluster
+
+import (
+	"fmt"
+
+	"github.com/hashicorp/go-azure-sdk/resource-manager/vmware/2022-05-01/clusters"
+	vmwareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/vmware/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
+)
+
+func resourceVmwareClusterDelete(d *pluginsdk.ResourceData, meta any) error {
+	client := vmwareclient.From(meta).ClusterClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
+	defer cancel()
+
+	id, err := clusters.ParseClusterID(d.Id())
+	if err != nil {
+		return err
+	}
+
+	if err := client.DeleteThenPoll(ctx, *id); err != nil {
+		return fmt.Errorf("deleting %s: %+v", *id, err)
+	}
+
+	return nil
+}

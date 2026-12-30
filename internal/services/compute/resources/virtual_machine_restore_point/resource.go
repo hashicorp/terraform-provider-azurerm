@@ -9,14 +9,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 type Resource struct{}
 
 var _ sdk.Resource = Resource{}
@@ -27,4 +19,8 @@ func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 
 func (r Resource) ResourceType() string {
 	return "azurerm_virtual_machine_restore_point"
+}
+
+func (r Resource) Description() string {
+	return "Manages a Virtual Machine Restore Point."
 }

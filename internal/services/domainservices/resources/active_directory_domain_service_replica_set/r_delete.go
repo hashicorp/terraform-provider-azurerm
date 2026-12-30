@@ -9,7 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/aad/2021-05-01/domainservices"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	domainservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/domainservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/domainservices/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/domainservices/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -17,8 +17,8 @@ import (
 )
 
 func resourceActiveDirectoryDomainServiceReplicaSetDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).DomainServices.DomainServicesClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := domainservicesclient.From(meta).DomainServicesClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := parse.DomainServiceReplicaSetID(d.Id())
@@ -31,7 +31,7 @@ func resourceActiveDirectoryDomainServiceReplicaSetDelete(d *pluginsdk.ResourceD
 	domainService, err := client.Get(ctx, idsdk)
 	if err != nil {
 		if response.WasNotFound(domainService.HttpResponse) {
-			return fmt.Errorf("deleting %s: domain service was not found: %s", id, err)
+			return fmt.Errorf("deleting %s: domain service was not found: %+v", id, err)
 		}
 		return err
 	}

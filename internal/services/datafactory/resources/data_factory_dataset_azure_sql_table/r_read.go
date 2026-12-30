@@ -11,8 +11,11 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/jackofallops/kermit/sdk/datafactory/2018-06-01/datafactory"
@@ -23,7 +26,7 @@ func (Resource) Read() sdk.ResourceFunc {
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			d := metadata.ResourceData
-			client := metadata.Client.DataFactory.DatasetClient
+			client := datafactoryclient.From(metadata.Client).DatasetClient
 			id, err := parse.DataSetID(d.Id())
 			if err != nil {
 				return err
@@ -56,7 +59,13 @@ func (Resource) Read() sdk.ResourceFunc {
 			state.Annotations = helpers.FlattenDataFactoryAnnotations(azureSqlTable.Annotations)
 
 			if linkedService := azureSqlTable.LinkedServiceName; linkedService != nil && linkedService.ReferenceName != nil {
-				state.LinkedServiceId = parse.NewLinkedServiceID(id.SubscriptionId, id.ResourceGroup, id.FactoryName, *linkedService.ReferenceName).ID()
+				linkedServiceId := linkedservices.NewLinkedServiceID(id.SubscriptionId, id.ResourceGroup, id.FactoryName, *linkedService.ReferenceName)
+				state.LinkedServiceId = linkedServiceId.ID()
+
+				// TODO 6.0 - remove once all Linked Service resources have migrated their IDs to the go-azure-sdk IDs
+				if configured, err := linkedservices.ParseLinkedServiceIDInsensitively(d.Get("linked_service_id").(string)); err == nil && resourceids.Match(configured, &linkedServiceId) {
+					state.LinkedServiceId = d.Get("linked_service_id").(string)
+				}
 			}
 
 			if properties := azureSqlTable.AzureSQLTableDatasetTypeProperties; properties != nil {

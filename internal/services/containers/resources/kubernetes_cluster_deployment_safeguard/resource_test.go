@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -103,7 +104,7 @@ func TestAccKubernetesClusterDeploymentSafeguard_update(t *testing.T) {
 	})
 }
 
-func (r KubernetesClusterDeploymentSafeguardResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r KubernetesClusterDeploymentSafeguardResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	kubernetesClusterId, err := commonids.ParseKubernetesClusterID(state.ID)
 	if err != nil {
 		return nil, err
@@ -111,7 +112,7 @@ func (r KubernetesClusterDeploymentSafeguardResource) Exists(ctx context.Context
 
 	scopeId := commonids.NewScopeID(kubernetesClusterId.ID())
 
-	resp, err := clients.Containers.DeploymentSafeguardsClient.Get(ctx, scopeId)
+	resp, err := containersclient.From(clients).DeploymentSafeguardsClient.Get(ctx, scopeId)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Deployment Safeguards for %s: %+v", kubernetesClusterId, err)
 	}

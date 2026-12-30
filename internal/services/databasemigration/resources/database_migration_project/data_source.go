@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datamigration/2021-06-30/projectresource"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	databasemigrationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databasemigration/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/databasemigration/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -20,7 +21,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceDatabaseMigrationProjectRead,
+		Description: "Use this data source to access information about an existing Database Migration Project.",
+		Read:        dataSourceDatabaseMigrationProjectRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -28,12 +30,14 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "Name of the database migration project.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.ProjectName,
 			},
 
 			"service_name": {
+				Description:  "Name of the database migration service where resource belongs to.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.ServiceName,
@@ -44,13 +48,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"source_platform": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The platform type of the migration source.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"target_platform": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The platform type of the migration target.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tags": commonschema.TagsDataSource(),
@@ -59,9 +65,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceDatabaseMigrationProjectRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).DatabaseMigration.ProjectsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := databasemigrationclient.From(meta).ProjectsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := projectresource.NewProjectID(subscriptionId, d.Get("resource_group_name").(string), d.Get("service_name").(string), d.Get("name").(string))

@@ -34,13 +34,13 @@ func NetworkConnectionMonitorValidStatusCodeRanges(v any, k string) (warnings []
 
 			startNumber, err := strconv.Atoi(vArray[0])
 			if err != nil {
-				errors = append(errors, fmt.Errorf("expected %s on the left of - to be an integer, got %v: %v", k, value, err))
+				errors = append(errors, fmt.Errorf("expected %s on the left of - to be an integer, got %v: %+v", k, value, err))
 				return warnings, errors
 			}
 
 			endNumber, err := strconv.Atoi(vArray[1])
 			if err != nil {
-				errors = append(errors, fmt.Errorf("expected %s on the right of - to be an integer, got %v: %v", k, value, err))
+				errors = append(errors, fmt.Errorf("expected %s on the right of - to be an integer, got %v: %+v", k, value, err))
 				return warnings, errors
 			}
 

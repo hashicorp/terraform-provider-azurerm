@@ -9,13 +9,14 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type WindowsVirtualMachineResource struct{}
 
-func (WindowsVirtualMachineResource) generalizeVirtualMachine(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (WindowsVirtualMachineResource) generalizeVirtualMachine(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := virtualmachines.ParseVirtualMachineID(state.ID)
 	if err != nil {
 		return err
@@ -37,15 +38,15 @@ func (WindowsVirtualMachineResource) generalizeVirtualMachine(ctx context.Contex
 		Script:    &command,
 	}
 
-	if err := client.Compute.VirtualMachinesClient.RunCommandThenPoll(ctx, *id, runCommand); err != nil {
+	if err := computeclient.From(client).VirtualMachinesClient.RunCommandThenPoll(ctx, *id, runCommand); err != nil {
 		return fmt.Errorf("running sysprep for %s: %+v", *id, err)
 	}
 
-	if err := client.Compute.VirtualMachinesClient.DeallocateThenPoll(ctx, *id, virtualmachines.DefaultDeallocateOperationOptions()); err != nil {
+	if err := computeclient.From(client).VirtualMachinesClient.DeallocateThenPoll(ctx, *id, virtualmachines.DefaultDeallocateOperationOptions()); err != nil {
 		return fmt.Errorf("deallocating %s: %+v", *id, err)
 	}
 
-	if _, err = client.Compute.VirtualMachinesClient.Generalize(ctx, *id); err != nil {
+	if _, err = computeclient.From(client).VirtualMachinesClient.Generalize(ctx, *id); err != nil {
 		return fmt.Errorf("generalizing %s: %+v", *id, err)
 	}
 

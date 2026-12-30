@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devtestlab/2018-09-15/virtualnetworks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	devtestlabsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devtestlabs/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/devtestlabs/resources/dev_test_virtual_network"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -113,6 +114,7 @@ func TestAccDevTestVirtualNetwork_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.subnets(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -127,13 +129,13 @@ func TestAccDevTestVirtualNetwork_update(t *testing.T) {
 	})
 }
 
-func (DevTestVirtualNetworkResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (DevTestVirtualNetworkResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualnetworks.ParseVirtualNetworkID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DevTestLabs.VirtualNetworksClient.Get(ctx, *id, virtualnetworks.GetOperationOptions{})
+	resp, err := devtestlabsclient.From(clients).VirtualNetworksClient.Get(ctx, *id, virtualnetworks.GetOperationOptions{})
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %v", *id, err)
 	}

@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/desktopvirtualization/2025-10-10/scalingplan"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	desktopvirtualizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -32,6 +33,7 @@ func TestAccVirtualDesktopScalingPlan_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -48,6 +50,7 @@ func TestAccVirtualDesktopScalingPlan_complete(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -64,6 +67,7 @@ func TestAccVirtualDesktopScalingPlan_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data, roleAssignmentId),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -71,6 +75,7 @@ func TestAccVirtualDesktopScalingPlan_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data, roleAssignmentId),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -78,6 +83,7 @@ func TestAccVirtualDesktopScalingPlan_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -100,13 +106,13 @@ func TestAccVirtualDesktopScalingPlan_requiresImport(t *testing.T) {
 	})
 }
 
-func (VirtualDesktopScalingPlanResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (VirtualDesktopScalingPlanResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := scalingplan.ParseScalingPlanID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DesktopVirtualization.ScalingPlansClient.Get(ctx, *id)
+	resp, err := desktopvirtualizationclient.From(clients).ScalingPlansClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

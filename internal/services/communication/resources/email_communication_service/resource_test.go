@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/communication/2026-03-18/emailservices"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	communicationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/communication/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -81,8 +82,8 @@ func TestAccEmailService_update(t *testing.T) {
 	})
 }
 
-func (r EmailCommunicationServiceResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	clusterClient := client.Communication.EmailServicesClient
+func (r EmailCommunicationServiceResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	clusterClient := communicationclient.From(client).EmailServicesClient
 	id, err := emailservices.ParseEmailServiceID(state.ID)
 	if err != nil {
 		return nil, err

@@ -15,7 +15,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/projects"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	devcenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -39,6 +41,7 @@ type DevCenterProjectDataSourceModel struct {
 func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of this Dev Center Project.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -51,18 +54,21 @@ func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"description": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The description of the Dev Center Project.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"dev_center_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the associated Dev Center.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"dev_center_uri": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The URI of the Dev Center.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
@@ -70,8 +76,9 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 		"location": commonschema.LocationComputed(),
 
 		"maximum_dev_boxes_per_user": {
-			Type:     pluginsdk.TypeInt,
-			Computed: true,
+			Description: "The maximum number of Dev Boxes a single user can create across all pools in the project.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"tags": commonschema.TagsDataSource(),
@@ -86,12 +93,16 @@ func (DataSource) ResourceType() string {
 	return "azurerm_dev_center_project"
 }
 
+func (DataSource) Description() string {
+	return "Use this data source to access information about an existing Dev Center Project."
+}
+
 func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.DevCenter.V20250201.Projects
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := devcenterclient.From(metadata.Client).V20250201.Projects
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state DevCenterProjectDataSourceModel
 			if err := metadata.Decode(&state); err != nil {
@@ -119,7 +130,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 
 				identity, err := identity.FlattenSystemAndUserAssignedMapToModel(model.Identity)
 				if err != nil {
-					return fmt.Errorf("flattening `identity`: %v", err)
+					return fmt.Errorf("flattening `identity`: %+v", err)
 				}
 				state.Identity = pointer.From(identity)
 

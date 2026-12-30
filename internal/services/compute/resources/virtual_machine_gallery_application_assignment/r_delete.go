@@ -14,13 +14,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/parse"
 )
 
 func (r Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Compute.VirtualMachinesClient
+			client := computeclient.From(metadata.Client).VirtualMachinesClient
 
 			id, err := parse.VirtualMachineGalleryApplicationAssignmentID(metadata.ResourceData.Id())
 			if err != nil {
@@ -40,7 +41,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 
 			virtualMachine := resp.Model
 			if virtualMachine == nil {
-				return fmt.Errorf("retrieving model of %q: %s", id, err)
+				return fmt.Errorf("retrieving %s: `model` was nil", id)
 			}
 
 			if virtualMachine.Properties != nil && virtualMachine.Properties.ApplicationProfile != nil && virtualMachine.Properties.ApplicationProfile.GalleryApplications != nil {

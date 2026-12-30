@@ -14,8 +14,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/azurefirewalls"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/firewall/parse"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -115,6 +116,7 @@ func TestAccFirewallNetworkRuleCollection_multipleRuleCollections(t *testing.T) 
 				check.That(data.ResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.multiple(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -130,6 +132,7 @@ func TestAccFirewallNetworkRuleCollection_multipleRuleCollections(t *testing.T) 
 				acceptance.TestCheckResourceAttr(secondRule, "rule.#", "1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -165,6 +168,7 @@ func TestAccFirewallNetworkRuleCollection_update(t *testing.T) {
 				acceptance.TestCheckResourceAttr(secondResourceName, "rule.#", "1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.multipleUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -180,6 +184,7 @@ func TestAccFirewallNetworkRuleCollection_update(t *testing.T) {
 				acceptance.TestCheckResourceAttr(secondResourceName, "rule.#", "1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -198,6 +203,7 @@ func TestAccFirewallNetworkRuleCollection_disappears(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		data.DisappearsStep(acceptance.DisappearsStepData{
 			Config:       r.basic,
 			TestResource: r,
@@ -220,6 +226,7 @@ func TestAccFirewallNetworkRuleCollection_multipleRules(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.multipleRules(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -230,6 +237,7 @@ func TestAccFirewallNetworkRuleCollection_multipleRules(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.#").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -240,6 +248,7 @@ func TestAccFirewallNetworkRuleCollection_multipleRules(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -258,6 +267,7 @@ func TestAccFirewallNetworkRuleCollection_updateFirewallTags(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateFirewallTags(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -268,6 +278,7 @@ func TestAccFirewallNetworkRuleCollection_updateFirewallTags(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -345,7 +356,7 @@ func TestAccFirewallNetworkRuleCollection_noDestination(t *testing.T) {
 	})
 }
 
-func (FirewallNetworkRuleCollectionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (FirewallNetworkRuleCollectionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.FirewallNetworkRuleCollectionID(state.ID)
 	if err != nil {
 		return nil, err
@@ -353,7 +364,7 @@ func (FirewallNetworkRuleCollectionResource) Exists(ctx context.Context, clients
 
 	firewallId := azurefirewalls.NewAzureFirewallID(id.SubscriptionId, id.ResourceGroup, id.AzureFirewallName)
 
-	resp, err := clients.Network.AzureFirewalls.Get(ctx, firewallId)
+	resp, err := networkclient.From(clients).AzureFirewalls.Get(ctx, firewallId)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Firewall  Network Rule Collection %q (Firewall %q / Resource Group %q): %v", id.NetworkRuleCollectionName, id.AzureFirewallName, id.ResourceGroup, err)
 	}
@@ -375,7 +386,7 @@ func (FirewallNetworkRuleCollectionResource) Exists(ctx context.Context, clients
 }
 
 func (r FirewallNetworkRuleCollectionResource) checkFirewallNetworkRuleCollectionDoesNotExist(collectionName string) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		ctx, cancel := context.WithDeadline(ctx, time.Now().Add(15*time.Minute))
 		defer cancel()
 		// Ensure we have enough information in state to look up in API
@@ -386,7 +397,7 @@ func (r FirewallNetworkRuleCollectionResource) checkFirewallNetworkRuleCollectio
 
 		firewallId := azurefirewalls.NewAzureFirewallID(id.SubscriptionId, id.ResourceGroup, id.AzureFirewallName)
 
-		read, err := clients.Network.AzureFirewalls.Get(ctx, firewallId)
+		read, err := networkclient.From(clients).AzureFirewalls.Get(ctx, firewallId)
 		if err != nil {
 			return err
 		}
@@ -405,7 +416,7 @@ func (r FirewallNetworkRuleCollectionResource) checkFirewallNetworkRuleCollectio
 	}
 }
 
-func (FirewallNetworkRuleCollectionResource) Destroy(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (FirewallNetworkRuleCollectionResource) Destroy(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.FirewallNetworkRuleCollectionID(state.ID)
 	if err != nil {
 		return nil, err
@@ -413,7 +424,7 @@ func (FirewallNetworkRuleCollectionResource) Destroy(ctx context.Context, client
 
 	firewallId := azurefirewalls.NewAzureFirewallID(id.SubscriptionId, id.ResourceGroup, id.AzureFirewallName)
 
-	read, err := clients.Network.AzureFirewalls.Get(ctx, firewallId)
+	read, err := networkclient.From(clients).AzureFirewalls.Get(ctx, firewallId)
 	if err != nil {
 		return pointer.To(false), err
 	}
@@ -431,7 +442,7 @@ func (FirewallNetworkRuleCollectionResource) Destroy(ctx context.Context, client
 
 	read.Model.Properties.NetworkRuleCollections = &rules
 
-	if err = clients.Network.AzureFirewalls.CreateOrUpdateThenPoll(ctx, firewallId, *read.Model, azurefirewalls.DefaultCreateOrUpdateOperationOptions()); err != nil {
+	if err = networkclient.From(clients).AzureFirewalls.CreateOrUpdateThenPoll(ctx, firewallId, *read.Model, azurefirewalls.DefaultCreateOrUpdateOperationOptions()); err != nil {
 		return pointer.To(false), fmt.Errorf("removing Network Rule Collection from Firewall: %+v", err)
 	}
 

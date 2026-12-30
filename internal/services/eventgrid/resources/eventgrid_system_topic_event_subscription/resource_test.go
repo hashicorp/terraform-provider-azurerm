@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/eventsubscriptions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	eventgridclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -148,6 +149,7 @@ func TestAccEventGridSystemTopicEventSubscription_update(t *testing.T) {
 				check.That(data.ResourceName).Key("labels.2").HasValue("test2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -163,6 +165,7 @@ func TestAccEventGridSystemTopicEventSubscription_update(t *testing.T) {
 				check.That(data.ResourceName).Key("labels.2").HasValue("test6"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -390,6 +393,7 @@ func TestAccEventGridSystemTopicEventSubscription_deliveryPropertiesUpdate(t *te
 				check.That(data.ResourceName).Key("delivery_property.2.value").HasValue("this-value-is-secret!"),
 			),
 		},
+		data.ImportStep("delivery_property.2.value"),
 		{
 			Config: r.deliveryPropertiesUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -407,6 +411,7 @@ func TestAccEventGridSystemTopicEventSubscription_deliveryPropertiesUpdate(t *te
 				check.That(data.ResourceName).Key("delivery_property.2.value").HasValue("this-value-is-still-secret!"),
 			),
 		},
+		data.ImportStep("delivery_property.2.value"),
 	})
 }
 
@@ -450,13 +455,13 @@ func TestAccEventGridSystemTopicEventSubscription_deliveryPropertiesHybridRelay(
 	})
 }
 
-func (EventGridSystemTopicEventSubscriptionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (EventGridSystemTopicEventSubscriptionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := eventsubscriptions.ParseSystemTopicEventSubscriptionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.EventGrid.EventSubscriptions.SystemTopicEventSubscriptionsGet(ctx, *id)
+	resp, err := eventgridclient.From(clients).EventSubscriptions.SystemTopicEventSubscriptionsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

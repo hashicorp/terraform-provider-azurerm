@@ -9,16 +9,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/desktopvirtualization/2025-10-10/hostpool"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
+	desktopvirtualizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceVirtualDesktopHostPoolRegistrationInfoCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).DesktopVirtualization.HostPoolsClient
-	ctx, cancel := timeouts.ForCreateUpdate(meta.(*clients.Client).StopContext, d)
+func resourceVirtualDesktopHostPoolRegistrationInfoCreateUpdate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - a token on the host pool, which always has one
+	client := desktopvirtualizationclient.From(meta).HostPoolsClient
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	hostPoolId, err := hostpool.ParseHostPoolID(d.Get("hostpool_id").(string))
@@ -35,9 +35,9 @@ func resourceVirtualDesktopHostPoolRegistrationInfoCreateUpdate(d *pluginsdk.Res
 	existing, err := client.Get(ctx, *hostPoolId)
 	if err != nil {
 		if response.WasNotFound(existing.HttpResponse) {
-			return fmt.Errorf("%s could not be found: %s", hostPoolId, err)
+			return fmt.Errorf("%s could not be found: %+v", hostPoolId, err)
 		}
-		return fmt.Errorf("reading %s: %s", hostPoolId, err)
+		return fmt.Errorf("reading %s: %+v", hostPoolId, err)
 	}
 
 	payload := hostpool.HostPoolPatch{

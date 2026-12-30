@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/batch/2024-07-01/batchaccount"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	batchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -92,6 +93,7 @@ func TestAccBatchAccount_complete(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.env").HasValue("test"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.completeUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -102,6 +104,7 @@ func TestAccBatchAccount_complete(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.version").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -118,6 +121,7 @@ func TestAccBatchAccount_userSubscription(t *testing.T) {
 				check.That(data.ResourceName).Key("pool_allocation_mode").HasValue("UserSubscription"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -156,6 +160,7 @@ func TestAccBatchAccount_encryption(t *testing.T) {
 				check.That(data.ResourceName).Key("encryption.0.key_vault_key_id").IsSet(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.cmkVersionlessKey(data, tenantID),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -163,12 +168,14 @@ func TestAccBatchAccount_encryption(t *testing.T) {
 				check.That(data.ResourceName).Key("encryption.0.key_vault_key_id").IsSet(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.removeEncryption(data, tenantID),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -184,6 +191,7 @@ func TestAccBatchAccount_authenticationModes(t *testing.T) {
 				check.That(data.ResourceName).Key("allowed_authentication_modes.#").HasValue("3"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -199,6 +207,7 @@ func TestAccBatchAccount_authenticationModesUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("allowed_authentication_modes.#").HasValue("3"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.authenticationModesUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -206,6 +215,7 @@ func TestAccBatchAccount_authenticationModesUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("allowed_authentication_modes.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -221,6 +231,7 @@ func TestAccBatchAccount_autoStorage(t *testing.T) {
 				check.That(data.ResourceName).Key("storage_account_authentication_mode").HasValue("StorageKeys"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -236,6 +247,7 @@ func TestAccBatchAccount_autoStorageBatchAuthMode(t *testing.T) {
 				check.That(data.ResourceName).Key("storage_account_authentication_mode").HasValue("BatchAccountManagedIdentity"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -340,13 +352,13 @@ func TestAccBatchAccount_removeStorageAccountId(t *testing.T) {
 	})
 }
 
-func (t BatchAccountResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t BatchAccountResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := batchaccount.ParseBatchAccountID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Batch.AccountClient.Get(ctx, *id)
+	resp, err := batchclient.From(clients).AccountClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

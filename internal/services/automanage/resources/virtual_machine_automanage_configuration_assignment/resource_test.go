@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automanage/2022-05-04/configurationprofileassignments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	automanageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -57,8 +58,8 @@ func TestAccVirtualMachineConfigurationAssignment_requireImport(t *testing.T) {
 	})
 }
 
-func (r VirtualMachineAutomanageConfigurationAssignmentResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	client := clients.Automanage.ConfigurationProfileVMAssignmentsClient
+func (r VirtualMachineAutomanageConfigurationAssignmentResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	client := automanageclient.From(clients).ConfigurationProfileVMAssignmentsClient
 
 	id, err := configurationprofileassignments.ParseVirtualMachineProviders2ConfigurationProfileAssignmentID(state.ID)
 	if err != nil {

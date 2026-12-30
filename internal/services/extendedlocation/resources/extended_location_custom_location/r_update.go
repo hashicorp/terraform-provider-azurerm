@@ -11,13 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/extendedlocation/2021-08-15/customlocations"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	extendedlocationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/extendedlocation/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ExtendedLocation.CustomLocationsClient
+			client := extendedlocationclient.From(metadata.Client).CustomLocationsClient
 			id, err := customlocations.ParseCustomLocationID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
@@ -35,8 +36,8 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			model := existing.Model
 
-			if model.Properties == nil {
-				return fmt.Errorf("retrieving properties for %s for update: %+v", *id, err)
+			if model == nil || model.Properties == nil {
+				return fmt.Errorf("retrieving properties for %s for update: `properties` was nil", *id)
 			}
 			d := metadata.ResourceData
 

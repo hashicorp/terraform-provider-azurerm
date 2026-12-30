@@ -24,13 +24,13 @@ func FrontendPortRange(i any, k string) (warnings []string, errors []error) {
 
 	startPort, err := strconv.Atoi(parts[0])
 	if err != nil {
-		errors = append(errors, fmt.Errorf("expected %s on the left of - to be an integer, got %v: %v", k, i, err))
+		errors = append(errors, fmt.Errorf("expected %s on the left of - to be an integer, got %v: %+v", k, i, err))
 		return warnings, errors
 	}
 
 	endPort, err := strconv.Atoi(parts[1])
 	if err != nil {
-		errors = append(errors, fmt.Errorf("expected %s on the right of - to be an integer, got %v: %v", k, i, err))
+		errors = append(errors, fmt.Errorf("expected %s on the right of - to be an integer, got %v: %+v", k, i, err))
 		return warnings, errors
 	}
 

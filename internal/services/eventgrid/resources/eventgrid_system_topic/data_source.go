@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/systemtopics"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	eventgridclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -22,7 +23,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceEventGridSystemTopicRead,
+		Description: "Use this data source to access information about an existing Event Grid System Topic.",
+		Read:        dataSourceEventGridSystemTopicRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -30,8 +32,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the Event Grid System Topic resource.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 				ValidateFunc: validation.All(
 					validation.StringIsNotEmpty,
 					validation.StringMatch(
@@ -48,18 +51,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"source_resource_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the Event Grid System Topic ARM Source.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"topic_type": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Topic Type of the Event Grid System Topic.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"metric_resource_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Metric Resource ID of the Event Grid System Topic.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tags": commonschema.TagsDataSource(),
@@ -68,9 +74,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceEventGridSystemTopicRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).EventGrid.SystemTopics
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := eventgridclient.From(meta).SystemTopics
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := systemtopics.NewSystemTopicID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

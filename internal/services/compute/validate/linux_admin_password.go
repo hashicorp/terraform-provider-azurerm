@@ -15,7 +15,7 @@ func LinuxAdminPassword(i any, k string) (warnings []string, errors []error) {
 	// adminPassword must be a string.
 	v, ok := i.(string)
 	if !ok {
-		errors = append(errors, fmt.Errorf("expected %q to be a string but it wasn't", k))
+		errors = append(errors, fmt.Errorf("expected %q to be a string but it was not", k))
 		return warnings, errors
 	}
 

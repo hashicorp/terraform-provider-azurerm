@@ -54,7 +54,7 @@ func ProtocolWithPort(input any, k string) (warnings []string, errors []error) {
 	}
 
 	if err := validatePortOrPortRange(parts[1]); err != nil {
-		errors = append(errors, fmt.Errorf("port portion of %s is invalid: %s", k, err))
+		errors = append(errors, fmt.Errorf("port portion of %s is invalid: %+v", k, err))
 	}
 
 	return

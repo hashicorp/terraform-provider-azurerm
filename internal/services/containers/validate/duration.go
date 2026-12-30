@@ -17,7 +17,7 @@ func Duration(i any, k string) (warnings []string, errors []error) {
 	duration, err := time.ParseDuration(value)
 	if err != nil {
 		errors = append(errors, fmt.Errorf(
-			"%q cannot be parsed as a duration: %s", k, err,
+			"%q cannot be parsed as a duration: %+v", k, err,
 		))
 	}
 	if duration < 0 {

@@ -87,7 +87,7 @@ func flattenLogicAppWorkflowParameters(d *pluginsdk.ResourceData, input *map[str
 			}
 			obj, err := json.Marshal(tv)
 			if err != nil {
-				return nil, fmt.Errorf("converting %+v from json: %v", tv, err)
+				return nil, fmt.Errorf("converting %+v from json: %+v", tv, err)
 			}
 			value = string(obj)
 
@@ -102,7 +102,7 @@ func flattenLogicAppWorkflowParameters(d *pluginsdk.ResourceData, input *map[str
 			}
 			obj, err := json.Marshal(tv)
 			if err != nil {
-				return nil, fmt.Errorf("converting %+v from json: %v", tv, err)
+				return nil, fmt.Errorf("converting %+v from json: %+v", tv, err)
 			}
 			value = string(obj)
 

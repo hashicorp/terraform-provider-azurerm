@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dns/2018-05-01/recordsets"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	dnsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -79,12 +80,14 @@ func TestAccDnsCNameRecord_updateRecords(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateRecords(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -100,6 +103,7 @@ func TestAccDnsCNameRecord_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withTagsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -125,6 +129,7 @@ func TestAccDnsCNameRecord_withAlias(t *testing.T) {
 				acceptance.TestCheckResourceAttrPair(data.ResourceName, "target_resource_id", targetResourceName, "id"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withAliasUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -148,6 +153,7 @@ func TestAccDnsCNameRecord_RecordToAlias(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.AliasToRecord(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -173,6 +179,7 @@ func TestAccDnsCNameRecord_AliasToRecord(t *testing.T) {
 				acceptance.TestCheckResourceAttrPair(data.ResourceName, "target_resource_id", targetResourceName, "id"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.AliasToRecordUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -184,13 +191,13 @@ func TestAccDnsCNameRecord_AliasToRecord(t *testing.T) {
 	})
 }
 
-func (DnsCnameRecordResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (DnsCnameRecordResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := recordsets.ParseRecordTypeID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Dns.RecordSets.Get(ctx, *id)
+	resp, err := dnsclient.From(clients).RecordSets.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

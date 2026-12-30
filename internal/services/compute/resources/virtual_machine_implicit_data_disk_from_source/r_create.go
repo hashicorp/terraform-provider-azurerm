@@ -10,8 +10,11 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/parse"
 )
@@ -20,14 +23,14 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Compute.VirtualMachinesClient
+			client := computeclient.From(metadata.Client).VirtualMachinesClient
 
 			var config VirtualMachineImplicitDataDiskFromSourceResourceModel
 			if err := metadata.Decode(&config); err != nil {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 			virtualMachineId, err := virtualmachines.ParseVirtualMachineID(config.VirtualMachineId)
 			if err != nil {
 				return err
@@ -81,10 +84,14 @@ func (r Resource) Create() sdk.ResourceFunc {
 					}
 
 					if existingIndex != -1 {
-						return metadata.ResourceRequiresImport(r.ResourceType(), id)
-					}
+						if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+							return metadata.ResourceRequiresImport(r.ResourceType(), id)
+						}
 
-					disks = append(disks, expandedDisk)
+						disks[existingIndex] = expandedDisk
+					} else {
+						disks = append(disks, expandedDisk)
+					}
 					model.Properties.StorageProfile.DataDisks = &disks
 					// fixes #24145
 					model.Properties.ApplicationProfile = nil

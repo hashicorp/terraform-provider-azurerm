@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/rules"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/rulesets"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -23,7 +24,7 @@ type Resource struct{}
 
 func (c Resource) CustomImporter() sdk.ResourceRunFunc {
 	return func(ctx context.Context, rmd sdk.ResourceMetaData) error {
-		client := rmd.Client.Cdn.FrontDoorRuleSetsClient
+		client := cdnclient.From(rmd.Client).FrontDoorRuleSetsClient
 
 		id, err := rules.ParseRuleID(rmd.ResourceData.Id())
 		if err != nil {
@@ -54,6 +55,10 @@ func (c Resource) CustomImporter() sdk.ResourceRunFunc {
 
 func (c Resource) ResourceType() string {
 	return "azurerm_cdn_frontdoor_rule"
+}
+
+func (c Resource) Description() string {
+	return "Manages a Front Door (standard/premium) Rule."
 }
 
 func (c Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {

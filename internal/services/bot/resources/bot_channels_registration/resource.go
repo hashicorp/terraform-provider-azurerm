@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	botclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/resources/bot_channels_registration/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/jackofallops/kermit/sdk/botservice/2021-05-01-preview/botservice"
@@ -18,10 +18,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceBotChannelsRegistrationCreate,
-		Read:   resourceBotChannelsRegistrationRead,
-		Delete: resourceBotChannelsRegistrationDelete,
-		Update: resourceBotChannelsRegistrationUpdate,
+		Description: "Manages a Bot Channels Registration.",
+		Create:      resourceBotChannelsRegistrationCreate,
+		Read:        resourceBotChannelsRegistrationRead,
+		Delete:      resourceBotChannelsRegistrationDelete,
+		Update:      resourceBotChannelsRegistrationUpdate,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
@@ -41,7 +42,7 @@ func RegisterResource() *pluginsdk.Resource {
 			_, err := commonids.ParseBotServiceID(id)
 			return err
 		}, func(ctx context.Context, d *pluginsdk.ResourceData, meta any) ([]*pluginsdk.ResourceData, error) {
-			client := meta.(*clients.Client).Bot.BotClient
+			client := botclient.From(meta).BotClient
 
 			id, err := commonids.ParseBotServiceID(d.Id())
 			if err != nil {

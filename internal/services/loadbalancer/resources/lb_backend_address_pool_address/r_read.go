@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	loadbalancerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -19,7 +20,7 @@ import (
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			lbClient := metadata.Client.LoadBalancers.LoadBalancersClient
+			lbClient := loadbalancerclient.From(metadata.Client).LoadBalancersClient
 
 			id, err := parse.BackendAddressPoolAddressID(metadata.ResourceData.Id())
 			if err != nil {
@@ -126,16 +127,19 @@ func portMapping() *pluginsdk.Schema {
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"inbound_nat_rule_name": {
-					Type:     pluginsdk.TypeString,
-					Computed: true,
+					Description: "The name of the Load Balancing Inbound NAT Rules associated with this Backend Address Pool Address.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
 				"frontend_port": {
-					Type:     pluginsdk.TypeInt,
-					Computed: true,
+					Description: "The Frontend Port of the Load Balancing Inbound NAT Rules associated with this Backend Address Pool Address.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
 				},
 				"backend_port": {
-					Type:     pluginsdk.TypeInt,
-					Computed: true,
+					Description: "The Backend Port of the Load Balancing Inbound NAT Rules associated with this Backend Address Pool Address.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
 				},
 			},
 		},

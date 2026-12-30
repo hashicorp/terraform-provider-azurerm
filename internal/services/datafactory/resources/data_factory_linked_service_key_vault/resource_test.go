@@ -11,16 +11,17 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type LinkedServiceKeyVaultResource struct{}
+type DataFactoryLinkedServiceKeyVaultResource struct{}
 
 func TestAccDataFactoryLinkedServiceKeyVault_regressionTest(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_key_vault", "test")
-	r := LinkedServiceKeyVaultResource{}
+	r := DataFactoryLinkedServiceKeyVaultResource{}
 
 	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
 		{
@@ -31,7 +32,7 @@ func TestAccDataFactoryLinkedServiceKeyVault_regressionTest(t *testing.T) {
 
 func TestAccDataFactoryLinkedServiceKeyVault_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_key_vault", "test")
-	r := LinkedServiceKeyVaultResource{}
+	r := DataFactoryLinkedServiceKeyVaultResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -46,7 +47,7 @@ func TestAccDataFactoryLinkedServiceKeyVault_basic(t *testing.T) {
 
 func TestAccDataFactoryLinkedServiceKeyVault_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_key_vault", "test")
-	r := LinkedServiceKeyVaultResource{}
+	r := DataFactoryLinkedServiceKeyVaultResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -59,6 +60,7 @@ func TestAccDataFactoryLinkedServiceKeyVault_update(t *testing.T) {
 				check.That(data.ResourceName).Key("description").HasValue("test description"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update2(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -73,13 +75,13 @@ func TestAccDataFactoryLinkedServiceKeyVault_update(t *testing.T) {
 	})
 }
 
-func (t LinkedServiceKeyVaultResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t DataFactoryLinkedServiceKeyVaultResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.LinkedServiceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DataFactory.LinkedServiceClient.Get(ctx, id.ResourceGroup, id.FactoryName, id.Name, "")
+	resp, err := datafactoryclient.From(clients).LinkedServiceClient.Get(ctx, id.ResourceGroup, id.FactoryName, id.Name, "")
 	if err != nil {
 		return nil, fmt.Errorf("reading Data Factory Key Vault Resource (%s): %+v", *id, err)
 	}
@@ -87,7 +89,7 @@ func (t LinkedServiceKeyVaultResource) Exists(ctx context.Context, clients *clie
 	return pointer.To(resp.ID != nil), nil
 }
 
-func (LinkedServiceKeyVaultResource) basic(data acceptance.TestData) string {
+func (DataFactoryLinkedServiceKeyVaultResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -124,7 +126,7 @@ resource "azurerm_data_factory_linked_service_key_vault" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomString, data.RandomInteger, data.RandomInteger)
 }
 
-func (LinkedServiceKeyVaultResource) update1(data acceptance.TestData) string {
+func (DataFactoryLinkedServiceKeyVaultResource) update1(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -173,7 +175,7 @@ resource "azurerm_data_factory_linked_service_key_vault" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomString, data.RandomInteger, data.RandomInteger)
 }
 
-func (LinkedServiceKeyVaultResource) update2(data acceptance.TestData) string {
+func (DataFactoryLinkedServiceKeyVaultResource) update2(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

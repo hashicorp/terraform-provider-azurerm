@@ -243,10 +243,6 @@ var PostgresqlFlexibleServerAttributes = map[string]attr.Type{
 	"restart_server_on_configuration_value_change": types.BoolType,
 }
 
-type MachineLearning struct {
-	PurgeSoftDeletedWorkspaceOnDestroy types.Bool `tfsdk:"purge_soft_deleted_workspace_on_destroy"`
-}
-
 var MachineLearningAttributes = map[string]attr.Type{
 	"purge_soft_deleted_workspace_on_destroy": types.BoolType,
 }
@@ -261,10 +257,6 @@ var RecoveryServiceAttributes = map[string]attr.Type{
 	"vm_backup_stop_protection_and_retain_data_on_destroy":    types.BoolType,
 	"vm_backup_suspend_protection_and_retain_data_on_destroy": types.BoolType,
 	"purge_protected_items_from_vault_on_destroy":             types.BoolType,
-}
-
-type RecoveryServiceVaults struct {
-	RecoverSoftDeletedBackupProtectedVm types.Bool `tfsdk:"recover_soft_deleted_backup_protected_vm"`
 }
 
 var RecoveryServiceVaultsAttributes = map[string]attr.Type{

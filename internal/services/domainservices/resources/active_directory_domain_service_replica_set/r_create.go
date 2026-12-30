@@ -4,6 +4,7 @@
 package active_directory_domain_service_replica_set
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -13,8 +14,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/aad/2021-05-01/domainservices"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
+	domainservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/domainservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/domainservices/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/domainservices/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -22,8 +24,8 @@ import (
 )
 
 func resourceActiveDirectoryDomainServiceReplicaSetCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).DomainServices.DomainServicesClient
-	ctx, cancel := timeouts.ForCreateUpdate(meta.(*clients.Client).StopContext, d)
+	client := domainservicesclient.From(meta).DomainServicesClient
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	domainServiceId, err := parse.DomainServiceID(d.Get("domain_service_id").(string))
@@ -31,7 +33,7 @@ func resourceActiveDirectoryDomainServiceReplicaSetCreate(d *pluginsdk.ResourceD
 		return err
 	}
 	if domainServiceId == nil {
-		return fmt.Errorf("parsing ID for Domain Service Replica Set")
+		return errors.New("parsing ID for Domain Service Replica Set")
 	}
 
 	idsdk := domainservices.NewDomainServiceID(domainServiceId.SubscriptionId, domainServiceId.ResourceGroup, domainServiceId.Name)
@@ -42,9 +44,9 @@ func resourceActiveDirectoryDomainServiceReplicaSetCreate(d *pluginsdk.ResourceD
 	domainService, err := client.Get(ctx, idsdk)
 	if err != nil {
 		if response.WasNotFound(domainService.HttpResponse) {
-			return fmt.Errorf("could not find %s: %s", domainServiceId, err)
+			return fmt.Errorf("could not find %s: %+v", domainServiceId, err)
 		}
-		return fmt.Errorf("reading %s: %s", domainServiceId, err)
+		return fmt.Errorf("reading %s: %+v", domainServiceId, err)
 	}
 
 	model := domainService.Model
@@ -71,7 +73,7 @@ func resourceActiveDirectoryDomainServiceReplicaSetCreate(d *pluginsdk.ResourceD
 		// We assume that two replica sets cannot coexist in the same subnet
 		if strings.EqualFold(subnetId, *r.SubnetId) {
 			exists = true
-			if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				// Generate an ID here since we only know it once we know the ReplicaSetID
 				id := parse.NewDomainServiceReplicaSetID(domainServiceId.SubscriptionId, domainServiceId.ResourceGroup, domainServiceId.Name, *r.ReplicaSetId)
 				return tf.ImportAsExistsError("azurerm_active_directory_domain_service_replica_set", id.ID())
@@ -97,9 +99,9 @@ func resourceActiveDirectoryDomainServiceReplicaSetCreate(d *pluginsdk.ResourceD
 	domainService, err = client.Get(ctx, idsdk)
 	if err != nil {
 		if response.WasNotFound(domainService.HttpResponse) {
-			return fmt.Errorf("could not find %s: %s", domainServiceId, err)
+			return fmt.Errorf("could not find %s: %+v", domainServiceId, err)
 		}
-		return fmt.Errorf("reading %s: %s", domainServiceId, err)
+		return fmt.Errorf("reading %s: %+v", domainServiceId, err)
 	}
 
 	model = domainService.Model

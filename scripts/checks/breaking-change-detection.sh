@@ -2,7 +2,6 @@
 # Copyright IBM Corp. 2014, 2026
 # SPDX-License-Identifier: MPL-2.0
 
-
 function on_failure {
   echo ""
   echo "==> Breaking change detection failed!"
@@ -18,7 +17,10 @@ function runDetect {
 }
 
 function main {
-  runDetect || { on_failure; exit 1; }
+  runDetect || {
+    on_failure
+    exit 1
+  }
 }
 
 main

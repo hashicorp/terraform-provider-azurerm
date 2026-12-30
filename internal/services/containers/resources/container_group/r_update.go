@@ -10,14 +10,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerinstance/2025-09-01/containerinstance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceContainerGroupUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Containers.ContainerInstanceClient
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := containersclient.From(meta).ContainerInstanceClient
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := containerinstance.ParseContainerGroupID(d.Id())
@@ -27,7 +27,7 @@ func resourceContainerGroupUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	existing, err := client.ContainerGroupsGet(ctx, *id)
 	if err != nil {
-		return fmt.Errorf("reading %s: %v", id, err)
+		return fmt.Errorf("reading %s: %+v", id, err)
 	}
 	if existing.Model == nil {
 		return fmt.Errorf("reading %s: `model` was nil", id)

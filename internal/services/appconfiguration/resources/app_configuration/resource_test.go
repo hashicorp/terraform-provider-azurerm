@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appconfiguration/2024-05-01/configurationstores"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appconfigurationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -362,7 +363,7 @@ func TestAccAppConfiguration_softDeleteRecovery(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// delete the app configuration
 			Config: r.softDeleteAbsent(data),
 		},
@@ -392,7 +393,7 @@ func TestAccAppConfiguration_softDeleteRecoveryDisabled(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// delete the app configuration
 			Config: r.softDeleteAbsent(data),
 		},
@@ -418,13 +419,16 @@ func TestAccAppConfiguration_softDeletePurgeThenRecreate(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// delete the app configuration and purge the soft-deleted
 			Config: r.softDeleteAbsentPurge(data),
 		},
 		{
 			// attempting to re-create it
 			Config: r.softDeleteRecoveryDisabled(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})
@@ -501,18 +505,18 @@ func TestAccAppConfiguration_purgeProtectionAttemptToDisable(t *testing.T) {
 		data.ImportStep(),
 		{
 			Config:      r.purgeProtection(data, false),
-			ExpectError: regexp.MustCompile("once Purge Protection has been Enabled it's not possible to disable it"),
+			ExpectError: regexp.MustCompile("once Purge Protection has been Enabled it is not possible to disable it"),
 		},
 	})
 }
 
-func (AppConfigurationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (AppConfigurationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := configurationstores.ParseConfigurationStoreID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.AppConfiguration.ConfigurationStoresClient.Get(ctx, *id)
+	resp, err := appconfigurationclient.From(clients).ConfigurationStoresClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

@@ -135,11 +135,6 @@ func (iter KeyValueListResultIterator) Value() KeyValue {
 	return iter.page.Values()[iter.i]
 }
 
-// Creates a new instance of the KeyValueListResultIterator type.
-func NewKeyValueListResultIterator(page KeyValueListResultPage) KeyValueListResultIterator {
-	return KeyValueListResultIterator{page: page}
-}
-
 // IsEmpty returns true if the ListResult contains no values.
 func (kvlr KeyValueListResult) IsEmpty() bool {
 	return kvlr.Items == nil || len(*kvlr.Items) == 0
@@ -223,12 +218,4 @@ func (page KeyValueListResultPage) Values() []KeyValue {
 		return nil
 	}
 	return *page.kvlr.Items
-}
-
-// Creates a new instance of the KeyValueListResultPage type.
-func NewKeyValueListResultPage(cur KeyValueListResult, getNextPage func(context.Context, KeyValueListResult) (KeyValueListResult, error)) KeyValueListResultPage {
-	return KeyValueListResultPage{
-		fn:   getNextPage,
-		kvlr: cur,
-	}
 }

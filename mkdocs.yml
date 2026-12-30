@@ -12,8 +12,6 @@ edit_uri: "https://github.com/hashicorp/terraform-provider-azurerm/tree/main/con
 docs_dir: contributing
 site_dir: site
 
-remote_branch: main-gh-pages
-
 dev_addr: 127.0.0.1:47000
 
 nav:
@@ -24,6 +22,7 @@ nav:
       - Debugging the Provider: topics/debugging-the-provider.md
       - Running Tests: topics/running-the-tests.md
       - Opening a Pull Request: topics/guide-opening-a-pr.md
+      - AI Usage: topics/ai-usage.md
   - Creating New Resources & Data Sources:
       - Adding a new Service Package: topics/guide-new-service-package.md
       - Adding a new Resource: topics/guide-new-resource.md

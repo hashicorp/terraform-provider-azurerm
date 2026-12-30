@@ -7,10 +7,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dashboard/2025-08-01/managedgrafanas"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-func flattenSMTPConfigurationModel(input *managedgrafanas.Smtp, data *schema.ResourceData) []SMTPConfigurationModel {
+func flattenSMTPConfigurationModel(input *managedgrafanas.Smtp, data *pluginsdk.ResourceData) []SMTPConfigurationModel {
 	var outputList []SMTPConfigurationModel
 	if input == nil || !pointer.From(input.Enabled) {
 		return []SMTPConfigurationModel{}

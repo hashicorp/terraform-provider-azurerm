@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 )
 
 type MonitorsDataSource struct{}
@@ -21,12 +22,14 @@ func TestAccDynatraceMonitorsDataSource_basic(t *testing.T) {
 	data.DataSourceTest(t, []acceptance.TestStep{
 		{
 			Config: d.basic(data, r),
-			Check:  acceptance.ComposeTestCheckFunc(),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).Key("location").Exists(),
+			),
 		},
 	})
 }
 
-func (d MonitorsDataSource) basic(data acceptance.TestData, resource MonitorsResource) string {
+func (d MonitorsDataSource) basic(data acceptance.TestData, resource DynatraceMonitorResource) string {
 	return fmt.Sprintf(`
 %s
 

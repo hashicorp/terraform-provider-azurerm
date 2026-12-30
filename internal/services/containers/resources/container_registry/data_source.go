@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/registries"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -20,7 +21,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceContainerRegistryRead,
+		Description: "Use this data source to access information about an existing Container Registry.",
+		Read:        dataSourceContainerRegistryRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -31,9 +33,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceContainerRegistryRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Containers.ContainerRegistryClient.Registries
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := containersclient.From(meta).ContainerRegistryClient.Registries
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := registries.NewRegistryID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
@@ -66,7 +68,7 @@ func dataSourceContainerRegistryRead(d *pluginsdk.ResourceData, meta any) error 
 			if *props.AdminUserEnabled {
 				credsResp, err := client.ListCredentials(ctx, id)
 				if err != nil {
-					return fmt.Errorf("retrieving credentials for %s: %s", id, err)
+					return fmt.Errorf("retrieving credentials for %s: %+v", id, err)
 				}
 
 				if credsModel := credsResp.Model; credsModel != nil {
@@ -89,6 +91,7 @@ func dataSourceContainerRegistryRead(d *pluginsdk.ResourceData, meta any) error 
 func dataSourceContainerRegistrySchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Container Registry.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.ContainerRegistryName,
@@ -99,42 +102,49 @@ func dataSourceContainerRegistrySchema() map[string]*pluginsdk.Schema {
 		"location": commonschema.LocationComputed(),
 
 		"admin_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether the Administrator account is enabled for this Container Registry.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"admin_password": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Description: "The Password associated with the Container Registry Admin account - if the admin account is enabled.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
 		},
 
 		"admin_username": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Username associated with the Container Registry Admin account - if the admin account is enabled.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"data_endpoint_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether dedicated data endpoints for this Container Registry are enabled.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"data_endpoint_host_names": {
-			Type:     pluginsdk.TypeSet,
-			Computed: true,
+			Description: "A set of data endpoint hostnames associated with the container registry if data endpoints are enabled.",
+			Type:        pluginsdk.TypeSet,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},
 
 		"login_server": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The URL that can be used to log into the container registry.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"sku": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The SKU of this Container Registry, such as `Basic`.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"tags": commonschema.TagsDataSource(),

@@ -4,6 +4,7 @@
 package orchestrated_virtual_machine_scale_set
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"strings"
@@ -14,15 +15,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2025-04-01/virtualmachinescalesets"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceOrchestratedVirtualMachineScaleSetRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.VirtualMachineScaleSetsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := computeclient.From(meta).VirtualMachineScaleSetsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := virtualmachinescalesets.ParseVirtualMachineScaleSetID(d.Id())
@@ -54,8 +55,12 @@ func resourceOrchestratedVirtualMachineScaleSetRead(d *pluginsdk.ResourceData, m
 		var instances int
 		if model.Sku != nil {
 			skuName, err = flattenOrchestratedVirtualMachineScaleSetSku(model.Sku)
-			if err != nil || skuName == nil {
+			if err != nil {
 				return fmt.Errorf("setting `sku_name`: %w", err)
+			}
+
+			if skuName == nil {
+				return errors.New("setting `sku_name`: `skuName` was nil")
 			}
 
 			if resp.Model.Sku.Capacity != nil {
@@ -195,7 +200,7 @@ func resourceOrchestratedVirtualMachineScaleSetRead(d *pluginsdk.ResourceData, m
 
 				extensionProfile, err := helpers.FlattenOrchestratedVirtualMachineScaleSetExtensions(profile.ExtensionProfile, d)
 				if err != nil {
-					return fmt.Errorf("failed flattening `extension`: %w", err)
+					return fmt.Errorf("flattening `extension`: %w", err)
 				}
 				d.Set("extension", extensionProfile)
 
@@ -272,13 +277,13 @@ func flattenOrchestratedVirtualMachineScaleSetSku(input *virtualmachinescalesets
 		if strings.HasPrefix(strings.ToLower(*input.Name), "standard") || *input.Name == SkuNameMix {
 			skuName = *input.Name
 		} else {
-			skuName = fmt.Sprintf("Standard_%s", *input.Name)
+			skuName = "Standard_" + *input.Name
 		}
 
 		return &skuName, nil
 	}
 
-	return nil, fmt.Errorf("sku struct `name` is nil")
+	return nil, errors.New("sku struct `name` is nil")
 }
 
 const (

@@ -4,6 +4,7 @@
 package cdn_frontdoor_origin
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -14,17 +15,18 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/profiles"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/privatelinkservices"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCdnFrontDoorOriginCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Cdn.FrontDoorOriginsClient
-	profileClient := meta.(*clients.Client).Cdn.FrontDoorProfilesClient
+	client := cdnclient.From(meta).FrontDoorOriginsClient
+	profileClient := cdnclient.From(meta).FrontDoorProfilesClient
 
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	originGroup, err := afdorigingroups.ParseOriginGroupID(d.Get("cdn_frontdoor_origin_group_id").(string))
@@ -34,7 +36,7 @@ func resourceCdnFrontDoorOriginCreate(d *pluginsdk.ResourceData, meta any) error
 
 	id := afdorigins.NewOriginGroupOriginID(originGroup.SubscriptionId, originGroup.ResourceGroupName, originGroup.ProfileName, originGroup.OriginGroupName, d.Get("name").(string))
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
@@ -112,7 +114,7 @@ func expandCdnFrontDoorOriginPrivateLinkSettings(input []any, skuName profiles.S
 	}
 
 	if !enableCertNameCheck {
-		return nil, fmt.Errorf("the `private_link` field can only be configured when `certificate_name_check_enabled` is set to `true`")
+		return nil, errors.New("the `private_link` field can only be configured when `certificate_name_check_enabled` is set to `true`")
 	}
 
 	// Check if this a Load Balancer Private Link or not, the Load Balancer Private Link requires
@@ -122,7 +124,7 @@ func expandCdnFrontDoorOriginPrivateLinkSettings(input []any, skuName profiles.S
 	targetType := config["target_type"].(string)
 	if _, err := privatelinkservices.ParsePrivateLinkServiceID(config["private_link_target_id"].(string)); err != nil && targetType == "" {
 		// It is not a Load Balancer and the Target Type is empty, which is invalid...
-		return nil, fmt.Errorf("either `private_link_target_id` or `target_type` must be specified")
+		return nil, errors.New("either `private_link_target_id` or `target_type` must be specified")
 	}
 
 	return &afdorigins.SharedPrivateLinkResourceProperties{

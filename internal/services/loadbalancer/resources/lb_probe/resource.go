@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,12 +16,13 @@ const azureLoadBalancerProbeResourceName = "azurerm_lb_probe"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceArmLoadBalancerProbeCreateUpdate,
-		Read:   resourceArmLoadBalancerProbeRead,
-		Update: resourceArmLoadBalancerProbeCreateUpdate,
-		Delete: resourceArmLoadBalancerProbeDelete,
+		Description: "Manages a LoadBalancer Probe Resource.",
+		Create:      resourceArmLoadBalancerProbeCreateUpdate,
+		Read:        resourceArmLoadBalancerProbeRead,
+		Update:      resourceArmLoadBalancerProbeCreateUpdate,
+		Delete:      resourceArmLoadBalancerProbeDelete,
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&loadbalancers.ProbeId{}),
 		},
 

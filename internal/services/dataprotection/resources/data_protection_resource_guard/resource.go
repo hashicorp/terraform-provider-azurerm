@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/resourceguardresources"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -15,10 +14,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceDataProtectionResourceGuardCreateUpdate,
-		Read:   resourceDataProtectionResourceGuardRead,
-		Update: resourceDataProtectionResourceGuardCreateUpdate,
-		Delete: resourceDataProtectionResourceGuardDelete,
+		Description: "Manages a Resource Guard.",
+		Create:      resourceDataProtectionResourceGuardCreateUpdate,
+		Read:        resourceDataProtectionResourceGuardRead,
+		Update:      resourceDataProtectionResourceGuardCreateUpdate,
+		Delete:      resourceDataProtectionResourceGuardDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
@@ -28,7 +28,7 @@ func RegisterResource() *pluginsdk.Resource {
 		},
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&resourceguardresources.ResourceGuardId{}),
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&resourceguardresources.ResourceGuardId{}),
 		},
 

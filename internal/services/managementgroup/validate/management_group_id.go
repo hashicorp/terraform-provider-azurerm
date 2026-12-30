@@ -17,7 +17,7 @@ func ManagementGroupID(i any, k string) (warnings []string, errors []error) {
 	}
 
 	if _, err := parse.ManagementGroupID(v); err != nil {
-		errors = append(errors, fmt.Errorf("cannot parse %q as a management group id: %v", k, err))
+		errors = append(errors, fmt.Errorf("cannot parse %q as a management group id: %+v", k, err))
 		return
 	}
 
@@ -32,7 +32,7 @@ func TenantScopedManagementGroupID(i any, k string) (warnings []string, errors [
 	}
 
 	if _, err := parse.TenantScopedManagementGroupID(v); err != nil {
-		errors = append(errors, fmt.Errorf("cannot parse %q as a management group id: %v", k, err))
+		errors = append(errors, fmt.Errorf("cannot parse %q as a management group id: %+v", k, err))
 		return
 	}
 

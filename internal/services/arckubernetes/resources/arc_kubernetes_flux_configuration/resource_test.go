@@ -16,7 +16,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kubernetesconfiguration/2025-04-01/fluxconfiguration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	arckubernetesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/arckubernetes/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -206,13 +207,13 @@ func TestAccArcKubernetesFluxConfiguration_kustomizationNameDuplicated(t *testin
 	})
 }
 
-func (r ArcKubernetesFluxConfigurationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ArcKubernetesFluxConfigurationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := fluxconfiguration.ParseScopedFluxConfigurationID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.ArcKubernetes.FluxConfigurationClient
+	client := arckubernetesclient.From(clients).FluxConfigurationClient
 	resp, err := client.Get(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
@@ -429,7 +430,7 @@ resource "azurerm_arc_kubernetes_flux_configuration" "test" {
   namespace  = "flux"
 
   blob_storage {
-    container_id             = azurerm_storage_container.test.id
+    container_id             = azurerm_storage_container.test.url
     account_key              = azurerm_storage_account.test.primary_access_key
     sync_interval_in_seconds = 800
     timeout_in_seconds       = 800
@@ -509,7 +510,7 @@ resource "azurerm_arc_kubernetes_flux_configuration" "test" {
   namespace  = "flux"
 
   blob_storage {
-    container_id = azurerm_storage_container.test.id
+    container_id = azurerm_storage_container.test.url
     sas_token    = data.azurerm_storage_account_sas.test.sas
   }
 
@@ -577,7 +578,7 @@ resource "azurerm_arc_kubernetes_flux_configuration" "test" {
   namespace  = "flux"
 
   blob_storage {
-    container_id = azurerm_storage_container.test.id
+    container_id = azurerm_storage_container.test.url
     service_principal {
       client_id     = azuread_service_principal.test.client_id
       tenant_id     = data.azurerm_client_config.test.tenant_id
@@ -647,7 +648,7 @@ resource "azurerm_arc_kubernetes_flux_configuration" "test" {
   namespace  = "flux"
 
   blob_storage {
-    container_id = azurerm_storage_container.test.id
+    container_id = azurerm_storage_container.test.url
     service_principal {
       client_id                     = azuread_service_principal.test.client_id
       tenant_id                     = data.azurerm_client_config.test.tenant_id

@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/routefilters"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -15,14 +14,15 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceRouteFilterCreate,
-		Read:   resourceRouteFilterRead,
-		Update: resourceRouteFilterUpdate,
-		Delete: resourceRouteFilterDelete,
+		Description: "Manages a Route Filter.",
+		Create:      resourceRouteFilterCreate,
+		Read:        resourceRouteFilterRead,
+		Update:      resourceRouteFilterUpdate,
+		Delete:      resourceRouteFilterDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&routefilters.RouteFilterId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&routefilters.RouteFilterId{}),
 		},
 

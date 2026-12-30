@@ -17,7 +17,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2022-03-01/images"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -25,7 +26,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceImageRead,
+		Description: "Use this data source to access information about an existing Image.",
+		Read:        dataSourceImageRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -33,18 +35,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name_regex": {
+				Description:  "Regex pattern of the image to match.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ValidateFunc: validation.StringIsValidRegExp,
 				ExactlyOneOf: []string{"name", "name_regex"},
 			},
 			"sort_descending": {
-				Type:     pluginsdk.TypeBool,
-				Optional: true,
-				Default:  false,
+				Description: "By default when matching by regex, images are sorted by name in ascending order and the first match is chosen, to sort descending, set this flag.",
+				Type:        pluginsdk.TypeBool,
+				Optional:    true,
+				Default:     false,
 			},
 
 			"name": {
+				Description:  "The name of the Image.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ExactlyOneOf: []string{"name", "name_regex"},
@@ -55,8 +60,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"zone_resilient": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether zone resiliency is enabled.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"os_disk": {
@@ -65,28 +71,34 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"blob_uri": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The URI in Azure storage of the blob used to create the image.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"caching": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The caching mode for the OS Disk, such as `ReadWrite`, `ReadOnly`, or `None`.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"managed_disk_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Managed Disk used as the OS Disk Image.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"os_state": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The State of the OS used in the Image, such as `Generalized`.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"os_type": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The type of Operating System used on the OS Disk. Such as `Linux` or `Windows`.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"size_gb": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The size of the OS Disk in GB.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 					},
 				},
@@ -98,24 +110,29 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"blob_uri": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The URI in Azure storage of the blob used to create the image.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"caching": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The caching mode for the Data Disk, such as `ReadWrite`, `ReadOnly`, or `None`.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"lun": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The logical unit number of the data disk.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 						"managed_disk_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Managed Disk used as the Data Disk Image.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"size_gb": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The size of this Data Disk in GB.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 					},
 				},
@@ -127,9 +144,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceImageRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.ImagesClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := computeclient.From(meta).ImagesClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	nameRegex, nameRegexOk := d.GetOk("name_regex")
