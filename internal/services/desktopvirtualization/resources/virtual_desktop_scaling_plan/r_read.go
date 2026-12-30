@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/desktopvirtualization/2025-10-10/hostpool"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/desktopvirtualization/2025-10-10/scalingplan"
 	desktopvirtualizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -49,7 +50,12 @@ func resourceVirtualDesktopScalingPlanRead(d *pluginsdk.ResourceData, meta any) 
 		d.Set("time_zone", model.Properties.TimeZone)
 		d.Set("exclusion_tag", model.Properties.ExclusionTag)
 		d.Set("schedule", flattenScalingPlanSchedule(model.Properties.Schedules))
-		d.Set("host_pool", flattenScalingHostpoolReference(model.Properties.HostPoolReferences))
+
+		hostPools, err := flattenScalingHostpoolReference(model.Properties.HostPoolReferences)
+		if err != nil {
+			return fmt.Errorf("flattening `host_pool`: %+v", err)
+		}
+		d.Set("host_pool", hostPools)
 
 		if err := tags.FlattenAndSet(d, model.Tags); err != nil {
 			return err
@@ -113,19 +119,31 @@ func flattenScalingPlanSchedule(input *[]scalingplan.ScalingSchedule) []any {
 	return results
 }
 
-func flattenScalingHostpoolReference(input *[]scalingplan.ScalingHostPoolReference) []any {
+func flattenScalingHostpoolReference(input *[]scalingplan.ScalingHostPoolReference) ([]any, error) {
 	results := make([]any, 0)
 	if input == nil {
-		return results
+		return results, nil
 	}
 
 	for _, item := range *input {
+		hostPoolId := ""
+		if armPath := pointer.From(item.HostPoolArmPath); armPath != "" {
+			// the API can return this ID with lower-cased segments, e.g. when the Host Pool was attached outside of Terraform
+			id, err := hostpool.ParseHostPoolIDInsensitively(armPath)
+			if err != nil {
+				return nil, err
+			}
+
+			hostPoolId = id.ID()
+		}
+
 		results = append(results, map[string]any{
-			"hostpool_id":          pointer.From(item.HostPoolArmPath),
+			"hostpool_id":          hostPoolId,
 			"scaling_plan_enabled": pointer.From(item.ScalingPlanEnabled),
 		})
 	}
-	return results
+
+	return results, nil
 }
 
 func validateTime() pluginsdk.SchemaValidateFunc {
