@@ -14,6 +14,7 @@ type KubernetesAutomaticClusterModel struct {
 	APIServerAccessProfile []APIServerAccessProfileModel              `tfschema:"api_server_access"`
 	HostedSystemProfile    []HostedSystemProfile                      `tfschema:"hosted_system"`
 	Identity               []identity.ModelSystemAssignedUserAssigned `tfschema:"identity"`
+	Network                []NetworkModel                             `tfschema:"network"`
 	PrivateCluster         []PrivateClusterModel                      `tfschema:"private_cluster"`
 	ServiceMeshProfile     []ServiceMeshProfileModel                  `tfschema:"service_mesh"`
 	WebAppRoutingIngress   []WebAppRoutingIngressModel                `tfschema:"web_app_routing_ingress"`
@@ -41,6 +42,11 @@ type KubeConfigModel struct {
 	ClientCertificate    string `tfschema:"client_certificate"`
 	ClientKey            string `tfschema:"client_key"`
 	ClusterCACertificate string `tfschema:"cluster_ca_certificate"`
+}
+
+type NetworkModel struct {
+	DNSServiceIP string `tfschema:"dns_service_ip"`
+	ServiceCIDR  string `tfschema:"service_cidr"`
 }
 
 type PrivateClusterModel struct {

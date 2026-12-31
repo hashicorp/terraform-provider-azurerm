@@ -50,6 +50,7 @@ type KubernetesAutomaticClusterDataSourceModel struct {
 	KubeConfig               []KubeConfigModel                          `tfschema:"kube_config"`
 	KubeConfigRaw            string                                     `tfschema:"kube_config_raw"`
 	KubeletIdentity          []KubeletIdentityDataSourceModel           `tfschema:"kubelet_identity"`
+	Network                  []NetworkDataSourceModel                   `tfschema:"network"`
 	NodeResourceGroup        string                                     `tfschema:"node_resource_group"`
 	NodeResourceGroupID      string                                     `tfschema:"node_resource_group_id"`
 	ServiceMeshProfile       []ServiceMeshProfileDataSourceModel        `tfschema:"service_mesh"`
@@ -65,6 +66,11 @@ type APIServerAccessDataSourceModel struct {
 type HostedSystemProfileDataSourceModel struct {
 	NodeSubnetID       string `tfschema:"node_subnet_id"`
 	SystemNodeSubnetID string `tfschema:"system_node_subnet_id"`
+}
+
+type NetworkDataSourceModel struct {
+	DNSServiceIP string `tfschema:"dns_service_ip"`
+	ServiceCIDR  string `tfschema:"service_cidr"`
 }
 
 type WebAppRoutingIngressDataSourceModel struct {
@@ -263,6 +269,25 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Description: "The version of Kubernetes used on the Managed Kubernetes Automatic Cluster.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
+		},
+
+		"network": {
+			Type:     pluginsdk.TypeList,
+			Computed: true,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"dns_service_ip": {
+						Description: "IP address within the Kubernetes service address range used by cluster service discovery (kube-dns).",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
+					},
+					"service_cidr": {
+						Description: "Network range used by the Kubernetes service.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
+					},
+				},
+			},
 		},
 
 		"node_resource_group": {
@@ -499,6 +524,9 @@ func (DataSource) Read() sdk.ResourceFunc {
 
 					// Flatten hosted system profile
 					state.HostedSystemProfile = flattenKubernetesAutomaticClusterDataSourceHostedSystemProfile(props.HostedSystemProfile)
+
+					// Flatten network profile
+					state.Network = flattenKubernetesAutomaticClusterDataSourceNetwork(props.NetworkProfile)
 
 					state.ServiceMeshProfile = flattenKubernetesAutomaticClusterDataSourceServiceMeshProfile(props.ServiceMeshProfile)
 
@@ -740,6 +768,17 @@ func flattenKubernetesAutomaticClusterDataSourceHostedSystemProfile(profile *man
 	return []HostedSystemProfileDataSourceModel{{
 		NodeSubnetID:       pointer.From(profile.NodeSubnetID),
 		SystemNodeSubnetID: pointer.From(profile.SystemNodeSubnetID),
+	}}
+}
+
+func flattenKubernetesAutomaticClusterDataSourceNetwork(profile *managedclusters.ContainerServiceNetworkProfile) []NetworkDataSourceModel {
+	if profile == nil {
+		return []NetworkDataSourceModel{}
+	}
+
+	return []NetworkDataSourceModel{{
+		DNSServiceIP: pointer.From(profile.DnsServiceIP),
+		ServiceCIDR:  pointer.From(profile.ServiceCidr),
 	}}
 }
 

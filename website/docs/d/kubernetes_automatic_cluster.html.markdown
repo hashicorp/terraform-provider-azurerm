@@ -58,6 +58,8 @@ The following attributes are exported:
 
 * `kubernetes_version` - The version of Kubernetes used on the Managed Kubernetes Automatic Cluster.
 
+* `network` - A `network` block as documented below.
+
 * `node_resource_group` - Auto-generated Resource Group containing AKS Cluster resources.
 
 * `node_resource_group_id` - The ID of the Resource Group containing the resources for this Managed Kubernetes Automatic Cluster.
@@ -140,6 +142,14 @@ The `kubelet_identity` block exports the following:
 * `object_id` - The Object ID of the user-defined Managed Identity assigned to the Kubelets.
 
 * `user_assigned_identity_id` - The ID of the User Assigned Identity assigned to the Kubelets.
+
+---
+
+A `network` block exports the following:
+
+* `dns_service_ip` - IP address within the Kubernetes service address range used by cluster service discovery (kube-dns).
+
+* `service_cidr` - Network range used by the Kubernetes service.
 
 ---
 

@@ -58,6 +58,8 @@ func (r Resource) flatten(ctx context.Context, metadata sdk.ResourceMetaData, id
 
 			state.HostedSystemProfile = flattenKubernetesAutomaticClusterHostedSystemProfile(props.HostedSystemProfile)
 
+			state.Network = flattenKubernetesAutomaticClusterNetwork(props.NetworkProfile)
+
 			flattenedIdentity, err := identity.FlattenSystemOrUserAssignedMapToModel(model.Identity)
 			if err != nil {
 				return fmt.Errorf("flattening identity: %w", err)
@@ -103,6 +105,17 @@ func flattenKubernetesAutomaticClusterHostedSystemProfile(profile *managedcluste
 	return []HostedSystemProfile{{
 		NodeSubnetID:       pointer.From(profile.NodeSubnetID),
 		SystemNodeSubnetID: pointer.From(profile.SystemNodeSubnetID),
+	}}
+}
+
+func flattenKubernetesAutomaticClusterNetwork(profile *managedclusters.ContainerServiceNetworkProfile) []NetworkModel {
+	if profile == nil {
+		return []NetworkModel{}
+	}
+
+	return []NetworkModel{{
+		DNSServiceIP: pointer.From(profile.DnsServiceIP),
+		ServiceCIDR:  pointer.From(profile.ServiceCidr),
 	}}
 }
 

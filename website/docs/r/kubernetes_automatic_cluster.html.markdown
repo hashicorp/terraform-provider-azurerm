@@ -151,6 +151,8 @@ The following arguments are supported:
 
 * `hosted_system` - (Optional) A `hosted_system` block as defined below.
 
+* `network` - (Optional) A `network` block as defined below.
+
 * `private_cluster` - (Optional) A `private_cluster` block as defined below.
 
 * `web_app_routing_ingress` - (Optional) A `web_app_routing_ingress` block as defined below.
@@ -228,6 +230,16 @@ A `hosted_system` block supports the following:
 * `node_subnet_id` - (Required) The ID of the Subnet where the user nodes are hosted. Is required for bring your own networking
 
 * `system_node_subnet_id` - (Required) The ID of the Subnet where the system nodes are hosted. Changing this forces a new resource to be created. Is required for bring your own networking
+
+---
+
+A `network` block supports the following:
+
+* `dns_service_ip` - (Required) IP address within the Kubernetes service address range that will be used by cluster service discovery (kube-dns). Changing this forces a new resource to be created.
+
+* `service_cidr` - (Required) The Network Range used by the Kubernetes service. Changing this forces a new resource to be created.
+
+~> **Note:** This range should not be used by any network element on or connected to this Virtual Network. Service address CIDR must be smaller than `/12`.
 
 ---
 

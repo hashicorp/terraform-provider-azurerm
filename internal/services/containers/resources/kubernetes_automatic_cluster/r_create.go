@@ -61,6 +61,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 					ApiServerAccessProfile: expandKubernetesAutomaticClusterAPIAccessProfile(model),
 					HostedSystemProfile:    expandKubernetesAutomaticClusterHostedSystemProfile(model.HostedSystemProfile),
 					IngressProfile:         expandKubernetesAutomaticClusterWebAppRoutingIngress(model.WebAppRoutingIngress),
+					NetworkProfile:         expandKubernetesAutomaticClusterNetwork(model.Network),
 					ServiceMeshProfile:     expandKubernetesAutomaticClusterServiceMeshProfile(model.ServiceMeshProfile, nil),
 				},
 				Identity: clusterIdentity,
@@ -101,6 +102,19 @@ func expandKubernetesAutomaticClusterHostedSystemProfile(input []HostedSystemPro
 	}
 
 	return profile
+}
+
+func expandKubernetesAutomaticClusterNetwork(input []NetworkModel) *managedclusters.ContainerServiceNetworkProfile {
+	if len(input) == 0 {
+		return nil
+	}
+
+	config := input[0]
+
+	return &managedclusters.ContainerServiceNetworkProfile{
+		DnsServiceIP: pointer.To(config.DNSServiceIP),
+		ServiceCidr:  pointer.To(config.ServiceCIDR),
+	}
 }
 
 func expandKubernetesAutomaticClusterAPIAccessProfile(model KubernetesAutomaticClusterModel) *managedclusters.ManagedClusterAPIServerAccessProfile {
