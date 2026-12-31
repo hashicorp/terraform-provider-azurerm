@@ -42,7 +42,7 @@ func monitorScheduledQueryRulesLogSchema() map[string]*pluginsdk.Schema {
 				Schema: map[string]*pluginsdk.Schema{
 					"dimension": {
 						Type:     pluginsdk.TypeSet,
-						Required: true,
+						Optional: true,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"name": {

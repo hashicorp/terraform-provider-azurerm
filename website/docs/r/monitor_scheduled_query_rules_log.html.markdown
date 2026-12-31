@@ -100,8 +100,8 @@ The following arguments are supported:
 
 The `criteria` block supports the following:
 
-* `dimension` - (Required) A `dimension` block as defined below.
 * `metric_name` - (Required) Name of the metric. Supported metrics are listed in the Azure Monitor [Microsoft.OperationalInsights/workspaces](https://docs.microsoft.com/azure/azure-monitor/platform/metrics-supported#microsoftoperationalinsightsworkspaces) metrics namespace.
+* `dimension` - (Optional) One or more `dimension` blocks as defined below.
 
 ---
 
