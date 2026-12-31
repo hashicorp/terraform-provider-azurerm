@@ -8,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2019-06-01-preview/tasks"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/registries"
@@ -447,7 +446,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Optional:    true,
 									ValidateFunc: validation.Any(
 										validation.StringInSlice([]string{"[system]"}, false),
-										commonids.ValidateUserAssignedIdentityID,
+										validation.IsUUID,
 									),
 								},
 							},
