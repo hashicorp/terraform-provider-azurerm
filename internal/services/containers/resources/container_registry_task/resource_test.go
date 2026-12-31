@@ -452,6 +452,28 @@ func TestAccContainerRegistryTask_fileTaskStepRegistryCredential(t *testing.T) {
 	})
 }
 
+func TestAccContainerRegistryTask_registryCredentialUserAssignedIdentity(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_container_registry_task", "test")
+	r := ContainerRegistryTaskResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.registryCredentialUserAssignedIdentity(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(
+			"registry_credential.0.custom.#",
+			"registry_credential.0.custom.0.%",
+			"registry_credential.0.custom.0.identity",
+			"registry_credential.0.custom.0.login_server",
+			"registry_credential.0.custom.0.password",
+			"registry_credential.0.custom.0.username",
+		),
+	})
+}
+
 func TestAccContainerRegistryTask_systemTask(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_container_registry_task", "test")
 	r := ContainerRegistryTaskResource{}
@@ -1042,6 +1064,46 @@ resource "azurerm_container_registry_task" "test" {
   }
 }
 `, template, data.RandomInteger, data.RandomInteger, r.url, r.token, tag)
+}
+
+func (r ContainerRegistryTaskResource) registryCredentialUserAssignedIdentity(data acceptance.TestData) string {
+	template := r.template(data)
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_user_assigned_identity" "test" {
+  name                = "testacccrTask-%d"
+  resource_group_name = azurerm_resource_group.test.name
+  location            = azurerm_resource_group.test.location
+}
+
+resource "azurerm_container_registry_task" "test" {
+  name                  = "testacccrTask%d"
+  container_registry_id = azurerm_container_registry.test.id
+  identity {
+    type = "UserAssigned"
+    identity_ids = [
+      azurerm_user_assigned_identity.test.id,
+    ]
+  }
+  platform {
+    os = "Linux"
+  }
+  encoded_step {
+    task_content = <<EOF
+version: v1.1.0
+steps:
+  - cmd: bash echo hello
+EOF
+  }
+  registry_credential {
+    custom {
+      login_server = azurerm_container_registry.test.login_server
+      identity     = azurerm_user_assigned_identity.test.client_id
+    }
+  }
+}
+`, template, data.RandomInteger, data.RandomInteger)
 }
 
 func (r ContainerRegistryTaskResource) systemTask(data acceptance.TestData) string {
