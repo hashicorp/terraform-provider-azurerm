@@ -47,6 +47,8 @@ func (r Resource) Read() sdk.ResourceFunc {
 			state := EdgeActionDefaultVersionModel{
 				CdnFrontDoorEdgeActionId:        id.ID(),
 				CdnFrontDoorEdgeActionVersionId: defaultVersion.ID(),
+				// not returned by the API, so this is empty after an import
+				OriginalCdnFrontDoorEdgeActionVersionId: metadata.ResourceData.Get("original_cdn_frontdoor_edge_action_version_id").(string),
 			}
 
 			if err := pluginsdk.SetResourceIdentityData(metadata.ResourceData, id, pluginsdk.ResourceTypeForIdentityVirtual); err != nil {

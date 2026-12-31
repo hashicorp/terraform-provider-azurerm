@@ -4,8 +4,9 @@
 package cdn_frontdoor_edge_action_default_version
 
 type EdgeActionDefaultVersionModel struct {
-	CdnFrontDoorEdgeActionId        string `tfschema:"cdn_frontdoor_edge_action_id"`
-	CdnFrontDoorEdgeActionVersionId string `tfschema:"cdn_frontdoor_edge_action_version_id"`
+	CdnFrontDoorEdgeActionId                string `tfschema:"cdn_frontdoor_edge_action_id"`
+	CdnFrontDoorEdgeActionVersionId         string `tfschema:"cdn_frontdoor_edge_action_version_id"`
+	OriginalCdnFrontDoorEdgeActionVersionId string `tfschema:"original_cdn_frontdoor_edge_action_version_id"`
 }
 
 func (Resource) ModelObject() any {

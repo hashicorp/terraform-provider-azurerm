@@ -32,7 +32,13 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 }
 
 func (Resource) Attributes() map[string]*pluginsdk.Schema {
-	return map[string]*pluginsdk.Schema{}
+	return map[string]*pluginsdk.Schema{
+		// recorded so that the default version can be reverted when this resource is deleted
+		"original_cdn_frontdoor_edge_action_version_id": {
+			Type:     pluginsdk.TypeString,
+			Computed: true,
+		},
+	}
 }
 
 func (Resource) CustomizeDiff() sdk.ResourceFunc {

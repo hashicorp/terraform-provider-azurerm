@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/edgeactionversions"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/custompollers"
@@ -35,6 +36,29 @@ func findDefaultVersion(ctx context.Context, client *edgeactionversions.EdgeActi
 	}
 
 	return nil, nil
+}
+
+// findOriginalVersion returns the ID of the recorded original default version, or nil if none was recorded or the
+// version no longer exists
+func findOriginalVersion(ctx context.Context, client *edgeactionversions.EdgeActionVersionsClient, input string) (*edgeactionversions.VersionId, error) {
+	if input == "" {
+		return nil, nil
+	}
+
+	id, err := edgeactionversions.ParseVersionID(input)
+	if err != nil {
+		return nil, err
+	}
+
+	resp, err := client.Get(ctx, *id)
+	if err != nil {
+		if response.WasNotFound(resp.HttpResponse) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
+	}
+
+	return id, nil
 }
 
 // setDefaultVersion makes the given version the default version of its Edge Action, unless it already is
