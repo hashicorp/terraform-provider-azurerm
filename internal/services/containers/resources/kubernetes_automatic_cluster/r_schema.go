@@ -175,6 +175,33 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			},
 		},
 
+		"network": {
+			Type:     pluginsdk.TypeList,
+			Optional: true,
+			// NOTE: O+C - Azure assigns a default service CIDR and DNS service IP if not specified
+			Computed: true,
+			MaxItems: 1,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"dns_service_ip": {
+						Description:  "IP address within the Kubernetes service address range that will be used by cluster service discovery (kube-dns).",
+						Type:         pluginsdk.TypeString,
+						Required:     true,
+						ForceNew:     true,
+						ValidateFunc: validation.IsIPv4Address,
+					},
+
+					"service_cidr": {
+						Description:  "The Network Range used by the Kubernetes service.",
+						Type:         pluginsdk.TypeString,
+						Required:     true,
+						ForceNew:     true,
+						ValidateFunc: validation.IsCIDRIPv4,
+					},
+				},
+			},
+		},
+
 		"private_cluster": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,

@@ -39,6 +39,8 @@ func TestAccDataSourceKubernetesAutomaticCluster_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.type").HasValue("SystemAssigned"),
 				check.That(data.ResourceName).Key("identity.0.principal_id").Exists(),
 				check.That(data.ResourceName).Key("identity.0.tenant_id").Exists(),
+				check.That(data.ResourceName).Key("network.0.dns_service_ip").Exists(),
+				check.That(data.ResourceName).Key("network.0.service_cidr").Exists(),
 			),
 		},
 	})

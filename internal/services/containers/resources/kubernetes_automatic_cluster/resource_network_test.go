@@ -202,6 +202,24 @@ func TestAccKubernetesAutomaticCluster_apiServerAuthorizedIPRanges(t *testing.T)
 	})
 }
 
+func TestAccKubernetesAutomaticCluster_network(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_kubernetes_automatic_cluster", "test")
+	r := KubernetesAutomaticClusterResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.networkConfig(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("network.#").HasValue("1"),
+				check.That(data.ResourceName).Key("network.0.dns_service_ip").HasValue("172.16.0.10"),
+				check.That(data.ResourceName).Key("network.0.service_cidr").HasValue("172.16.0.0/16"),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
 func TestAccKubernetesAutomaticCluster_privateClusterPublicFQDNEnabled(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_automatic_cluster", "test")
 	r := KubernetesAutomaticClusterResource{}
@@ -515,6 +533,50 @@ resource "azurerm_kubernetes_automatic_cluster" "test" {
   api_server_access {
     subnet_id = azurerm_subnet.api.id
   }
+}
+`, data.Locations.Primary, data.RandomInteger, r.networkTemplate(data))
+}
+
+func (r KubernetesAutomaticClusterResource) networkConfig(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-aks-%[2]d"
+  location = "%[1]s"
+}
+
+%[3]s
+
+resource "azurerm_kubernetes_automatic_cluster" "test" {
+  name                = "acctestaks%[2]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+
+  hosted_system {
+    node_subnet_id        = azurerm_subnet.node.id
+    system_node_subnet_id = azurerm_subnet.systemnode.id
+  }
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.test.id]
+  }
+
+  network {
+    dns_service_ip = "172.16.0.10"
+    service_cidr   = "172.16.0.0/16"
+  }
+
+  api_server_access {
+    subnet_id = azurerm_subnet.api.id
+  }
+
+  depends_on = [
+    azurerm_role_assignment.network,
+  ]
 }
 `, data.Locations.Primary, data.RandomInteger, r.networkTemplate(data))
 }
