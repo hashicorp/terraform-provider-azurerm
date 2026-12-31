@@ -83,6 +83,10 @@ The following arguments are supported:
 
 ~> **Note:** Removing this argument from an existing configuration resets the retention period to `7` days.
 
+* `customer_managed_key` - (Optional) A `customer_managed_key` block as defined below.
+
+~> **Note:** Adding or removing this block forces a new resource to be created. Without this block, HorizonDB uses system-managed encryption. Customer-managed encryption requires `geo_redundant_backup_enabled` to be `false`.
+
 * `geo_redundant_backup_enabled` - (Optional) Whether `geo redundant backup` is enabled. Defaults to `false`. Changing this forces a new resource to be created.
 
 * `identity` - (Optional) An `identity` block as defined below.
@@ -115,13 +119,25 @@ A `compute` block supports the following:
 
 ---
 
+A `customer_managed_key` block supports the following:
+
+* `key_vault_key_id` - (Required) The versionless HTTPS URI of the Azure Key Vault Key used to encrypt the HorizonDB Cluster, in the format `https://<vault-host>/keys/<key-name>`. The key name must contain between 1 and 127 letters, numbers, or hyphens.
+
+-> **Note:** Use the `versionless_id` attribute of `azurerm_key_vault_key`. Do not include a key version or a trailing slash.
+
+* `user_assigned_identity_id` - (Required) The ID of the User Assigned Identity used to access the key.
+
+~> **Note:** Include this identity in `identity.identity_ids` and grant it access to the key. You can set both fields when creating or replacing the HorizonDB Cluster. For in-place updates, change `key_vault_key_id` and `user_assigned_identity_id` in separate applies. If you change the key first, the current identity needs access to the new key. If you change the identity first, the new identity needs access to the current key.
+
+---
+
 An `identity` block supports the following:
 
 * `type` - (Required) The type of Managed Identity assigned to the Cluster. The only possible value is `UserAssigned`.
 
 * `identity_ids` - (Required) A set of User Assigned Identity IDs assigned to the Cluster.
 
--> **Note:** Identity updates replace the complete set of assigned identities in place. Removing the `identity` block clears all assignments.
+~> **Note:** Identity updates replace the complete set of assigned identities in place. Removing the `identity` block clears all assignments and is only supported without a `customer_managed_key` block.
 
 ---
 

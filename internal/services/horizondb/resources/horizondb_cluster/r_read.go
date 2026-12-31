@@ -112,6 +112,57 @@ func validateHorizondbClusterPoolConfig(config cty.Value) error {
 	return nil
 }
 
+func validateHorizondbClusterCustomerManagedKey(diff *pluginsdk.ResourceDiff) error {
+	config := diff.GetRawConfig()
+	if !config.IsKnown() || config.IsNull() {
+		return nil
+	}
+
+	cmk := config.GetAttr("customer_managed_key")
+	if !cmk.IsKnown() || cmk.IsNull() || cmk.LengthInt() == 0 {
+		return nil
+	}
+
+	if diff.Get("geo_redundant_backup_enabled").(bool) {
+		return errors.New("`geo_redundant_backup_enabled` must be `false` when `customer_managed_key` is specified")
+	}
+
+	// CustomizeDiff runs against the old state before the SDK recomputes a replacement as a create.
+	// TODO: wait ST response about this update restriction
+	if diff.HasChange("customer_managed_key.0.key_vault_key_id") &&
+		diff.HasChange("customer_managed_key.0.user_assigned_identity_id") &&
+		!diff.HasChanges("customer_managed_key.#", "name", "resource_group_name", "location",
+			"administrator_login", "read_write_pool.0.name", "geo_redundant_backup_enabled",
+			"point_in_time_restore", "postgresql_version") {
+		return errors.New("`customer_managed_key.key_vault_key_id` and `customer_managed_key.user_assigned_identity_id` cannot be updated together; apply each change separately")
+	}
+
+	identities := config.GetAttr("identity")
+	if !identities.IsWhollyKnown() {
+		return nil
+	}
+	if identities.IsNull() || identities.LengthInt() == 0 {
+		return errors.New("`identity` is required when `customer_managed_key` is specified")
+	}
+
+	key := cmk.AsValueSlice()[0]
+	assigned := identities.AsValueSlice()[0]
+	if key.IsNull() || assigned.IsNull() {
+		return nil
+	}
+	keyIdentity := key.GetAttr("user_assigned_identity_id")
+	ids := assigned.GetAttr("identity_ids")
+	if !keyIdentity.IsKnown() || keyIdentity.IsNull() || ids.IsNull() {
+		return nil
+	}
+	for _, id := range ids.AsValueSlice() {
+		if !id.IsNull() && strings.EqualFold(id.AsString(), keyIdentity.AsString()) {
+			return nil
+		}
+	}
+	return errors.New("`customer_managed_key.user_assigned_identity_id` must be included in `identity.identity_ids`")
+}
+
 func createHorizondbClusterPool(ctx context.Context, metadata sdk.ResourceMetaData, clusterId clusters.ClusterId, state HorizondbClusterPool) error {
 	id := pools.NewPoolID(clusterId.SubscriptionId, clusterId.ResourceGroupName, clusterId.ClusterName, state.Name)
 	compute := state.Compute[0]

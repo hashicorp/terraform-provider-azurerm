@@ -13,6 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/horizondb/2026-10-01-preview/clusters"
 	"github.com/hashicorp/hcl/v2/hclwrite"
 	"github.com/hashicorp/terraform-plugin-testing/config"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -144,6 +146,59 @@ func TestAccHorizondbCluster_restoreCrossRegion(t *testing.T) {
 			Check:           check.That("azurerm_horizondb_cluster.restored").ExistsInAzure(r),
 		},
 		restoreImport,
+	})
+}
+
+func TestAccHorizondbCluster_customerManagedKey(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_horizondb_cluster", "test")
+	r := HorizondbClusterResource{}
+	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.customerManagedKey(data),
+			Check:  check.That(data.ResourceName).ExistsInAzure(r),
+		},
+		data.ImportStep("administrator_password"),
+		{
+			Config: r.customerManagedKeyWithNewKey(data),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionUpdate),
+				},
+			},
+			Check: check.That(data.ResourceName).ExistsInAzure(r),
+		},
+		data.ImportStep("administrator_password"),
+		{
+			Config: r.customerManagedKeyRotated(data),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionUpdate),
+				},
+			},
+			Check: check.That(data.ResourceName).ExistsInAzure(r),
+		},
+		data.ImportStep("administrator_password"),
+	})
+}
+
+func TestAccHorizondbCluster_addCustomerManagedKey(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_horizondb_cluster", "test")
+	r := HorizondbClusterResource{}
+	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.withoutCustomerManagedKey(data),
+			Check:  check.That(data.ResourceName).ExistsInAzure(r),
+		},
+		{
+			Config:             r.customerManagedKey(data),
+			PlanOnly:           true,
+			ExpectNonEmptyPlan: true,
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PostApplyPreRefresh: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
+				},
+			},
+		},
 	})
 }
 
@@ -312,6 +367,16 @@ resource "azurerm_horizondb_cluster" "test" {
   backup_retention_in_days = 14
   public_network_access    = "Enabled"
 
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.test[0].id]
+  }
+
+  customer_managed_key {
+    key_vault_key_id          = azurerm_key_vault_key.test[0].versionless_id
+    user_assigned_identity_id = azurerm_user_assigned_identity.test[0].id
+  }
+
   read_write_pool {
     name                   = "primary"
     node_count             = 1
@@ -329,7 +394,7 @@ resource "azurerm_horizondb_cluster" "test" {
     retention   = "14"
   }
 }
-`, r.template(data), data.RandomInteger)
+`, r.customerManagedKeyTemplate(data), data.RandomInteger)
 }
 
 func (r HorizondbClusterResource) requiresImport(data acceptance.TestData) string {
@@ -470,6 +535,196 @@ resource "azurerm_user_assigned_identity" "test" {
   resource_group_name = azurerm_resource_group.test.name
 }
 `, r.template(data), data.RandomInteger)
+}
+
+func (r HorizondbClusterResource) customerManagedKeyTemplate(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+data "azurerm_client_config" "current" {}
+
+resource "azurerm_key_vault" "test" {
+  name                       = "acctestkv-%s"
+  location                   = azurerm_resource_group.test.location
+  resource_group_name        = azurerm_resource_group.test.name
+  tenant_id                  = data.azurerm_client_config.current.tenant_id
+  sku_name                   = "standard"
+  rbac_authorization_enabled = false
+  purge_protection_enabled   = true
+  soft_delete_retention_days = 7
+
+  access_policy {
+    tenant_id       = data.azurerm_client_config.current.tenant_id
+    object_id       = data.azurerm_client_config.current.object_id
+    key_permissions = ["Create", "Delete", "Get", "GetRotationPolicy", "Purge", "Recover", "Update"]
+  }
+
+  dynamic "access_policy" {
+    for_each = azurerm_user_assigned_identity.test
+    content {
+      tenant_id       = access_policy.value.tenant_id
+      object_id       = access_policy.value.principal_id
+      key_permissions = ["Get", "WrapKey", "UnwrapKey"]
+    }
+  }
+}
+
+resource "azurerm_key_vault_key" "test" {
+  count        = 2
+  name         = "horizondb-${count.index}"
+  key_vault_id = azurerm_key_vault.test.id
+  key_type     = "RSA"
+  key_size     = 2048
+  key_opts     = ["wrapKey", "unwrapKey"]
+}
+`, r.identityTemplate(data), data.RandomString)
+}
+
+func (r HorizondbClusterResource) withoutCustomerManagedKey(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_horizondb_cluster" "test" {
+  name                   = "acctest-horizondb-%d"
+  resource_group_name    = azurerm_resource_group.test.name
+  location               = azurerm_resource_group.test.location
+  postgresql_version     = "18"
+  administrator_login    = "acctestadmin"
+  administrator_password = "P@ssword-123!"
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.test[0].id]
+  }
+
+  read_write_pool {
+    name                   = "primary"
+    node_count             = 1
+    high_availability_mode = "Disabled"
+
+    compute {
+      processor  = "AMD"
+      generation = 1
+      vcores     = 4
+    }
+  }
+}
+`, r.customerManagedKeyTemplate(data), data.RandomInteger)
+}
+
+func (r HorizondbClusterResource) customerManagedKey(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_horizondb_cluster" "test" {
+  name                   = "acctest-horizondb-%d"
+  resource_group_name    = azurerm_resource_group.test.name
+  location               = azurerm_resource_group.test.location
+  postgresql_version     = "18"
+  administrator_login    = "acctestadmin"
+  administrator_password = "P@ssword-123!"
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.test[0].id]
+  }
+
+  customer_managed_key {
+    key_vault_key_id          = azurerm_key_vault_key.test[0].versionless_id
+    user_assigned_identity_id = azurerm_user_assigned_identity.test[0].id
+  }
+
+  read_write_pool {
+    name                   = "primary"
+    node_count             = 1
+    high_availability_mode = "Disabled"
+
+    compute {
+      processor  = "AMD"
+      generation = 1
+      vcores     = 4
+    }
+  }
+}
+`, r.customerManagedKeyTemplate(data), data.RandomInteger)
+}
+
+func (r HorizondbClusterResource) customerManagedKeyWithNewKey(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_horizondb_cluster" "test" {
+  name                   = "acctest-horizondb-%d"
+  resource_group_name    = azurerm_resource_group.test.name
+  location               = azurerm_resource_group.test.location
+  postgresql_version     = "18"
+  administrator_login    = "acctestadmin"
+  administrator_password = "P@ssword-123!"
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.test[0].id]
+  }
+
+  customer_managed_key {
+    key_vault_key_id          = azurerm_key_vault_key.test[1].versionless_id
+    user_assigned_identity_id = azurerm_user_assigned_identity.test[0].id
+  }
+
+  read_write_pool {
+    name                   = "primary"
+    node_count             = 1
+    high_availability_mode = "Disabled"
+
+    compute {
+      processor  = "AMD"
+      generation = 1
+      vcores     = 4
+    }
+  }
+}
+`, r.customerManagedKeyTemplate(data), data.RandomInteger)
+}
+
+func (r HorizondbClusterResource) customerManagedKeyRotated(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_horizondb_cluster" "test" {
+  name                   = "acctest-horizondb-%d"
+  resource_group_name    = azurerm_resource_group.test.name
+  location               = azurerm_resource_group.test.location
+  postgresql_version     = "18"
+  administrator_login    = "acctestadmin"
+  administrator_password = "P@ssword-123!"
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.test[1].id]
+  }
+
+  customer_managed_key {
+    key_vault_key_id          = azurerm_key_vault_key.test[1].versionless_id
+    user_assigned_identity_id = azurerm_user_assigned_identity.test[1].id
+  }
+
+  tags = {
+    environment = "updated"
+  }
+
+  read_write_pool {
+    name                   = "primary"
+    node_count             = 1
+    high_availability_mode = "Disabled"
+
+    compute {
+      processor  = "AMD"
+      generation = 1
+      vcores     = 4
+    }
+  }
+}
+`, r.customerManagedKeyTemplate(data), data.RandomInteger)
 }
 
 func (r HorizondbClusterResource) withoutIdentity(data acceptance.TestData) string {
