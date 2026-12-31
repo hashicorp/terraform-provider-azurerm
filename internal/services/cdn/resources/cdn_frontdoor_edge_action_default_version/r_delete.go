@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/edgeactionversions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 )
@@ -18,32 +19,37 @@ func (Resource) Delete() sdk.ResourceFunc {
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			client := metadata.Client.Cdn.EdgeActionVersionsClient
 
-			id, err := edgeactionversions.ParseEdgeActionID(metadata.ResourceData.Id())
-			if err != nil {
-				return err
-			}
-
 			var state EdgeActionDefaultVersionModel
 			if err := metadata.Decode(&state); err != nil {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			// the default version can't be unset, nor deleted while other versions exist, so revert to the version which
-			// was the default before. If that version is unknown or gone the default is left unchanged, since picking
-			// another one would send live traffic to a version the user didn't select
-			original, err := findOriginalVersion(ctx, client, state.OriginalCdnFrontDoorEdgeActionVersionId)
-			if err != nil {
-				return err
-			}
-			if original == nil {
+			// an Edge Action with versions always has a default version, which can't be unset. Changing it affects live
+			// traffic, so it's left unchanged unless the user selected the version to switch to
+			if state.CdnFrontDoorEdgeActionVersionIdOnDestroy == "" {
 				return nil
 			}
 
-			if err := setDefaultVersion(ctx, client, *id, *original); err != nil {
-				return fmt.Errorf("reverting to the original default version: %+v", err)
+			id, err := edgeactionversions.ParseEdgeActionID(metadata.ResourceData.Id())
+			if err != nil {
+				return err
 			}
 
-			return nil
+			versionId, err := edgeactionversions.ParseVersionID(state.CdnFrontDoorEdgeActionVersionIdOnDestroy)
+			if err != nil {
+				return err
+			}
+
+			existing, err := client.Get(ctx, *versionId)
+			if err != nil {
+				// the version was deleted outside of Terraform, so there's nothing to switch to
+				if response.WasNotFound(existing.HttpResponse) {
+					return nil
+				}
+				return fmt.Errorf("retrieving %s: %+v", versionId, err)
+			}
+
+			return setDefaultVersion(ctx, client, *id, *versionId)
 		},
 	}
 }

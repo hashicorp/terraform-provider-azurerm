@@ -10,11 +10,9 @@ description: |-
 
 Manages which version is the default version of a Front Door (standard/premium) Edge Action. The default version runs for all requests, unless an execution filter selects another version.
 
-~> **Note:** The first version created for an Edge Action automatically becomes its default version. Only a version with successfully deployed code can be made the default version.
+~> **Note:** The first version created for an Edge Action automatically becomes its default version. Only a version with successfully deployed code can be made the default version. Deleting this resource leaves the default version unchanged, unless `cdn_frontdoor_edge_action_version_id_on_destroy` is set.
 
-~> **Note:** Deleting this resource makes the version in `original_cdn_frontdoor_edge_action_version_id` the default version again, which also changes the version that runs for live traffic. This allows an Edge Action and its versions to be destroyed together, since the default version can't be deleted while other versions exist. To stop managing the default version without changing it, use a [`removed` block](https://developer.hashicorp.com/terraform/language/resources/syntax#removing-resources) with `destroy = false` instead.
-
-~> **Note:** The default version is left unchanged on deletion when the original version no longer exists, or when this resource was imported and the default version hasn't been changed with Terraform since. If the current default version would then be destroyed before the other versions, first set `cdn_frontdoor_edge_action_version_id` to the version which is destroyed last and apply that change.
+~> **Note:** The default version can't be deleted while the Edge Action has other versions. To destroy an Edge Action together with its versions, set `cdn_frontdoor_edge_action_version_id_on_destroy` to the version which is destroyed last (`v1` in the example below) and apply that change before destroying, otherwise the destroy will fail when another version is the default. Replacing the version which is currently the default fails for the same reason, so make another version the default in a separate apply first.
 
 ## Example Usage
 
@@ -60,8 +58,9 @@ resource "azurerm_cdn_frontdoor_edge_action_version" "v2" {
 }
 
 resource "azurerm_cdn_frontdoor_edge_action_default_version" "example" {
-  cdn_frontdoor_edge_action_id         = azurerm_cdn_frontdoor_edge_action.example.id
-  cdn_frontdoor_edge_action_version_id = azurerm_cdn_frontdoor_edge_action_version.v2.id
+  cdn_frontdoor_edge_action_id                    = azurerm_cdn_frontdoor_edge_action.example.id
+  cdn_frontdoor_edge_action_version_id            = azurerm_cdn_frontdoor_edge_action_version.v2.id
+  cdn_frontdoor_edge_action_version_id_on_destroy = azurerm_cdn_frontdoor_edge_action_version.v1.id
 }
 ```
 
@@ -73,13 +72,15 @@ The following arguments are supported:
 
 * `cdn_frontdoor_edge_action_version_id` - (Required) The ID of the Front Door Edge Action Version which should be the default version. The version must belong to the Edge Action specified in `cdn_frontdoor_edge_action_id` and have successfully deployed code.
 
+* `cdn_frontdoor_edge_action_version_id_on_destroy` - (Optional) The ID of the Front Door Edge Action Version which should become the default version when this resource is deleted. The version must belong to the Edge Action specified in `cdn_frontdoor_edge_action_id` and have successfully deployed code. The default version is left unchanged when this isn't set or the version no longer exists.
+
+~> **Note:** When `cdn_frontdoor_edge_action_version_id_on_destroy` is set, removing only this resource from the configuration also changes which version runs for live traffic. This argument can't be read from the API, so after importing this resource it must be applied before it takes effect.
+
 ## Attributes Reference
 
 In addition to the Arguments listed above - the following Attributes are exported:
 
 * `id` - The ID of the Front Door Edge Action.
-
-* `original_cdn_frontdoor_edge_action_version_id` - The ID of the Front Door Edge Action Version which becomes the default version again when this resource is deleted. This is the version which was the default before this resource changed it, and is empty after importing this resource.
 
 ## Timeouts
 

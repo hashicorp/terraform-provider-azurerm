@@ -36,24 +36,12 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			// an Edge Action always has a default version once it has any versions, so there's no existing resource
 			// to check for here - this resource only takes over managing which version that is
-			original, err := findDefaultVersion(ctx, client, *id)
-			if err != nil {
+			if err := setDefaultVersion(ctx, client, *id, *versionId); err != nil {
 				return err
 			}
-			if original != nil {
-				config.OriginalCdnFrontDoorEdgeActionVersionId = original.ID()
-			}
 
-			// saved before the swap, so that the original version isn't lost if waiting for the swap fails
 			metadata.SetID(id)
-			if err := pluginsdk.SetResourceIdentityData(metadata.ResourceData, id, pluginsdk.ResourceTypeForIdentityVirtual); err != nil {
-				return err
-			}
-			if err := metadata.Encode(&config); err != nil {
-				return fmt.Errorf("encoding: %+v", err)
-			}
-
-			return setDefaultVersion(ctx, client, *id, *versionId)
+			return pluginsdk.SetResourceIdentityData(metadata.ResourceData, id, pluginsdk.ResourceTypeForIdentityVirtual)
 		},
 	}
 }

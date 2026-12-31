@@ -33,7 +33,7 @@ func TestAccCdnFrontdoorEdgeActionDefaultVersion_basic(t *testing.T) {
 				check.That("azurerm_cdn_frontdoor_edge_action_version.first").Key("default_version_enabled").HasValue("true"),
 			),
 		},
-		data.ImportStep("original_cdn_frontdoor_edge_action_version_id"),
+		data.ImportStep(),
 	})
 }
 
@@ -49,35 +49,20 @@ func TestAccCdnFrontdoorEdgeActionDefaultVersion_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		data.ImportStep("original_cdn_frontdoor_edge_action_version_id"),
+		data.ImportStep(),
 		{
+			// this also allows the test to clean up: the second version is destroyed first, which the API rejects
+			// while it is the default version
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		data.ImportStep("original_cdn_frontdoor_edge_action_version_id"),
+		data.ImportStep(),
 	})
 }
 
-func TestAccCdnFrontdoorEdgeActionDefaultVersion_destroyWithLaterVersionAsDefault(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_cdn_frontdoor_edge_action_default_version", "test")
-	r := CdnFrontdoorEdgeActionDefaultVersionResource{}
-
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			// the second version is destroyed before the first, which only succeeds once the default is reverted
-			Config: r.withDefaultVersion(data, "second"),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("original_cdn_frontdoor_edge_action_version_id").MatchesOtherKey(check.That("azurerm_cdn_frontdoor_edge_action_version.first").Key("id")),
-			),
-		},
-		data.ImportStep("original_cdn_frontdoor_edge_action_version_id"),
-	})
-}
-
-func TestAccCdnFrontdoorEdgeActionDefaultVersion_originalVersionDeleted(t *testing.T) {
+func TestAccCdnFrontdoorEdgeActionDefaultVersion_onDestroy(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cdn_frontdoor_edge_action_default_version", "test")
 	r := CdnFrontdoorEdgeActionDefaultVersionResource{}
 
@@ -88,40 +73,27 @@ func TestAccCdnFrontdoorEdgeActionDefaultVersion_originalVersionDeleted(t *testi
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
-			// there's no version left to revert to, so destroying leaves the default unchanged
-			Config: r.withoutFirstVersion(data),
+			// the second version is destroyed before the first, which the API rejects while it is the default version,
+			// so destroying only succeeds when the first version is made the default again
+			Config: r.onDestroy(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("cdn_frontdoor_edge_action_version_id_on_destroy"),
 	})
 }
 
-func TestAccCdnFrontdoorEdgeActionDefaultVersion_originalVersionReplaced(t *testing.T) {
+func TestAccCdnFrontdoorEdgeActionDefaultVersion_onDestroyVersionFromAnotherEdgeAction(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cdn_frontdoor_edge_action_default_version", "test")
 	r := CdnFrontdoorEdgeActionDefaultVersionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: r.withDefaultVersion(data, "second"),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
-		},
-		{
-			Config: r.withoutFirstVersion(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
-		},
-		{
-			// the original version is gone, so the version being replaced is recorded instead
-			Config: r.withThirdVersion(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("original_cdn_frontdoor_edge_action_version_id").MatchesOtherKey(check.That("azurerm_cdn_frontdoor_edge_action_version.second").Key("id")),
-			),
+			Config:      r.onDestroyVersionFromAnotherEdgeAction(data),
+			ExpectError: regexp.MustCompile("`cdn_frontdoor_edge_action_version_id_on_destroy` must be a version of the Edge Action"),
 		},
 	})
 }
@@ -175,7 +147,8 @@ func (CdnFrontdoorEdgeActionDefaultVersionResource) code(value string) string {
 	return base64.StdEncoding.EncodeToString([]byte(js))
 }
 
-func (r CdnFrontdoorEdgeActionDefaultVersionResource) edgeAction(data acceptance.TestData) string {
+func (r CdnFrontdoorEdgeActionDefaultVersionResource) template(data acceptance.TestData) string {
+	// only a version with deployed code can become the default version
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -190,16 +163,9 @@ resource "azurerm_cdn_frontdoor_edge_action" "test" {
   name                = "acctestea%[1]d"
   resource_group_name = azurerm_resource_group.test.name
 }
-`, data.RandomInteger, data.Locations.Primary)
-}
-
-func (r CdnFrontdoorEdgeActionDefaultVersionResource) template(data acceptance.TestData) string {
-	// only a version with deployed code can become the default version
-	return fmt.Sprintf(`
-%[1]s
 
 resource "azurerm_cdn_frontdoor_edge_action_version" "first" {
-  name                         = "first%[2]d"
+  name                         = "first%[1]d"
   cdn_frontdoor_edge_action_id = azurerm_cdn_frontdoor_edge_action.test.id
   deployment_type              = "file"
   code_file_name               = "edge_action.js"
@@ -207,7 +173,7 @@ resource "azurerm_cdn_frontdoor_edge_action_version" "first" {
 }
 
 resource "azurerm_cdn_frontdoor_edge_action_version" "second" {
-  name                         = "second%[2]d"
+  name                         = "second%[1]d"
   cdn_frontdoor_edge_action_id = azurerm_cdn_frontdoor_edge_action.test.id
   deployment_type              = "file"
   code_file_name               = "edge_action.js"
@@ -217,55 +183,7 @@ resource "azurerm_cdn_frontdoor_edge_action_version" "second" {
   # deleted once the other versions are gone, so this version is created after it
   depends_on = [azurerm_cdn_frontdoor_edge_action_version.first]
 }
-`, r.edgeAction(data), data.RandomInteger, r.code("first"), r.code("second"))
-}
-
-func (r CdnFrontdoorEdgeActionDefaultVersionResource) withoutFirstVersion(data acceptance.TestData) string {
-	return fmt.Sprintf(`
-%[1]s
-
-resource "azurerm_cdn_frontdoor_edge_action_version" "second" {
-  name                         = "second%[2]d"
-  cdn_frontdoor_edge_action_id = azurerm_cdn_frontdoor_edge_action.test.id
-  deployment_type              = "file"
-  code_file_name               = "edge_action.js"
-  code_content_base64          = "%[3]s"
-}
-
-resource "azurerm_cdn_frontdoor_edge_action_default_version" "test" {
-  cdn_frontdoor_edge_action_id         = azurerm_cdn_frontdoor_edge_action.test.id
-  cdn_frontdoor_edge_action_version_id = azurerm_cdn_frontdoor_edge_action_version.second.id
-}
-`, r.edgeAction(data), data.RandomInteger, r.code("second"))
-}
-
-func (r CdnFrontdoorEdgeActionDefaultVersionResource) withThirdVersion(data acceptance.TestData) string {
-	return fmt.Sprintf(`
-%[1]s
-
-resource "azurerm_cdn_frontdoor_edge_action_version" "second" {
-  name                         = "second%[2]d"
-  cdn_frontdoor_edge_action_id = azurerm_cdn_frontdoor_edge_action.test.id
-  deployment_type              = "file"
-  code_file_name               = "edge_action.js"
-  code_content_base64          = "%[3]s"
-}
-
-resource "azurerm_cdn_frontdoor_edge_action_version" "third" {
-  name                         = "third%[2]d"
-  cdn_frontdoor_edge_action_id = azurerm_cdn_frontdoor_edge_action.test.id
-  deployment_type              = "file"
-  code_file_name               = "edge_action.js"
-  code_content_base64          = "%[4]s"
-
-  depends_on = [azurerm_cdn_frontdoor_edge_action_version.second]
-}
-
-resource "azurerm_cdn_frontdoor_edge_action_default_version" "test" {
-  cdn_frontdoor_edge_action_id         = azurerm_cdn_frontdoor_edge_action.test.id
-  cdn_frontdoor_edge_action_version_id = azurerm_cdn_frontdoor_edge_action_version.third.id
-}
-`, r.edgeAction(data), data.RandomInteger, r.code("second"), r.code("third"))
+`, data.RandomInteger, data.Locations.Primary, r.code("first"), r.code("second"))
 }
 
 func (r CdnFrontdoorEdgeActionDefaultVersionResource) basic(data acceptance.TestData) string {
@@ -281,6 +199,35 @@ resource "azurerm_cdn_frontdoor_edge_action_default_version" "test" {
   cdn_frontdoor_edge_action_version_id = azurerm_cdn_frontdoor_edge_action_version.%s.id
 }
 `, r.template(data), defaultVersion)
+}
+
+func (r CdnFrontdoorEdgeActionDefaultVersionResource) onDestroy(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_cdn_frontdoor_edge_action_default_version" "test" {
+  cdn_frontdoor_edge_action_id                    = azurerm_cdn_frontdoor_edge_action.test.id
+  cdn_frontdoor_edge_action_version_id            = azurerm_cdn_frontdoor_edge_action_version.second.id
+  cdn_frontdoor_edge_action_version_id_on_destroy = azurerm_cdn_frontdoor_edge_action_version.first.id
+}
+`, r.template(data))
+}
+
+func (r CdnFrontdoorEdgeActionDefaultVersionResource) onDestroyVersionFromAnotherEdgeAction(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%[1]s
+
+resource "azurerm_cdn_frontdoor_edge_action" "other" {
+  name                = "acctesteaother%[2]d"
+  resource_group_name = azurerm_resource_group.test.name
+}
+
+resource "azurerm_cdn_frontdoor_edge_action_default_version" "test" {
+  cdn_frontdoor_edge_action_id                    = azurerm_cdn_frontdoor_edge_action.test.id
+  cdn_frontdoor_edge_action_version_id            = azurerm_cdn_frontdoor_edge_action_version.first.id
+  cdn_frontdoor_edge_action_version_id_on_destroy = "${azurerm_cdn_frontdoor_edge_action.other.id}/versions/other"
+}
+`, r.template(data), data.RandomInteger)
 }
 
 func (r CdnFrontdoorEdgeActionDefaultVersionResource) versionFromAnotherEdgeAction(data acceptance.TestData) string {

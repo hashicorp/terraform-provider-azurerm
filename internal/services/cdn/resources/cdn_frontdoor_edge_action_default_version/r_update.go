@@ -34,25 +34,6 @@ func (r Resource) Update() sdk.ResourceFunc {
 					return err
 				}
 
-				// the original version is unknown after an import and may have been deleted since, in which case the
-				// version being replaced is the one to revert to
-				original, err := findOriginalVersion(ctx, client, config.OriginalCdnFrontDoorEdgeActionVersionId)
-				if err != nil {
-					return err
-				}
-				if original == nil {
-					current, err := findDefaultVersion(ctx, client, *id)
-					if err != nil {
-						return err
-					}
-					if current != nil {
-						config.OriginalCdnFrontDoorEdgeActionVersionId = current.ID()
-						if err := metadata.Encode(&config); err != nil {
-							return fmt.Errorf("encoding: %+v", err)
-						}
-					}
-				}
-
 				if err := setDefaultVersion(ctx, client, *id, *versionId); err != nil {
 					return err
 				}
