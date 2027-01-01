@@ -40,7 +40,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: ./.go-version
       - name: Run pr-guide-suggestions
@@ -100,14 +100,14 @@ jobs:
       - name: Delete pr-guide-suggestions comment when clean
         if: ${{ always() && steps.lint.outcome == 'success' && steps.build_comment.outputs.has_suggestions == 'false' }}
         continue-on-error: true
-        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
         with:
           header: pr-guide-suggestions
           delete: true
       - name: Comment pr-guide-suggestions results
         if: ${{ always() && steps.lint.outcome == 'success' && steps.build_comment.outputs.has_suggestions == 'true' }}
         continue-on-error: true
-        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
         with:
           header: pr-guide-suggestions
           path: pr-guide-suggestions-comment.md
