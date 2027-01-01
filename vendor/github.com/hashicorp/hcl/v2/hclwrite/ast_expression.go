@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package hclwrite
@@ -15,6 +15,12 @@ type Expression struct {
 	inTree
 
 	absTraversals nodeSet
+	wrapped       *node
+}
+
+// unwrap implements the unwrapNode interface.
+func (e *Expression) unwrap() *node {
+	return e.wrapped
 }
 
 func newExpression() *Expression {
@@ -22,6 +28,15 @@ func newExpression() *Expression {
 		inTree:        newInTree(),
 		absTraversals: newNodeSet(),
 	}
+}
+
+func (e *Expression) wrap(c nodeContent) {
+	if e.wrapped != nil {
+		panic("wrap called on already-wrapped Expression")
+	}
+
+	e.wrapped = newNode(c)
+	e.children.AppendNode(e.wrapped)
 }
 
 // NewExpressionRaw constructs an expression containing the given raw tokens.
@@ -127,9 +142,19 @@ func NewExpressionAbsTraversal(traversal hcl.Traversal) *Expression {
 	return expr
 }
 
+type hasVariables interface {
+	variables() []*Traversal
+}
+
 // Variables returns the absolute traversals that exist within the receiving
 // expression.
 func (e *Expression) Variables() []*Traversal {
+	if unwrapped := e.unwrap(); unwrapped != nil {
+		if variableSource, ok := unwrapped.content.(hasVariables); ok {
+			return variableSource.variables()
+		}
+	}
+
 	nodes := e.absTraversals.List()
 	ret := make([]*Traversal, len(nodes))
 	for i, node := range nodes {
@@ -155,8 +180,7 @@ func (e *Expression) RenameVariablePrefix(search, replacement []string) {
 		panic(fmt.Sprintf("search and replacement length mismatch (%d and %d)", len(search), len(replacement)))
 	}
 Traversals:
-	for node := range e.absTraversals {
-		traversal := node.content.(*Traversal)
+	for _, traversal := range e.Variables() {
 		if len(traversal.steps) < len(search) {
 			// If it's shorter then it can't have our prefix
 			continue
@@ -185,6 +209,68 @@ Traversals:
 			token.Bytes = []byte(name)
 		}
 	}
+}
+
+// AsFunctionCallExpr returns the wrapped function call expression. It returns
+// nil if this expression does not parse as an function call expression.
+func (e *Expression) AsFunctionCallExpr() *FunctionCallExpr {
+	var found *FunctionCallExpr
+	e.walkChildNodes(func(n *node) {
+		if o, ok := n.content.(*FunctionCallExpr); ok {
+			found = o
+			return
+		}
+	})
+
+	return found
+}
+
+// AsObjectConsExpr returns the wrapped object-construct expression. It returns
+// nil if this expression does not parse as an object-construct expression.
+func (e *Expression) AsObjectConsExpr() *ObjectConsExpr {
+	if e.wrapped == nil {
+		return nil
+	}
+
+	if object, ok := e.wrapped.content.(*ObjectConsExpr); ok {
+		return object
+	}
+
+	return nil
+}
+
+func (e *Expression) asQuoted() *quoted {
+	if e.wrapped == nil {
+		return nil
+	}
+
+	if quoted, ok := e.wrapped.content.(*quoted); ok {
+		return quoted
+	}
+
+	return nil
+}
+
+func (e *Expression) AsQuotedLiteral() Tokens {
+	if quoted := e.asQuoted(); quoted == nil {
+		return Tokens{}
+	} else {
+		return quoted.tokens
+	}
+}
+
+// AsTupleConsExpr returns the wrapped tuple-construct expression. It returns
+// nil if this expression does not parse as a tuple-construct expression.
+func (e *Expression) AsTupleConsExpr() *TupleConsExpr {
+	var found *TupleConsExpr
+	e.walkChildNodes(func(n *node) {
+		if o, ok := n.content.(*TupleConsExpr); ok {
+			found = o
+			return
+		}
+	})
+
+	return found
 }
 
 // Traversal represents a sequence of variable, attribute, and/or index

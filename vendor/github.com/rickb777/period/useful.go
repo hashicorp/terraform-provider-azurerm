@@ -13,9 +13,9 @@ type usefulWriter interface {
 }
 
 func adapt(w io.Writer) usefulWriter {
-	if uw, is := w.(usefulWriter); is {
-		return uw
-	}
+	// Always wrap the writer so the number of bytes written is tracked;
+	// WriteTo returns that count to satisfy io.WriterTo. Returning a writer
+	// that already implements usefulWriter would bypass the counter.
 	return &uw{w: w}
 }
 
