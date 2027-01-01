@@ -7,7 +7,7 @@ package period
 import (
 	"fmt"
 
-	"github.com/govalues/decimal"
+	"github.com/asp24/decimal"
 )
 
 // MustParse is as per [period.Parse] except that it panics if the string cannot be parsed.
@@ -28,7 +28,7 @@ func MustParse[S ISOString | string](isoPeriod S) Period {
 // this would not be allowed by ISO-8601. See [Period.SimplifyWeeks].
 //
 // The zero value can be represented in several ways: all of the following
-// are equivalent: "P0Y", "P0M", "P0W", "P0D", "PT0H", PT0M", PT0S", and "P0".
+// are equivalent: "P0Y", "P0M", "P0W", "P0D", "PT0H", "PT0M", "PT0S", and "P0".
 // The canonical zero is "P0D".
 func Parse[S ISOString | string](isoPeriod S) (Period, error) {
 	p := Period{}
@@ -44,7 +44,7 @@ func Parse[S ISOString | string](isoPeriod S) (Period, error) {
 // this would not be allowed by ISO-8601. See [Period.SimplifyWeeks].
 //
 // The zero value can be represented in several ways: all of the following
-// are equivalent: "P0Y", "P0M", "P0W", "P0D", "PT0H", PT0M", PT0S", and "P0".
+// are equivalent: "P0Y", "P0M", "P0W", "P0D", "PT0H", "PT0M", "PT0S", and "P0".
 // The canonical zero is "P0D".
 func (period *Period) Parse(isoPeriod string) error {
 	if isoPeriod == "" {
@@ -63,7 +63,7 @@ func (period *Period) Parse(isoPeriod string) error {
 	}
 
 	switch remaining {
-	case "P0Y", "P0M", "P0W", "P0D", "PT0H", "PT0M", "PT0S":
+	case "P0", "P0Y", "P0M", "P0W", "P0D", "PT0H", "PT0M", "PT0S":
 		*period = Zero
 		return nil // zero case
 	case "":

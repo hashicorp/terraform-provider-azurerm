@@ -137,6 +137,55 @@ func (b *Body) FirstMatchingBlock(typeName string, labels []string) *Block {
 	return nil
 }
 
+// RemoveNewlineBeforeBlock makes a best effort to remove one newline of
+// vertical separation before a block.
+//
+// It will not remove the trailing newline of a preceding structural element,
+// such as an attribute or a block.
+
+// The pair of RemoveNewlineBeforeBlock + RemoveBlock is an "undo" move for the
+// pair of AppendNewline + AppendNewBlock.
+func (b *Body) RemoveNewlineBeforeBlock(block *Block) bool {
+	for n := range b.items {
+		if n.content != block {
+			continue
+		}
+		if n.before == nil {
+			return false
+		}
+
+		// Detect "unstructured token"-only nodes. Structured content, such as
+		// an attribute, includes its trailing newline, so we will not remove
+		// that.
+		if tokens, ok := n.before.content.(Tokens); ok {
+			count := len(tokens)
+			switch count {
+			case 0:
+				break
+
+			case 1:
+				// It seems unlikely for this to be anything other than a
+				// newline. And yet, we verify.
+				if tokens[0].Type == hclsyntax.TokenNewline {
+					b.items.Remove(n.before)
+					n.before.Detach()
+					return true
+				}
+
+			default:
+				// It seems unlikely for this to be anything other than a
+				// newline. And yet, we verify.
+				if tokens[count-1].Type == hclsyntax.TokenNewline {
+					newTokens := tokens[:count-1]
+					n.before.ReplaceWith(newTokens)
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
 // RemoveBlock removes the given block from the body, if it's in that body.
 // If it isn't present, this is a no-op.
 //
@@ -152,6 +201,24 @@ func (b *Body) RemoveBlock(block *Block) bool {
 	return false
 }
 
+// SetAttribute either replaces the expression of an existing attribute
+// of the given name or adds a new attribute definition to the end of the block,
+// using the given expression.
+//
+// The return value is the attribute that was either modified in-place or
+// created.
+func (b *Body) SetAttribute(name string, expr *Expression) *Attribute {
+	attr := b.GetAttribute(name)
+	if attr != nil {
+		attr.expr = attr.expr.ReplaceWith(expr)
+	} else {
+		attr = newAttribute()
+		attr.init(name, expr)
+		b.appendItem(attr)
+	}
+	return attr
+}
+
 // SetAttributeRaw either replaces the expression of an existing attribute
 // of the given name or adds a new attribute definition to the end of the block,
 // using the given tokens verbatim as the expression.
@@ -163,16 +230,7 @@ func (b *Body) RemoveBlock(block *Block) bool {
 // The return value is the attribute that was either modified in-place or
 // created.
 func (b *Body) SetAttributeRaw(name string, tokens Tokens) *Attribute {
-	attr := b.GetAttribute(name)
-	expr := NewExpressionRaw(tokens)
-	if attr != nil {
-		attr.expr = attr.expr.ReplaceWith(expr)
-	} else {
-		attr = newAttribute()
-		attr.init(name, expr)
-		b.appendItem(attr)
-	}
-	return attr
+	return b.SetAttribute(name, NewExpressionRaw(tokens))
 }
 
 // SetAttributeValue either replaces the expression of an existing attribute
@@ -184,16 +242,7 @@ func (b *Body) SetAttributeRaw(name string, tokens Tokens) *Attribute {
 // The return value is the attribute that was either modified in-place or
 // created.
 func (b *Body) SetAttributeValue(name string, val cty.Value) *Attribute {
-	attr := b.GetAttribute(name)
-	expr := NewExpressionLiteral(val)
-	if attr != nil {
-		attr.expr = attr.expr.ReplaceWith(expr)
-	} else {
-		attr = newAttribute()
-		attr.init(name, expr)
-		b.appendItem(attr)
-	}
-	return attr
+	return b.SetAttribute(name, NewExpressionLiteral(val))
 }
 
 // SetAttributeTraversal either replaces the expression of an existing attribute
@@ -205,16 +254,7 @@ func (b *Body) SetAttributeValue(name string, val cty.Value) *Attribute {
 // The return value is the attribute that was either modified in-place or
 // created.
 func (b *Body) SetAttributeTraversal(name string, traversal hcl.Traversal) *Attribute {
-	attr := b.GetAttribute(name)
-	expr := NewExpressionAbsTraversal(traversal)
-	if attr != nil {
-		attr.expr = attr.expr.ReplaceWith(expr)
-	} else {
-		attr = newAttribute()
-		attr.init(name, expr)
-		b.appendItem(attr)
-	}
-	return attr
+	return b.SetAttribute(name, NewExpressionAbsTraversal(traversal))
 }
 
 // RemoveAttribute removes the attribute with the given name from the body.
@@ -247,7 +287,7 @@ func (b *Body) AppendNewBlock(typeName string, labels []string) *Block {
 	return block
 }
 
-// AppendNewline appends a newline token to th end of the receiving body,
+// AppendNewline appends a newline token to the end of the receiving body,
 // which generally serves as a separator between different sets of body
 // contents.
 func (b *Body) AppendNewline() {
