@@ -663,6 +663,47 @@ func TestAccLinuxWebAppSlot_appSettings(t *testing.T) {
 	})
 }
 
+func TestAccLinuxWebAppSlot_appSettingsWithLoggingUpdate(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_linux_web_app_slot", "test")
+	r := LinuxWebAppSlotResource{}
+
+	managedSettingsCheck := acceptance.ComposeTestCheckFunc(
+		check.That(data.ResourceName).Key("site_config.0.health_check_eviction_time_in_min").HasValue("7"),
+		check.That(data.ResourceName).Key("logs.0.application_logs.0.azure_blob_storage.0.retention_in_days").HasValue("7"),
+		check.That(data.ResourceName).Key("logs.0.http_logs.0.file_system.0.retention_in_days").HasValue("4"),
+	)
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.appSettingsWithLogging(data, `foo = "bar"`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				managedSettingsCheck,
+				check.That(data.ResourceName).Key("app_settings.foo").HasValue("bar"),
+			),
+		},
+		data.ImportStep("site_credential.0.password"),
+		{
+			Config: r.appSettingsWithLogging(data, `foo = "baz"`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				managedSettingsCheck,
+				check.That(data.ResourceName).Key("app_settings.foo").HasValue("baz"),
+			),
+		},
+		data.ImportStep("site_credential.0.password"),
+		{
+			Config: r.appSettingsWithLogging(data, ""),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				managedSettingsCheck,
+				check.That(data.ResourceName).Key("app_settings.%").HasValue("0"),
+			),
+		},
+		data.ImportStep("site_credential.0.password"),
+	})
+}
+
 func TestAccLinuxWebAppSlot_identity(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_linux_web_app_slot", "test")
 	r := LinuxWebAppSlotResource{}
@@ -1799,6 +1840,52 @@ resource "azurerm_linux_web_app_slot" "test" {
   }
 }
 `, r.baseTemplate(data), data.RandomInteger)
+}
+
+func (r LinuxWebAppSlotResource) appSettingsWithLogging(data acceptance.TestData, appSettings string) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+%s
+
+resource "azurerm_linux_web_app_slot" "test" {
+  name           = "acctestWAS-%d"
+  app_service_id = azurerm_linux_web_app.test.id
+
+  site_config {
+    health_check_path                 = "/health"
+    health_check_eviction_time_in_min = 7
+  }
+
+  app_settings = {
+    %s
+  }
+
+  logs {
+    detailed_error_messages = true
+    failed_request_tracing  = true
+
+    application_logs {
+      file_system_level = "Warning"
+
+      azure_blob_storage {
+        level             = "Information"
+        sas_url           = "http://x.com/"
+        retention_in_days = 7
+      }
+    }
+
+    http_logs {
+      file_system {
+        retention_in_days = 4
+        retention_in_mb   = 25
+      }
+    }
+  }
+}
+`, r.baseTemplate(data), data.RandomInteger, appSettings)
 }
 
 func (r LinuxWebAppSlotResource) autoHealRules(data acceptance.TestData) string {

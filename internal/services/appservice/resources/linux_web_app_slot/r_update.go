@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strconv"
 	"strings"
 	"time"
 
@@ -128,6 +127,17 @@ func (r Resource) Update() sdk.ResourceFunc {
 				}
 				model.Properties.SiteConfig = siteConfig
 				model.Properties.VnetRouteAllEnabled = model.Properties.SiteConfig.VnetRouteAllEnabled
+
+				// the Site update replaces all App Settings, including those that hold part of the `logs` configuration
+				var existingAppSettings *webapps.StringDictionary
+				if len(state.LogsConfig) > 0 && !metadata.ResourceData.HasChange("logs") {
+					appSettingsResp, err := client.ListApplicationSettingsSlot(ctx, *id)
+					if err != nil {
+						return fmt.Errorf("reading App Settings for Linux %s: %+v", id, err)
+					}
+					existingAppSettings = appSettingsResp.Model
+				}
+				model.Properties.SiteConfig.AppSettings = helpers.ExpandAppSettingsForSiteUpdate(model.Properties.SiteConfig.AppSettings, sc.HealthCheckEvictionTime, existingAppSettings)
 			}
 
 			if metadata.ResourceData.HasChange("public_network_access_enabled") {
@@ -171,25 +181,6 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			updateLogs := false
-
-			// sending App Settings updates can clobber logs configuration so must be updated before we send any Log updates
-			if metadata.ResourceData.HasChanges("app_settings", "site_config") {
-				appSettingsUpdate := helpers.ExpandAppSettingsForUpdate(model.Properties.SiteConfig.AppSettings)
-				appSettingsProps := *appSettingsUpdate.Properties
-				if state.SiteConfig[0].HealthCheckEvictionTime != 0 {
-					appSettingsProps["WEBSITE_HEALTHCHECK_MAXPINGFAILURES"] = strconv.FormatInt(state.SiteConfig[0].HealthCheckEvictionTime, 10)
-					appSettingsUpdate.Properties = &appSettingsProps
-				} else {
-					delete(appSettingsProps, "WEBSITE_HEALTHCHECK_MAXPINGFAILURES")
-					appSettingsUpdate.Properties = &appSettingsProps
-				}
-
-				if _, err := client.UpdateApplicationSettingsSlot(ctx, *id, *appSettingsUpdate); err != nil {
-					return fmt.Errorf("updating App Settings for Linux %s: %+v", id, err)
-				}
-
-				updateLogs = true
-			}
 
 			if metadata.ResourceData.HasChange("connection_string") {
 				connectionStringUpdate := helpers.ExpandConnectionStrings(state.ConnectionStrings)
