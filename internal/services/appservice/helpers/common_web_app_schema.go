@@ -5,6 +5,7 @@ package helpers
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -1375,6 +1376,41 @@ func ExpandAppSettingsForCreate(settings map[string]string) *[]webapps.NameValue
 		return &result
 	}
 	return nil
+}
+
+// ExpandAppSettingsForSiteUpdate never returns nil, since the service only clears the App Settings when it receives an empty list.
+func ExpandAppSettingsForSiteUpdate(appSettings *[]webapps.NameValuePair, healthCheckEvictionTime int64, existing *webapps.StringDictionary) *[]webapps.NameValuePair {
+	result := make([]webapps.NameValuePair, 0)
+	if appSettings != nil {
+		result = append(result, *appSettings...)
+	}
+
+	if healthCheckEvictionTime != 0 {
+		result = append(result, webapps.NameValuePair{
+			Name:  pointer.To("WEBSITE_HEALTHCHECK_MAXPINGFAILURES"),
+			Value: pointer.To(strconv.FormatInt(healthCheckEvictionTime, 10)),
+		})
+	}
+
+	if existing != nil && existing.Properties != nil {
+		logsSettings := []string{
+			"DIAGNOSTICS_AZUREBLOBCONTAINERSASURL",
+			"DIAGNOSTICS_AZUREBLOBRETENTIONINDAYS",
+			"WEBSITE_HTTPLOGGING_CONTAINER_URL",
+			"WEBSITE_HTTPLOGGING_RETENTION_DAYS",
+		}
+
+		for _, name := range logsSettings {
+			if value, ok := (*existing.Properties)[name]; ok {
+				result = append(result, webapps.NameValuePair{
+					Name:  pointer.To(name),
+					Value: pointer.To(value),
+				})
+			}
+		}
+	}
+
+	return &result
 }
 
 // FilterManagedAppSettings removes app_settings values from the state that are controlled directly be schema properties.
